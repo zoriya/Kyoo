@@ -38,6 +38,18 @@ const detectFormat = (
 	return null;
 };
 
+// workers can't load http urls (mixed content)
+const workerUrl = async (url: string): Promise<string> => {
+	if (!url.startsWith("http:")) return url;
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`${url} request failed: ${res.status}`);
+	return URL.createObjectURL(await res.blob());
+};
+
+const revokeWorkerUrl = (url: string) => {
+	if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+};
+
 type CustomTrack = { url: string; format: Format };
 
 type Renderer = { destroy(): void };
@@ -128,17 +140,22 @@ export class SubtitleManager {
 		canvas.height = height;
 		this.#layer.appendChild(canvas);
 		this.#canvas = canvas;
-
-		const renderer =
-			track.format === "ass"
-				? await this.#renderAss(video, canvas, track.url, width, height)
-				: await this.#renderPgs(video, canvas, track.url);
-		// selection changed again while the renderer was coming up
-		if (this.#currentUrl !== track.url) {
-			renderer.destroy();
-			return;
+		try {
+			const renderer =
+				track.format === "ass"
+					? await this.#renderAss(video, canvas, track.url, width, height)
+					: await this.#renderPgs(video, canvas, track.url);
+			// selection changed again while the renderer was coming up
+			if (this.#currentUrl !== track.url) {
+				renderer.destroy();
+				return;
+			}
+			this.#renderer = renderer;
+		} catch (e) {
+			// let a new pick of the same track retry
+			if (this.#currentUrl === track.url) this.#teardown();
+			throw e;
 		}
-		this.#renderer = renderer;
 	}
 
 	async #renderAss(
@@ -148,16 +165,27 @@ export class SubtitleManager {
 		width: number,
 		height: number,
 	): Promise<Renderer> {
+		const [sub, fonts] = await Promise.all([
+			workerUrl(subUrl),
+			Promise.all(
+				this.#fontUrls.map((x) =>
+					workerUrl(x).catch((e) => {
+						console.warn(`[kyoo-receiver] failed to load font ${x}`, e);
+						return null;
+					}),
+				),
+			),
+		]);
 		const jassub = new JASSUB({
 			video,
 			canvas,
-			subUrl,
+			subUrl: sub,
 			workerUrl: jassubWorkerUrl,
 			wasmUrl: jassubWasmUrl,
 			legacyWasmUrl: jassubLegacyWasmUrl,
 			offscreenRender: false,
 			onDemandRender: false,
-			fonts: this.#fontUrls,
+			fonts: fonts.filter((x) => x !== null),
 			availableFonts: { "liberation sans": jassubDefaultFontUrl },
 			fallbackFont: "liberation sans",
 		});
@@ -184,6 +212,7 @@ export class SubtitleManager {
 			destroy() {
 				if (timer !== null) clearTimeout(timer);
 				jassub.destroy();
+				for (const x of [sub, ...fonts]) if (x) revokeWorkerUrl(x);
 			},
 		};
 	}
@@ -193,17 +222,23 @@ export class SubtitleManager {
 		canvas: HTMLCanvasElement,
 		subUrl: string,
 	): Promise<Renderer> {
+		const sub = await workerUrl(subUrl);
 		const pgs = new PgsRenderer({
 			video,
 			canvas,
-			subUrl,
+			subUrl: sub,
 			aspectRatio: "contain",
 			workerUrl: libpgsWorkerUrl,
 		});
 		await pgs.ready.catch((e) =>
 			console.error("[kyoo-receiver] failed to load pgs subtitle", e),
 		);
-		return { destroy: () => pgs.dispose() };
+		return {
+			destroy() {
+				pgs.dispose();
+				revokeWorkerUrl(sub);
+			},
+		};
 	}
 
 	#teardown(): void {
