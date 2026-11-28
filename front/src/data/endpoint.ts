@@ -76,6 +76,9 @@ export class KyooEndpoint<O extends RestGenerics> extends RestEndpoint<O> {
 					key: this.auth.authToken ? "unauthorized" : "needAccount",
 					inner: data,
 				});
+			// a reverse proxy answering for a server that is down
+			if ([502, 503, 504].includes(resp.status))
+				throw new RetryableError({ key: "offline", inner: data });
 			throw data;
 		}
 		return resp;
