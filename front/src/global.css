@@ -1,8 +1,16 @@
 @import "tailwindcss";
 @import "uniwind";
 
+/* with `isTV`, uniwind's `native` excludes tv, see metro.config.js */
+@custom-variant native {
+	@media native, tv {
+		@slot;
+	}
+}
+@custom-variant not-tv (@media not tv);
+
 @custom-variant touch {
-	@media native {
+	@media native, tv {
 		@slot;
 	}
 	:where(body.noHover) & {
@@ -18,7 +26,7 @@
 	&:focus-visible {
 		@slot;
 	}
-	@media native {
+	@media native, tv {
 		&:focus {
 			@slot;
 		}
@@ -29,7 +37,7 @@
 	:where(.group:hover, .group:focus-visible, .group:has(:focus-visible)) & {
 		@slot;
 	}
-	@media native {
+	@media native, tv {
 		&[data-group-focused] {
 			@slot;
 		}

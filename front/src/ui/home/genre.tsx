@@ -18,7 +18,7 @@ export const Header = ({
 }) => {
 	return (
 		<View scrollSnapAlign="start">
-			<H3 className="m-2 flex-row justify-between px-1">{title}</H3>
+			<H3 className="m-2 flex-row justify-between px-1 tv:ml-9">{title}</H3>
 			{children}
 		</View>
 	);
