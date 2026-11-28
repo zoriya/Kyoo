@@ -20,13 +20,14 @@ import { ItemWatchStatus } from "./item-helpers";
 export const ItemProgress = ({ watchPercent }: { watchPercent: number }) => {
 	if (!watchPercent) return null;
 	return (
-		<>
-			<View className="absolute bottom-0 h-1 w-full bg-slate-400" />
-			<View
-				className="absolute bottom-0 h-1 bg-accent"
-				style={{ width: `${watchPercent}%` }}
-			/>
-		</>
+		<View className="absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-black/70 to-transparent">
+			<View className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-white/28">
+				<View
+					className="h-full rounded-full bg-accent"
+					style={{ width: `${watchPercent}%` }}
+				/>
+			</View>
+		</View>
 	);
 };
 
@@ -47,7 +48,6 @@ export const ItemGrid = ({
 	className,
 	...props
 }: {
-	id: string;
 	href: string;
 	slug: string;
 	name: string;
