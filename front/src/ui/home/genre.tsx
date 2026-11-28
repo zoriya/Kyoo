@@ -8,7 +8,7 @@ import { H3 } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { EntryList } from "./entry-list";
-import { showHero, useSetHero } from "./tv-hero";
+import { fadeHeight, showHero, useSetHero } from "./tv-hero";
 
 export const Header = ({
 	title,
@@ -18,8 +18,10 @@ export const Header = ({
 	children?: ReactNode;
 }) => {
 	return (
-		<View scrollSnapAlign="start">
-			<H3 className="m-2 flex-row justify-between px-1 tv:ml-9">{title}</H3>
+		<View scrollSnapOffset={fadeHeight}>
+			<H3 className="m-2 flex-row justify-between px-1 tv:mb-0 tv:ml-9">
+				{title}
+			</H3>
 			{children}
 		</View>
 	);

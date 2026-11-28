@@ -12,7 +12,7 @@ import Animated from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import { Image, ImageBackground, P } from "~/primitives";
+import { Image, ImageBackground, P, rem } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
 import { getDisplayDate } from "~/utils";
 
@@ -50,6 +50,9 @@ const tint = (hash: string | undefined) => {
 	});
 	return [r, g, b].map((x) => Math.round(x * 255));
 };
+
+// rows vanish smoothly at the top of their window instead of being cut
+export const fadeHeight = rem(4);
 
 export const TvHero = ({ children }: { children: ReactNode }) => {
 	if (!Platform.isTV) return children;
@@ -106,9 +109,9 @@ const Hero = ({ children }: { children: ReactNode }) => {
 						backgroundImage: `linear-gradient(to right, ${fade(0, 64)}), linear-gradient(to top, ${fade(14, 80)})`,
 					}}
 				/>
-				<View className="h-89">
+				<View className="h-80">
 					{item && (
-						<View className="absolute top-16 left-28 w-200">
+						<View className="absolute top-12 left-28 w-200">
 							<View className="h-26 justify-end">
 								{item.logo && logoReady ? (
 									<Image

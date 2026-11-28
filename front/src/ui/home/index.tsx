@@ -18,7 +18,7 @@ import { Header } from "./header";
 import { NewsList } from "./news";
 import { NextupList } from "./nextup";
 import { Recommended } from "./recommended";
-import { TvHero } from "./tv-hero";
+import { fadeHeight, TvHero } from "./tv-hero";
 import { VerticalRecommended } from "./vertical";
 
 const AnimatedLegendList = createAnimatedComponent(
@@ -67,8 +67,16 @@ export const HomePage = () => {
 				refreshing={isRefreshing}
 				progressViewOffset={60}
 				contentContainerStyle={
-					Platform.isTV ? { paddingBottom: rem(50) } : undefined
+					Platform.isTV
+						? { paddingTop: fadeHeight, paddingBottom: rem(50) }
+						: undefined
 				}
+				{...(Platform.isTV && {
+					// a real fade, an overlay can't match the backdrop under the rows
+					fadingEdgeLength: { start: fadeHeight, end: 0 },
+					scrollAnimationDuration: 380,
+					scrollAnimationEasing: [0.25, 0.8, 0.25, 1],
+				})}
 				ListHeaderComponent={
 					Platform.isTV ? undefined : (
 						<Fetch
