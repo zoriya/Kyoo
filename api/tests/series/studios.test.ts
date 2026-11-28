@@ -6,9 +6,12 @@ import {
 	getStudio,
 } from "tests/helpers";
 import { expectStatus } from "tests/utils";
+import { db } from "~/db";
+import { shows } from "~/db/schema";
 import { madeInAbyss } from "~/models/examples";
 
 beforeAll(async () => {
+	await db.delete(shows);
 	await createSerie(madeInAbyss);
 });
 
