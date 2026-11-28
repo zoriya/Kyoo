@@ -60,7 +60,7 @@ export const EntryBox = ({
 			onBlur={() => setFocused(false)}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
-				"group w-87.5 items-center p-1 outline-0",
+				"group w-87.5 items-center p-1 outline-0 tv:w-72",
 				href === null && "opacity-50",
 				className,
 			)}
@@ -127,7 +127,7 @@ export const EntryBox = ({
 
 EntryBox.Loader = (props: object) => {
 	return (
-		<View className={"h-full w-87.5 items-center p-1"} {...props}>
+		<View className="h-full w-87.5 items-center p-1 tv:w-72" {...props}>
 			<Image.Loader className="aspect-video w-full" />
 			<Skeleton className="w-1/2" />
 			<Skeleton className="h-3 w-4/5" />

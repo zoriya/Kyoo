@@ -74,7 +74,7 @@ export const ItemGrid = ({
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
 				"group items-center p-1 outline-0",
-				horizontal && "h-full w-50",
+				horizontal && "h-full w-50 tv:w-32",
 				className,
 			)}
 			{...props}
@@ -148,7 +148,10 @@ ItemGrid.Loader = ({
 }) => {
 	return (
 		<View
-			className={cn("w-full items-center p-1", horizontal && "h-full w-50")}
+			className={cn(
+				"w-full items-center p-1",
+				horizontal && "h-full w-50 tv:w-32",
+			)}
 			{...props}
 		>
 			<Poster.Loader className="w-full" />
