@@ -30,6 +30,10 @@ on:
         options:
           - draft
           - completed
+      manual-review:
+        description: Don't send for review (required when the console has pending changes, send them from the console after)
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tracks:
@@ -222,3 +226,4 @@ jobs:
           releaseName: ${{ needs.setup.outputs.name }}
           tracks: ${{ needs.setup.outputs.tracks }}
           status: ${{ inputs.status || 'completed' }}
+          changesNotSentForReview: ${{ inputs.manual-review == true }}
