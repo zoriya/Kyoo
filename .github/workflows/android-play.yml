@@ -60,6 +60,7 @@ jobs:
     outputs:
       tracks: ${{ steps.version.outputs.tracks }}
       name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -90,6 +91,7 @@ jobs:
           VERSION="${VERSION#v}"
           echo "name=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Publishing $VERSION"
+          echo "code=$(( $(date +%s) / 60 * 10 ))" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.target }} AAB
@@ -139,16 +141,16 @@ jobs:
         env:
           APP_VERSION: ${{ needs.setup.outputs.name }}
           EXPO_NO_TELEMETRY: "1"
-          RUN_NUMBER: ${{ github.run_number }}
+          BASE_CODE: ${{ needs.setup.outputs.code }}
         run: |
           # phone and tv share a package name, so play needs a distinct (and always
           # increasing) versionCode for each. give the tv build its own slot in
           # every run rather than a flat offset, which would collide with the next
           # run's phone build.
           if [ -n "$EXPO_TV" ]; then
-            ANDROID_VERSION_CODE=$((RUN_NUMBER * 10 + 1))
+            ANDROID_VERSION_CODE=$((BASE_CODE + 1))
           else
-            ANDROID_VERSION_CODE=$((RUN_NUMBER * 10))
+            ANDROID_VERSION_CODE=$BASE_CODE
           fi
           export ANDROID_VERSION_CODE
           echo "versionCode=$ANDROID_VERSION_CODE"
