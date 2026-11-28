@@ -132,6 +132,11 @@ export const InfiniteView = <Data, Type extends string = string>({
 				// Outer margin lives here (columnWrapperStyle only forwards gap/rowGap/
 				// columnGap to LegendList, so margins set there are dropped)
 				paddingHorizontal: gap,
+				// the empty view is rendered as is in the content container, which only
+				// takes its content's width in horizontal lists.
+				...(layout.layout === "horizontal" && items?.length === 0
+					? { flexGrow: 1 }
+					: {}),
 				...contentContainerStyle,
 			}}
 			columnWrapperStyle={{

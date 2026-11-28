@@ -1,7 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ItemDetails } from "~/components/items/item-details";
-import { type QueryIdentifier, useInfiniteFetch } from "~/data";
+import {
+	OfflineBoundary,
+	OfflineView,
+	type QueryIdentifier,
+	useInfiniteFetch,
+} from "~/data";
 import { Show } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { useBreakpointMap } from "~/primitives";
@@ -12,6 +17,22 @@ import { Header } from "./genre";
 const itemCount = 6;
 
 export const Recommended = () => {
+	const { t } = useTranslation();
+	return (
+		<OfflineBoundary
+			fallback={(retry) => (
+				<View>
+					<Header title={t("home.recommended")} />
+					<OfflineView retry={retry} />
+				</View>
+			)}
+		>
+			<RecommendedList />
+		</OfflineBoundary>
+	);
+};
+
+const RecommendedList = () => {
 	const { t } = useTranslation();
 	const { numColumns, gap } = useBreakpointMap(ItemDetails.layout);
 	const { items } = useInfiniteFetch(Recommended.query());

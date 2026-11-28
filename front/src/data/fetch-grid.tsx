@@ -15,6 +15,7 @@ import {
 	tooltip,
 	useBreakpointMap,
 } from "~/primitives";
+import { OfflineBoundary, OfflineView } from "./offline";
 import { type QueryIdentifier, useInfiniteFetch } from "./query";
 
 export type GridLayout = {
@@ -192,27 +193,45 @@ export const InfiniteGrid = <Data,>({
 	if (!query.infinite)
 		console.warn("A non infinite query was passed to an InfiniteGrid.");
 
+	const key = JSON.stringify([query.path, query.params]);
 	return (
-		<Suspense
-			fallback={
+		<OfflineBoundary
+			resetKey={key}
+			fallback={(retry) => (
 				<GridView
 					source={{
 						pages: [],
 						fetchNextPage: async () => false,
 						hasNextPage: false,
-						isFetching: true,
+						isFetching: false,
 						isFetchingNextPage: false,
 					}}
 					{...props}
+					Empty={<OfflineView retry={retry} />}
 				/>
-			}
+			)}
 		>
-			<InnerGrid
-				// a new query starts back on its first page
-				key={JSON.stringify([query.path, query.params])}
-				query={query}
-				{...props}
-			/>
-		</Suspense>
+			<Suspense
+				fallback={
+					<GridView
+						source={{
+							pages: [],
+							fetchNextPage: async () => false,
+							hasNextPage: false,
+							isFetching: true,
+							isFetchingNextPage: false,
+						}}
+						{...props}
+					/>
+				}
+			>
+				<InnerGrid
+					// a new query starts back on its first page
+					key={key}
+					query={query}
+					{...props}
+				/>
+			</Suspense>
+		</OfflineBoundary>
 	);
 };

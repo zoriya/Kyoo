@@ -1,12 +1,33 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ItemList, itemMap } from "~/components/items";
-import { type QueryIdentifier, useInfiniteFetch } from "~/data";
+import {
+	OfflineBoundary,
+	OfflineView,
+	type QueryIdentifier,
+	useInfiniteFetch,
+} from "~/data";
 import { Show } from "~/models";
 import { useSetting } from "~/ui/settings/base";
 import { Header } from "./genre";
 
 export const VerticalRecommended = () => {
+	const { t } = useTranslation();
+	return (
+		<OfflineBoundary
+			fallback={(retry) => (
+				<View>
+					<Header title={t("home.recommended")} />
+					<OfflineView retry={retry} />
+				</View>
+			)}
+		>
+			<VerticalList />
+		</OfflineBoundary>
+	);
+};
+
+const VerticalList = () => {
 	const { t } = useTranslation();
 	const { items } = useInfiniteFetch(VerticalRecommended.query());
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");

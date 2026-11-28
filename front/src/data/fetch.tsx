@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactElement, Suspense } from "react";
 import { InfiniteView } from "./fetch-infinite";
+import { OfflineBoundary, OfflineView } from "./offline";
 
 import { type QueryIdentifier, useFetch, useInfiniteFetch } from "./query";
 
@@ -21,9 +22,14 @@ export const Fetch = <Data,>({
 	Loader: () => ReactElement | null;
 }): ReactElement | null => {
 	return (
-		<Suspense fallback={<Loader />}>
-			<Inner {...props} />
-		</Suspense>
+		<OfflineBoundary
+			resetKey={JSON.stringify([props.query.path, props.query.params])}
+			fallback={() => <Loader />}
+		>
+			<Suspense fallback={<Loader />}>
+				<Inner {...props} />
+			</Suspense>
+		</OfflineBoundary>
 	);
 };
 
@@ -45,21 +51,39 @@ export const InfiniteFetch = <Data, Type extends string = string>({
 		console.warn("A non infinite query was passed to an InfiniteFetch.");
 
 	return (
-		<Suspense
-			fallback={
+		<OfflineBoundary
+			resetKey={JSON.stringify([query.path, query.params])}
+			fallback={(retry) => (
 				<InfiniteView
 					source={{
+						items: [],
 						fetchNextPage: () => false,
 						hasNextPage: false,
-						isFetching: true,
-						refetch: () => {},
+						isFetching: false,
+						refetch: retry,
 						isRefetching: false,
 					}}
 					{...props}
+					Empty={<OfflineView retry={retry} />}
 				/>
-			}
+			)}
 		>
-			<InnerList query={query} {...props} />
-		</Suspense>
+			<Suspense
+				fallback={
+					<InfiniteView
+						source={{
+							fetchNextPage: () => false,
+							hasNextPage: false,
+							isFetching: true,
+							refetch: () => {},
+							isRefetching: false,
+						}}
+						{...props}
+					/>
+				}
+			>
+				<InnerList query={query} {...props} />
+			</Suspense>
+		</OfflineBoundary>
 	);
 };
