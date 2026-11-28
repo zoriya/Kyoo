@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ItemGrid, itemMap } from "~/components/items";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
+import type { QueryIdentifier } from "~/data";
 import { type Genre, Show } from "~/models";
 import { H3 } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { EntryList } from "./entry-list";
 
 export const Header = ({
 	title,
@@ -29,7 +30,7 @@ export const GenreGrid = ({ genre }: { genre: Genre }) => {
 
 	return (
 		<Header title={t(`genres.${genre}`)}>
-			<InfiniteFetch
+			<EntryList
 				extraData={preferOriginal}
 				query={GenreGrid.query(genre)}
 				layout={{ ...ItemGrid.layout, layout: "horizontal" }}

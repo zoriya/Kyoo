@@ -5,11 +5,12 @@ import {
 	EntrySelect,
 	type EntrySelectEntry,
 } from "~/components/entries/select";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
+import type { QueryIdentifier } from "~/data";
 import { Entry } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { EntryList } from "./entry-list";
 import { Header } from "./genre";
 
 export const NewsList = () => {
@@ -20,7 +21,7 @@ export const NewsList = () => {
 	return (
 		<>
 			<Header title={t("home.news")}>
-				<InfiniteFetch
+				<EntryList
 					extraData={preferOriginal}
 					query={NewsList.query()}
 					layout={{ ...EntryBox.layout, layout: "horizontal" }}

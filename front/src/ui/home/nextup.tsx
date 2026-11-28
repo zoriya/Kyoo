@@ -7,13 +7,14 @@ import {
 	type EntrySelectEntry,
 } from "~/components/entries/select";
 import { ItemGrid } from "~/components/items";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
+import type { QueryIdentifier } from "~/data";
 import { Entry } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { Button, Link, P } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { EntryList } from "./entry-list";
 import { Header } from "./genre";
 
 export const NextupList = () => {
@@ -41,7 +42,7 @@ export const NextupList = () => {
 	return (
 		<>
 			<Header title={t("home.watchlist")}>
-				<InfiniteFetch
+				<EntryList
 					extraData={preferOriginal}
 					query={NextupList.query()}
 					layout={{ ...ItemGrid.layout, layout: "horizontal" }}
