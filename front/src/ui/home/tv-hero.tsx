@@ -1,4 +1,5 @@
 import { converter } from "culori";
+import { useIsFocused } from "expo-router/react-navigation";
 import type { TFunction } from "i18next";
 import {
 	createContext,
@@ -10,13 +11,18 @@ import {
 	useState,
 } from "react";
 import { Platform, View } from "react-native";
-import Animated, { Easing, Keyframe } from "react-native-reanimated";
+import Animated, {
+	Easing,
+	Keyframe,
+	withTiming,
+} from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { Image, ImageBackground, P, rem } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
 import { getDisplayDate } from "~/utils";
+import { railTint } from "../navbar-tv";
 
 export type HeroItem = {
 	id: string;
@@ -37,8 +43,8 @@ const toRgb = converter("rgb");
 const base83 =
 	"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~";
 // chars 2 to 5 of a blurhash are the average color of the image. keep its hue
-// and saturation, dark enough to back the whole screen: hsl(h, s, 10%) as rgb.
-const tint = (hash: string | undefined) => {
+// and saturation, dark enough to back the whole screen: hsl(h, s, light) as rgb.
+const tint = (hash: string | undefined, light = 0.1) => {
 	const avg = hash
 		? [...hash.slice(2, 6)].reduce((acc, c) => acc * 83 + base83.indexOf(c), 0)
 		: null;
@@ -48,7 +54,7 @@ const tint = (hash: string | undefined) => {
 		mode: "hsl",
 		h: hsl?.h ?? 240,
 		s: hsl?.s ?? 0.2,
-		l: 0.1,
+		l: light,
 	});
 	return [r, g, b].map((x) => Math.round(x * 255));
 };
@@ -177,6 +183,21 @@ const Hero = ({ children }: { children: ReactNode }) => {
 	useEffect(() => () => clearTimeout(timer.current), []);
 
 	const [r, g, b] = tint(item?.thumbnail?.blurhash);
+	const focused = useIsFocused();
+	useEffect(() => {
+		if (!focused) {
+			railTint.value = null;
+			return;
+		}
+		const c = tint(item?.thumbnail?.blurhash, 0.07);
+		railTint.value = railTint.value ? withTiming(c, { duration: 600 }) : c;
+	}, [focused, item?.thumbnail?.blurhash]);
+	useEffect(
+		() => () => {
+			railTint.value = null;
+		},
+		[],
+	);
 
 	return (
 		<HeroContext.Provider value={set}>

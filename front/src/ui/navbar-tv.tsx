@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { View, type ViewInstance } from "react-native";
 import Animated, {
 	interpolateColor,
+	makeMutable,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming,
@@ -47,6 +48,8 @@ const RailGuide = ({
 }) => <AnimatedGuide style={[style, animatedStyle]} {...props} />;
 
 const collapsedWidth = rem(18);
+// rgb set by the home's hero (a dark shade of its backdrop), null elsewhere
+export const railTint = makeMutable<number[] | null>(null);
 const expandedWidth = rem(65);
 
 export const TvTabs = () => {
@@ -59,15 +62,23 @@ export const TvTabs = () => {
 		],
 	}));
 	const background = useCSSVariable("--color-background") as string;
-	const grow = useAnimatedStyle(() => ({
-		width: collapsedWidth + expanded.value * (expandedWidth - collapsedWidth),
-		backgroundColor: interpolateColor(
-			expanded.value,
-			[0, 1],
-			["transparent", background],
-		),
-		boxShadow: `0 0 48px rgba(0, 0, 0, ${0.5 * expanded.value})`,
-	}));
+	const grow = useAnimatedStyle(() => {
+		const c = railTint.value;
+		return {
+			width: collapsedWidth + expanded.value * (expandedWidth - collapsedWidth),
+			backgroundColor: interpolateColor(
+				expanded.value,
+				[0, 1],
+				[
+					"transparent",
+					c
+						? `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`
+						: background,
+				],
+			),
+			boxShadow: `0 0 48px rgba(0, 0, 0, ${0.5 * expanded.value})`,
+		};
+	});
 
 	return (
 		<Tabs asChild>
