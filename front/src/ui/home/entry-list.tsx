@@ -19,12 +19,12 @@ export const EntryList = <Data,>(
 			scrollAnimationDuration={300}
 			contentContainerStyle={{ paddingLeft: start }}
 			Render={(p) => (
-				<View scrollSnapOffset={start}>
+				<View scrollSnapOffset={start} className="py-3">
 					<Render {...p} />
 				</View>
 			)}
 			Loader={(p) => (
-				<View scrollSnapOffset={start}>
+				<View scrollSnapOffset={start} className="py-3">
 					<Loader {...p} />
 				</View>
 			)}
