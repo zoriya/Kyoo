@@ -25,13 +25,13 @@ export const NextupList = () => {
 	if (!account) {
 		return (
 			<Header title={t("home.watchlist")}>
-				<View className="items-center justify-center">
+				<View className="items-center justify-center px-4">
 					<P>{t("home.watchlistLogin")}</P>
 					<Button
 						as={Link}
 						href={Platform.OS === "web" ? "/login" : "/server"}
 						text={t("login.login")}
-						className="m-4 min-w-md"
+						className="my-4 w-full max-w-md"
 					/>
 				</View>
 			</Header>
