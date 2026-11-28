@@ -1,3 +1,4 @@
+import { NavigationRouteContext } from "expo-router/react-navigation";
 import {
 	Component,
 	createContext,
@@ -45,39 +46,70 @@ export const OfflineProvider = ({ children }: { children: ReactNode }) => {
 
 type BoundaryProps = {
 	offline: boolean;
+	page?: string;
 	resetKey?: string;
 	fallback: (retry: () => void) => ReactNode;
 	children: ReactNode;
 };
+type BoundaryState = { error?: unknown; pageFailed?: boolean };
 
-class Boundary extends Component<BoundaryProps, { error?: unknown }> {
-	state: { error?: unknown } = {};
+const isOffline = (error: unknown) =>
+	error instanceof RetryableError && error.key === "offline";
+
+// mounted boundaries of each screen, if they all fail the screen's error page
+// is shown instead of a page with only offline sections.
+const pages = new Map<string, Set<Boundary>>();
+
+class Boundary extends Component<BoundaryProps, BoundaryState> {
+	state: BoundaryState = {};
 
 	static getDerivedStateFromError(error: unknown) {
 		return { error };
 	}
 
-	componentDidUpdate(prev: BoundaryProps) {
+	componentDidMount() {
+		if (!this.props.page) return;
+		const page = pages.get(this.props.page) ?? new Set();
+		pages.set(this.props.page, page);
+		page.add(this);
+	}
+
+	componentWillUnmount() {
+		if (!this.props.page) return;
+		const page = pages.get(this.props.page);
+		page?.delete(this);
+		if (page?.size === 0) pages.delete(this.props.page);
+	}
+
+	componentDidUpdate(prev: BoundaryProps, prevState: BoundaryState) {
 		if (!this.state.error) return;
 		if (
 			(prev.offline && !this.props.offline) ||
 			prev.resetKey !== this.props.resetKey
-		)
+		) {
 			this.setState({ error: undefined });
+			return;
+		}
+		if (this.state.error === prevState.error || !this.props.page) return;
+		const page = [...(pages.get(this.props.page) ?? [])];
+		if (page.every((x) => isOffline(x.state.error)))
+			for (const x of page) x.setState({ pageFailed: true });
 	}
 
 	render() {
-		const { error } = this.state;
+		const { error, pageFailed } = this.state;
 		if (!error) return this.props.children;
-		if (!(error instanceof RetryableError && error.key === "offline"))
-			throw error;
+		if (!isOffline(error) || pageFailed) throw error;
 		return this.props.fallback(() => this.setState({ error: undefined }));
 	}
 }
 
-export const OfflineBoundary = (props: Omit<BoundaryProps, "offline">) => {
+export const OfflineBoundary = (
+	props: Omit<BoundaryProps, "offline" | "page">,
+) => {
 	const offline = useIsOffline();
-	return <Boundary offline={offline} {...props} />;
+	const page = useContext(NavigationRouteContext)?.key;
+	return <Boundary offline={offline} page={page} {...props} />;
 };
 
 export const OfflineView = ({ retry }: { retry: () => void }) => {
