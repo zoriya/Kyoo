@@ -297,7 +297,11 @@ const Hero = ({
 							key={key}
 							entering={backdropIn}
 							className="absolute inset-0"
-							style={{ backgroundColor: `rgb(${r}, ${g}, ${b})` }}
+							// no opaque color under an image: the previous backdrop shows through
+							// while it loads and fades in, instead of dipping into a flat color
+							style={
+								!item.thumbnail && { backgroundColor: `rgb(${r}, ${g}, ${b})` }
+							}
 						>
 							{item.thumbnail && (
 								<ImageBackground
@@ -305,6 +309,9 @@ const Hero = ({
 									quality="high"
 									alt=""
 									contentPosition={{ left: "70%", top: "25%" }}
+									// a blurhash shows up as an extra, flat picture between the old and new
+									// backdrop: the previous one covers the wait instead
+									placeholder={null}
 									transition={{ duration: 500, effect: "cross-dissolve" }}
 									className="flex-1 bg-transparent"
 								>
