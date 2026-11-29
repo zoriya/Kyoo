@@ -3,22 +3,22 @@ import {
 	type LegendListComponent,
 } from "@legendapp/list/react-native";
 import { type ReactElement, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
-import { Fetch, useRefresh } from "~/data";
+import { Fetch, useDLE, useRefresh } from "~/data";
 import { Genre } from "~/models";
-import { showImages } from "~/models/utils/images";
 import { rem } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
 import { shuffle } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
 import { GenreGrid } from "./genre";
-import { Header } from "./header";
 import { NewsList } from "./news";
 import { NextupList } from "./nextup";
 import { Recommended } from "./recommended";
-import { fadeHeight, TvHero } from "./tv-hero";
+import { Spotlight } from "./spotlight";
+import { fadeHeight, showHero, TvHero } from "./tv-hero";
 import { VerticalRecommended } from "./vertical";
 
 const AnimatedLegendList = createAnimatedComponent(
@@ -33,10 +33,25 @@ export const HomePage = () => {
 		imageHeight,
 		tab: true,
 	});
+	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const { data: spot } = useDLE(Spotlight.query(), { returnError: true });
+	const spotItem = spot ? showHero(spot, preferOriginal, t) : null;
 
 	return (
-		<TvHero>
+		<TvHero
+			initial={spotItem}
+			header={
+				spot &&
+				spotItem && (
+					<Spotlight
+						item={spotItem}
+						href={spot.href}
+						playHref={spot.kind !== "collection" ? spot.playHref : null}
+					/>
+				)
+			}
+		>
 			<HeaderBackground {...headerProps} />
 			<AnimatedLegendList
 				estimatedItemSize={340}
@@ -80,20 +95,15 @@ export const HomePage = () => {
 				ListHeaderComponent={
 					Platform.isTV ? undefined : (
 						<Fetch
-							query={Header.query()}
+							query={Spotlight.query()}
 							Render={(data) => (
-								<Header
-									name={data.name}
-									description={data.description}
-									tagline={data.kind !== "collection" ? data.tagline : null}
-									backdrop={
-										data.backdrop ?? showImages(data, preferOriginal).thumbnail
-									}
+								<Spotlight
+									item={showHero(data, preferOriginal, t)}
 									href={data.href}
 									playHref={data.kind !== "collection" ? data.playHref : null}
 								/>
 							)}
-							Loader={() => <Header.Loader />}
+							Loader={() => <Spotlight.Loader />}
 						/>
 					)
 				}
@@ -123,7 +133,7 @@ export const HomePage = () => {
 };
 
 HomePage.queries = (randomItems: Genre[]) => [
-	Header.query(),
+	Spotlight.query(),
 	NextupList.query(),
 	NewsList.query(),
 	...randomItems.filter((_, i) => i < 6).map((x) => GenreGrid.query(x)),

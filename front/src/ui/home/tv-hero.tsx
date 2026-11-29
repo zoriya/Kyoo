@@ -10,10 +10,11 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Platform, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import Animated, {
 	Easing,
 	Keyframe,
+	LinearTransition,
 	withTiming,
 } from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
@@ -21,7 +22,7 @@ import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { Image, ImageBackground, P, rem } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
-import { getDisplayDate } from "~/utils";
+import { cn, getDisplayDate } from "~/utils";
 import { railTint } from "../navbar-tv";
 
 export type HeroItem = {
@@ -34,7 +35,9 @@ export type HeroItem = {
 	description: string | null;
 };
 
-const HeroContext = createContext<(item: HeroItem) => void>(() => {});
+const HeroContext = createContext<
+	(item: HeroItem, opts?: { header?: boolean }) => void
+>(() => {});
 
 export const useSetHero = () => useContext(HeroContext);
 
@@ -81,21 +84,28 @@ const [riseTitle, riseMeta, riseTagline, riseDescription] = [
 		.duration(380)
 		.delay(delay),
 );
+
 const backdropIn = new Keyframe({
 	0: { opacity: 0 },
 	100: { opacity: 1, easing: Easing.bezier(0.33, 0, 0.2, 1) },
 }).duration(520);
 
-const HeroTitle = ({
+const slide = LinearTransition.duration(380).easing(
+	Easing.bezier(0.25, 0.8, 0.25, 1),
+);
+
+export const HeroTitle = ({
 	name,
 	logo,
 	logoClassName,
 	nameClassName,
+	textClassName,
 }: {
 	name: string;
 	logo: KImage | null;
 	logoClassName: string;
 	nameClassName: string;
+	textClassName: string;
 }) => {
 	const logoReady = useIsImageReady(logo);
 	const [status, setStatus] = useState<
@@ -108,11 +118,22 @@ const HeroTitle = ({
 		);
 		return () => clearTimeout(timeout);
 	}, []);
+	const [box, setBox] = useState<{ width: number; height: number }>();
+	const [ratio, setRatio] = useState<number>();
+	const [nameHeight, setNameHeight] = useState(0);
 
 	return (
-		<>
+		<View
+			style={{
+				height:
+					status === "loaded" && box && ratio
+						? Math.min(box.height, box.width * ratio)
+						: nameHeight,
+			}}
+		>
 			{logo && logoReady && status !== "failed" && (
 				<Animated.View
+					onLayout={(e) => setBox(e.nativeEvent.layout)}
 					className={logoClassName}
 					style={{
 						opacity: status === "loaded" ? 1 : 0,
@@ -127,13 +148,17 @@ const HeroTitle = ({
 						contentFit="contain"
 						contentPosition="left bottom"
 						placeholder={null}
-						onLoad={() => setStatus("loaded")}
+						onLoad={(e) => {
+							setRatio(e.source.height / e.source.width);
+							setStatus("loaded");
+						}}
 						onError={() => setStatus("failed")}
 						className="h-full w-full rounded-none bg-transparent"
 					/>
 				</Animated.View>
 			)}
 			<Animated.View
+				onLayout={(e) => setNameHeight(e.nativeEvent.layout.height)}
 				className={nameClassName}
 				style={{
 					opacity: status === "late" || status === "failed" ? 1 : 0,
@@ -143,42 +168,76 @@ const HeroTitle = ({
 			>
 				<P
 					numberOfLines={2}
-					className="font-headers text-5xl font-bold text-slate-50 dark:text-slate-50"
+					className={cn(
+						"font-headers font-bold text-slate-50 dark:text-slate-50",
+						textClassName,
+					)}
 				>
 					{name}
 				</P>
 			</Animated.View>
-		</>
+		</View>
 	);
 };
 
 // rows vanish smoothly at the top of their window instead of being cut
 export const fadeHeight = rem(4);
 
-export const TvHero = ({ children }: { children: ReactNode }) => {
+export const TvHero = ({
+	children,
+	header,
+	initial,
+}: {
+	children: ReactNode;
+	header?: ReactNode;
+	initial?: HeroItem | null;
+}) => {
 	if (!Platform.isTV) return children;
-	return <Hero>{children}</Hero>;
+	return (
+		<Hero header={header} initial={initial}>
+			{children}
+		</Hero>
+	);
 };
 
-const Hero = ({ children }: { children: ReactNode }) => {
+const Hero = ({
+	children,
+	header,
+	initial,
+}: {
+	children: ReactNode;
+	header?: ReactNode;
+	initial?: HeroItem | null;
+}) => {
+	const { height } = useWindowDimensions();
+	const [onHeader, setOnHeader] = useState(true);
+	const headerRef = useRef(true);
+	const showHeader = onHeader && !!header;
 	const [layers, setLayers] = useState<{
 		prev?: { key: number; item: HeroItem };
 		current?: { key: number; item: HeroItem };
 	}>({});
-	const item = layers.current?.item ?? null;
+	const item = layers.current?.item ?? initial ?? null;
 	const lastKey = useRef(0);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const set = useCallback((next: HeroItem) => {
-		// only swap once the focus settles, every key restarts the wait
+	const set = useCallback((next: HeroItem, opts?: { header?: boolean }) => {
 		clearTimeout(timer.current);
-		timer.current = setTimeout(() => {
-			const key = lastKey.current++;
-			setLayers((l) =>
-				l.current?.item.id === next.id
-					? l
-					: { prev: l.current, current: { key, item: next } },
-			);
-		}, 180);
+		const modeChange = !!opts?.header !== headerRef.current;
+		if (modeChange) {
+			headerRef.current = !!opts?.header;
+			setOnHeader(headerRef.current);
+		}
+		timer.current = setTimeout(
+			() => {
+				const key = lastKey.current++;
+				setLayers((l) =>
+					l.current?.item.id === next.id
+						? l
+						: { prev: l.current, current: { key, item: next } },
+				);
+			},
+			modeChange ? 0 : 180,
+		);
 	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -209,7 +268,14 @@ const Hero = ({ children }: { children: ReactNode }) => {
 					transitionDuration: "600ms",
 				}}
 			>
-				{[layers.prev, layers.current].map((layer) => {
+				{/* the initial item stands in until two items were shown */}
+				{(layers.current
+					? [
+							layers.prev ?? (initial && { key: -1, item: initial }),
+							layers.current,
+						]
+					: [initial && { key: -1, item: initial }]
+				).map((layer) => {
 					if (!layer) return null;
 					const { key, item } = layer;
 					// rn has no mask-image: fade the backdrop into the base color
@@ -252,19 +318,20 @@ const Hero = ({ children }: { children: ReactNode }) => {
 						</Animated.View>
 					);
 				})}
-				<View className="h-80">
-					{item && (
+				<Animated.View layout={slide} className={showHeader ? "h-148" : "h-80"}>
+					{!showHeader && item && (
 						<Animated.View
 							key={item.id}
 							exiting={textOut}
 							className="absolute top-12 left-28 w-200"
 						>
-							<Animated.View entering={riseTitle} className="h-26">
+							<Animated.View entering={riseTitle} className="h-26 justify-end">
 								<HeroTitle
 									name={item.name}
 									logo={item.logo}
 									logoClassName="absolute bottom-0 left-0 h-26 w-95"
 									nameClassName="absolute inset-x-0 bottom-0"
+									textClassName="text-5xl"
 								/>
 							</Animated.View>
 							{item.subtitle && (
@@ -297,8 +364,33 @@ const Hero = ({ children }: { children: ReactNode }) => {
 							</Animated.View>
 						</Animated.View>
 					)}
-				</View>
-				<View className="flex-1 pl-18">{children}</View>
+					{header && (
+						<Animated.View
+							layout={slide}
+							className={cn(
+								"absolute left-28 w-200",
+								showHeader ? "bottom-14" : "bottom-0",
+							)}
+							style={{
+								opacity: showHeader ? 1 : 0,
+								transitionProperty: "opacity",
+								transitionDuration: showHeader ? "380ms" : "140ms",
+								transitionDelay: showHeader ? "120ms" : "0ms",
+							}}
+						>
+							{header}
+						</Animated.View>
+					)}
+				</Animated.View>
+				<Animated.View
+					layout={slide}
+					// not flex-1: when the hero grows, the rows are pushed down instead of
+					// being cropped before sliding
+					className="shrink-0 pl-18"
+					style={{ height: height - rem(80) }}
+				>
+					{children}
+				</Animated.View>
 			</Animated.View>
 		</HeroContext.Provider>
 	);
