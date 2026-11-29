@@ -45,9 +45,11 @@ export const ItemGrid = ({
 	seenCount,
 	videoSlug,
 	horizontal = false,
+	onFocus,
 	className,
 	...props
 }: {
+	id: string;
 	href: string;
 	slug: string;
 	name: string;
@@ -60,6 +62,7 @@ export const ItemGrid = ({
 	seenCount?: number | null;
 	videoSlug: string | null;
 	horizontal?: boolean;
+	onFocus?: () => void;
 	className?: string;
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
@@ -69,7 +72,10 @@ export const ItemGrid = ({
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
-			onFocus={() => setFocused(true)}
+			onFocus={() => {
+				setFocused(true);
+				onFocus?.();
+			}}
 			onBlur={() => setFocused(false)}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(

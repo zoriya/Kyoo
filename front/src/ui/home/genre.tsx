@@ -8,6 +8,7 @@ import { H3 } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { EntryList } from "./entry-list";
+import { showHero, useSetHero } from "./tv-hero";
 
 export const Header = ({
 	title,
@@ -27,6 +28,7 @@ export const Header = ({
 export const GenreGrid = ({ genre }: { genre: Genre }) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const setHero = useSetHero();
 
 	return (
 		<Header title={t(`genres.${genre}`)}>
@@ -36,7 +38,11 @@ export const GenreGrid = ({ genre }: { genre: Genre }) => {
 				layout={{ ...ItemGrid.layout, layout: "horizontal" }}
 				Empty={<EmptyView message={t("home.none")} className="py-6" />}
 				Render={({ item }) => (
-					<ItemGrid {...itemMap(item, preferOriginal)} horizontal />
+					<ItemGrid
+						{...itemMap(item, preferOriginal)}
+						horizontal
+						onFocus={() => setHero(showHero(item, preferOriginal, t))}
+					/>
 				)}
 				Loader={() => <ItemGrid.Loader horizontal />}
 			/>

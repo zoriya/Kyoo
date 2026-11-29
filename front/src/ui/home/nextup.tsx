@@ -16,12 +16,14 @@ import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { EntryList } from "./entry-list";
 import { Header } from "./genre";
+import { entryHero, useSetHero } from "./tv-hero";
 
 export const NextupList = () => {
 	const { t } = useTranslation();
 	const account = useAccount();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
+	const setHero = useSetHero();
 
 	if (!account) {
 		return (
@@ -49,6 +51,7 @@ export const NextupList = () => {
 					Empty={<EmptyView message={t("home.none")} className="py-6" />}
 					Render={({ item }) => (
 						<EntryBox
+							onFocus={() => setHero(entryHero(item, preferOriginal))}
 							id={item.id}
 							kind={item.kind}
 							slug={item.slug}

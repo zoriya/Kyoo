@@ -30,6 +30,7 @@ export const EntryBox = ({
 	watchedPercent,
 	videos = [],
 	onSelectVideos,
+	onFocus,
 	className,
 	...props
 }: {
@@ -45,6 +46,7 @@ export const EntryBox = ({
 	watchedPercent: number;
 	videos: Entry["videos"];
 	onSelectVideos: () => void;
+	onFocus?: () => void;
 	className?: string;
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
@@ -56,7 +58,10 @@ export const EntryBox = ({
 			href={moreOpened || videos.length > 1 ? undefined : href}
 			onPress={videos.length > 1 ? onSelectVideos : undefined}
 			onLongPress={() => setMoreOpened(true)}
-			onFocus={() => setFocused(true)}
+			onFocus={() => {
+				setFocused(true);
+				onFocus?.();
+			}}
 			onBlur={() => setFocused(false)}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(

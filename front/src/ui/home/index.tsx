@@ -3,11 +3,12 @@ import {
 	type LegendListComponent,
 } from "@legendapp/list/react-native";
 import { type ReactElement, useMemo } from "react";
-import { View } from "react-native";
+import { Platform } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
 import { Fetch, useRefresh } from "~/data";
 import { Genre } from "~/models";
 import { showImages } from "~/models/utils/images";
+import { rem } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
 import { shuffle } from "~/utils";
 import { useHeroHeight } from "../hero";
@@ -17,6 +18,7 @@ import { Header } from "./header";
 import { NewsList } from "./news";
 import { NextupList } from "./nextup";
 import { Recommended } from "./recommended";
+import { TvHero } from "./tv-hero";
 import { VerticalRecommended } from "./vertical";
 
 const AnimatedLegendList = createAnimatedComponent(
@@ -34,11 +36,11 @@ export const HomePage = () => {
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 
 	return (
-		<>
+		<TvHero>
 			<HeaderBackground {...headerProps} />
 			<AnimatedLegendList
 				estimatedItemSize={340}
-				estimatedHeaderSize={imageHeight}
+				estimatedHeaderSize={Platform.isTV ? 0 : imageHeight}
 				drawDistance={600}
 				snapToAlignment="item"
 				getItemType={(el: ReactElement) => {
@@ -64,8 +66,11 @@ export const HomePage = () => {
 				onRefresh={refresh}
 				refreshing={isRefreshing}
 				progressViewOffset={60}
+				contentContainerStyle={
+					Platform.isTV ? { paddingBottom: rem(50) } : undefined
+				}
 				ListHeaderComponent={
-					<View scrollSnapAlign="start">
+					Platform.isTV ? undefined : (
 						<Fetch
 							query={Header.query()}
 							Render={(data) => (
@@ -82,7 +87,7 @@ export const HomePage = () => {
 							)}
 							Loader={() => <Header.Loader />}
 						/>
-					</View>
+					)
 				}
 			>
 				<NextupList />
@@ -105,7 +110,7 @@ export const HomePage = () => {
 						<GenreGrid key={x} genre={x} />
 					))}
 			</AnimatedLegendList>
-		</>
+		</TvHero>
 	);
 };
 

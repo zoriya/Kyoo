@@ -12,11 +12,13 @@ import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { EntryList } from "./entry-list";
 import { Header } from "./genre";
+import { entryHero, useSetHero } from "./tv-hero";
 
 export const NewsList = () => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "always");
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
+	const setHero = useSetHero();
 
 	return (
 		<>
@@ -28,6 +30,7 @@ export const NewsList = () => {
 					Empty={<EmptyView message={t("home.none")} className="py-6" />}
 					Render={({ item }) => (
 						<EntryBox
+							onFocus={() => setHero(entryHero(item, preferOriginal))}
 							id={item.id}
 							kind={item.kind}
 							slug={item.slug}
