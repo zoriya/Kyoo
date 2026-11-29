@@ -80,6 +80,72 @@ const backdropIn = new Keyframe({
 	100: { opacity: 1, easing: Easing.bezier(0.33, 0, 0.2, 1) },
 }).duration(520);
 
+const HeroTitle = ({
+	name,
+	logo,
+	logoClassName,
+	nameClassName,
+}: {
+	name: string;
+	logo: KImage | null;
+	logoClassName: string;
+	nameClassName: string;
+}) => {
+	const logoReady = useIsImageReady(logo);
+	const [status, setStatus] = useState<
+		"loading" | "late" | "loaded" | "failed"
+	>(logo ? "loading" : "failed");
+	useEffect(() => {
+		const timeout = setTimeout(
+			() => setStatus((x) => (x === "loading" ? "late" : x)),
+			350,
+		);
+		return () => clearTimeout(timeout);
+	}, []);
+
+	return (
+		<>
+			{logo && logoReady && status !== "failed" && (
+				<Animated.View
+					className={logoClassName}
+					style={{
+						opacity: status === "loaded" ? 1 : 0,
+						transitionProperty: "opacity",
+						transitionDuration: "240ms",
+					}}
+				>
+					<Image
+						src={logo}
+						quality="medium"
+						alt={name}
+						contentFit="contain"
+						contentPosition="left bottom"
+						placeholder={null}
+						onLoad={() => setStatus("loaded")}
+						onError={() => setStatus("failed")}
+						className="h-full w-full rounded-none bg-transparent"
+					/>
+				</Animated.View>
+			)}
+			<Animated.View
+				className={nameClassName}
+				style={{
+					opacity: status === "late" || status === "failed" ? 1 : 0,
+					transitionProperty: "opacity",
+					transitionDuration: "240ms",
+				}}
+			>
+				<P
+					numberOfLines={2}
+					className="font-headers text-5xl font-bold text-slate-50 dark:text-slate-50"
+				>
+					{name}
+				</P>
+			</Animated.View>
+		</>
+	);
+};
+
 // rows vanish smoothly at the top of their window instead of being cut
 export const fadeHeight = rem(4);
 
@@ -109,7 +175,6 @@ const Hero = ({ children }: { children: ReactNode }) => {
 		}, 180);
 	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
-	const logoReady = useIsImageReady(item?.logo ?? null);
 
 	const [r, g, b] = tint(item?.thumbnail?.blurhash);
 
@@ -173,25 +238,13 @@ const Hero = ({ children }: { children: ReactNode }) => {
 							exiting={textOut}
 							className="absolute top-12 left-28 w-200"
 						>
-							<Animated.View entering={riseTitle} className="h-26 justify-end">
-								{item.logo && logoReady ? (
-									<Image
-										src={item.logo}
-										quality="medium"
-										alt={item.name}
-										contentFit="contain"
-										contentPosition="left bottom"
-										placeholder={null}
-										className="h-26 w-95 rounded-none bg-transparent"
-									/>
-								) : (
-									<P
-										numberOfLines={2}
-										className="font-headers text-5xl font-bold text-slate-50 dark:text-slate-50"
-									>
-										{item.name}
-									</P>
-								)}
+							<Animated.View entering={riseTitle} className="h-26">
+								<HeroTitle
+									name={item.name}
+									logo={item.logo}
+									logoClassName="absolute bottom-0 left-0 h-26 w-95"
+									nameClassName="absolute inset-x-0 bottom-0"
+								/>
 							</Animated.View>
 							{item.subtitle && (
 								<Animated.View entering={riseMeta}>

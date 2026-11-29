@@ -30,6 +30,8 @@ export const Image = ({
 	contentFit?: "cover" | "contain";
 	contentPosition?: ImageProps["contentPosition"];
 	placeholder?: ImageProps["placeholder"];
+	onLoad?: ImageProps["onLoad"];
+	onError?: ImageProps["onError"];
 }) => {
 	const { apiUrl, authToken } = useToken();
 	const isReady = useIsImageReady(src);
