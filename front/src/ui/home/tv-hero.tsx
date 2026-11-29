@@ -46,8 +46,7 @@ const toRgb = converter("rgb");
 const base83 =
 	"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~";
 // chars 2 to 5 of a blurhash are the average color of the image. keep its hue
-// and saturation, dark enough to back the whole screen: hsl(h, s, light) as rgb.
-const tint = (hash: string | undefined, light = 0.1) => {
+const tint = (hash: string | undefined, light = 0.15) => {
 	const avg = hash
 		? [...hash.slice(2, 6)].reduce((acc, c) => acc * 83 + base83.indexOf(c), 0)
 		: null;
@@ -56,7 +55,7 @@ const tint = (hash: string | undefined, light = 0.1) => {
 	const { r, g, b } = toRgb({
 		mode: "hsl",
 		h: hsl?.h ?? 240,
-		s: hsl?.s ?? 0.2,
+		s: Math.min(1, (hsl?.s ?? 0.2) * 1.25),
 		l: light,
 	});
 	return [r, g, b].map((x) => Math.round(x * 255));
@@ -251,7 +250,7 @@ const Hero = ({
 			railTint.value = null;
 			return;
 		}
-		const c = tint(item?.thumbnail?.blurhash, 0.07);
+		const c = tint(item?.thumbnail?.blurhash, 0.1);
 		railTint.value = railTint.value ? withTiming(c, { duration: 600 }) : c;
 	}, [focused, item?.thumbnail?.blurhash]);
 	useEffect(
