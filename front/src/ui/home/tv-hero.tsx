@@ -297,8 +297,6 @@ const Hero = ({
 							key={key}
 							entering={backdropIn}
 							className="absolute inset-0"
-							// no opaque color under an image: the previous backdrop shows through
-							// while it loads and fades in, instead of dipping into a flat color
 							style={
 								!item.thumbnail && { backgroundColor: `rgb(${r}, ${g}, ${b})` }
 							}
@@ -310,7 +308,6 @@ const Hero = ({
 									alt=""
 									contentPosition={{ left: "70%", top: "25%" }}
 									// a blurhash shows up as an extra, flat picture between the old and new
-									// backdrop: the previous one covers the wait instead
 									placeholder={null}
 									transition={{ duration: 500, effect: "cross-dissolve" }}
 									className="flex-1 bg-transparent"
@@ -321,18 +318,25 @@ const Hero = ({
 							<View
 								className="absolute inset-0"
 								style={{
-									backgroundImage: `linear-gradient(to right, ${fade(0, 64)}), linear-gradient(to top, ${fade(14, 80)})`,
+									backgroundImage: `linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
 								}}
 							/>
 						</Animated.View>
 					);
 				})}
+				<View
+					className="absolute inset-0"
+					style={{
+						backgroundImage:
+							"linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 80%)",
+					}}
+				/>
 				<Animated.View layout={slide} className={showHeader ? "h-148" : "h-80"}>
 					{!showHeader && item && (
 						<Animated.View
 							key={item.id}
 							exiting={textOut}
-							className="absolute top-12 left-28 w-200"
+							className="absolute top-12 left-28 w-150"
 						>
 							<Animated.View entering={riseTitle} className="h-26 justify-end">
 								<HeroTitle
@@ -377,7 +381,7 @@ const Hero = ({
 						<Animated.View
 							layout={slide}
 							className={cn(
-								"absolute left-28 w-200",
+								"absolute left-28 w-150",
 								showHeader ? "bottom-14" : "bottom-0",
 							)}
 							style={{
