@@ -230,11 +230,14 @@ const Hero = ({
 		timer.current = setTimeout(
 			() => {
 				const key = lastKey.current++;
-				setLayers((l) =>
-					l.current?.item.id === next.id
-						? l
-						: { prev: l.current, current: { key, item: next } },
-				);
+				setLayers((l) => {
+					if (l.current?.item.id === next.id) return l;
+					// same backdrop (eg. episodes of a show): keep the layer, a second view
+					// loading the same image blanks the first one for a moment
+					if (l.current && l.current.item.thumbnail?.id === next.thumbnail?.id)
+						return { ...l, current: { key: l.current.key, item: next } };
+					return { prev: l.current, current: { key, item: next } };
+				});
 			},
 			modeChange ? 0 : 180,
 		);
