@@ -5,10 +5,12 @@ import {
 	type ReactNode,
 	useCallback,
 	useContext,
+	useEffect,
+	useRef,
 	useState,
 } from "react";
 import { Platform, View } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { Easing, Keyframe } from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
@@ -51,6 +53,33 @@ const tint = (hash: string | undefined) => {
 	return [r, g, b].map((x) => Math.round(x * 255));
 };
 
+const textOut = new Keyframe({
+	0: { opacity: 1, transform: [{ translateY: 0 }] },
+	100: {
+		opacity: 0,
+		transform: [{ translateY: -6 }],
+		easing: Easing.bezier(0.42, 0, 1, 1),
+	},
+}).duration(140);
+const [riseTitle, riseMeta, riseTagline, riseDescription] = [
+	80, 130, 180, 230,
+].map((delay) =>
+	new Keyframe({
+		0: { opacity: 0, transform: [{ translateY: 14 }] },
+		100: {
+			opacity: 1,
+			transform: [{ translateY: 0 }],
+			easing: Easing.bezier(0.16, 1, 0.3, 1),
+		},
+	})
+		.duration(380)
+		.delay(delay),
+);
+const backdropIn = new Keyframe({
+	0: { opacity: 0 },
+	100: { opacity: 1, easing: Easing.bezier(0.33, 0, 0.2, 1) },
+}).duration(520);
+
 // rows vanish smoothly at the top of their window instead of being cut
 export const fadeHeight = rem(4);
 
@@ -60,25 +89,29 @@ export const TvHero = ({ children }: { children: ReactNode }) => {
 };
 
 const Hero = ({ children }: { children: ReactNode }) => {
-	const [item, setItem] = useState<HeroItem | null>(null);
-	const set = useCallback(
-		(next: HeroItem) => setItem((prev) => (prev?.id === next.id ? prev : next)),
-		[],
-	);
+	const [layers, setLayers] = useState<{
+		prev?: { key: number; item: HeroItem };
+		current?: { key: number; item: HeroItem };
+	}>({});
+	const item = layers.current?.item ?? null;
+	const lastKey = useRef(0);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const set = useCallback((next: HeroItem) => {
+		// only swap once the focus settles, every key restarts the wait
+		clearTimeout(timer.current);
+		timer.current = setTimeout(() => {
+			const key = lastKey.current++;
+			setLayers((l) =>
+				l.current?.item.id === next.id
+					? l
+					: { prev: l.current, current: { key, item: next } },
+			);
+		}, 180);
+	}, []);
+	useEffect(() => () => clearTimeout(timer.current), []);
 	const logoReady = useIsImageReady(item?.logo ?? null);
 
 	const [r, g, b] = tint(item?.thumbnail?.blurhash);
-	// rn has no mask-image: fade the backdrop into the base color with overlays
-	// of that color. many stops along a smoothstep so the fade has no visible
-	// start or end.
-	const fade = (from: number, to: number) =>
-		[...Array(11)]
-			.map((_, i) => {
-				const t = i / 10;
-				const alpha = 1 - t * t * (3 - 2 * t);
-				return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)}) ${from + (to - from) * t}%`;
-			})
-			.join(", ");
 
 	return (
 		<HeroContext.Provider value={set}>
@@ -90,29 +123,57 @@ const Hero = ({ children }: { children: ReactNode }) => {
 					transitionDuration: "600ms",
 				}}
 			>
-				{item?.thumbnail && (
-					<ImageBackground
-						key={item.id}
-						src={item.thumbnail}
-						quality="high"
-						alt=""
-						contentPosition={{ left: "70%", top: "25%" }}
-						transition={{ duration: 500, effect: "cross-dissolve" }}
-						className="absolute inset-0 bg-transparent"
-					>
-						{null}
-					</ImageBackground>
-				)}
-				<View
-					className="absolute inset-0"
-					style={{
-						backgroundImage: `linear-gradient(to right, ${fade(0, 64)}), linear-gradient(to top, ${fade(14, 80)})`,
-					}}
-				/>
+				{[layers.prev, layers.current].map((layer) => {
+					if (!layer) return null;
+					const { key, item } = layer;
+					// rn has no mask-image: fade the backdrop into the base color
+					// with overlays of that color. many stops along a smoothstep so the
+					// fade has no visible start or end.
+					const [r, g, b] = tint(item.thumbnail?.blurhash);
+					const fade = (from: number, to: number) =>
+						[...Array(11)]
+							.map((_, i) => {
+								const t = i / 10;
+								const alpha = 1 - t * t * (3 - 2 * t);
+								return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)}) ${from + (to - from) * t}%`;
+							})
+							.join(", ");
+					return (
+						<Animated.View
+							key={key}
+							entering={backdropIn}
+							className="absolute inset-0"
+							style={{ backgroundColor: `rgb(${r}, ${g}, ${b})` }}
+						>
+							{item.thumbnail && (
+								<ImageBackground
+									src={item.thumbnail}
+									quality="high"
+									alt=""
+									contentPosition={{ left: "70%", top: "25%" }}
+									transition={{ duration: 500, effect: "cross-dissolve" }}
+									className="flex-1 bg-transparent"
+								>
+									{null}
+								</ImageBackground>
+							)}
+							<View
+								className="absolute inset-0"
+								style={{
+									backgroundImage: `linear-gradient(to right, ${fade(0, 64)}), linear-gradient(to top, ${fade(14, 80)})`,
+								}}
+							/>
+						</Animated.View>
+					);
+				})}
 				<View className="h-80">
 					{item && (
-						<View className="absolute top-12 left-28 w-200">
-							<View className="h-26 justify-end">
+						<Animated.View
+							key={item.id}
+							exiting={textOut}
+							className="absolute top-12 left-28 w-200"
+						>
+							<Animated.View entering={riseTitle} className="h-26 justify-end">
 								{item.logo && logoReady ? (
 									<Image
 										src={item.logo}
@@ -131,30 +192,36 @@ const Hero = ({ children }: { children: ReactNode }) => {
 										{item.name}
 									</P>
 								)}
-							</View>
+							</Animated.View>
 							{item.subtitle && (
-								<P
-									numberOfLines={1}
-									className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
-								>
-									{item.subtitle}
-								</P>
+								<Animated.View entering={riseMeta}>
+									<P
+										numberOfLines={1}
+										className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
+									>
+										{item.subtitle}
+									</P>
+								</Animated.View>
 							)}
 							{item.tagline && (
-								<P
-									numberOfLines={1}
-									className="mt-1.5 text-slate-300 italic dark:text-slate-300"
-								>
-									{item.tagline}
-								</P>
+								<Animated.View entering={riseTagline}>
+									<P
+										numberOfLines={1}
+										className="mt-1.5 text-slate-300 italic dark:text-slate-300"
+									>
+										{item.tagline}
+									</P>
+								</Animated.View>
 							)}
-							<P
-								numberOfLines={3}
-								className="mt-2 text-xl text-slate-300 dark:text-slate-300"
-							>
-								{item.description}
-							</P>
-						</View>
+							<Animated.View entering={riseDescription}>
+								<P
+									numberOfLines={3}
+									className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+								>
+									{item.description}
+								</P>
+							</Animated.View>
+						</Animated.View>
 					)}
 				</View>
 				<View className="flex-1 pl-18">{children}</View>
