@@ -1,3 +1,4 @@
+import { converter } from "culori";
 import type { TFunction } from "i18next";
 import {
 	createContext,
@@ -7,10 +8,11 @@ import {
 	useState,
 } from "react";
 import { Platform, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import { Image, P } from "~/primitives";
+import { Image, ImageBackground, P } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
 import { getDisplayDate } from "~/utils";
 
@@ -28,6 +30,27 @@ const HeroContext = createContext<(item: HeroItem) => void>(() => {});
 
 export const useSetHero = () => useContext(HeroContext);
 
+const toHsl = converter("hsl");
+const toRgb = converter("rgb");
+const base83 =
+	"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~";
+// chars 2 to 5 of a blurhash are the average color of the image. keep its hue
+// and saturation, dark enough to back the whole screen: hsl(h, s, 10%) as rgb.
+const tint = (hash: string | undefined) => {
+	const avg = hash
+		? [...hash.slice(2, 6)].reduce((acc, c) => acc * 83 + base83.indexOf(c), 0)
+		: null;
+	const hsl =
+		avg !== null ? toHsl(`#${avg.toString(16).padStart(6, "0")}`) : null;
+	const { r, g, b } = toRgb({
+		mode: "hsl",
+		h: hsl?.h ?? 240,
+		s: hsl?.s ?? 0.2,
+		l: 0.1,
+	});
+	return [r, g, b].map((x) => Math.round(x * 255));
+};
+
 export const TvHero = ({ children }: { children: ReactNode }) => {
 	if (!Platform.isTV) return children;
 	return <Hero>{children}</Hero>;
@@ -41,12 +64,51 @@ const Hero = ({ children }: { children: ReactNode }) => {
 	);
 	const logoReady = useIsImageReady(item?.logo ?? null);
 
+	const [r, g, b] = tint(item?.thumbnail?.blurhash);
+	// rn has no mask-image: fade the backdrop into the base color with overlays
+	// of that color. many stops along a smoothstep so the fade has no visible
+	// start or end.
+	const fade = (from: number, to: number) =>
+		[...Array(11)]
+			.map((_, i) => {
+				const t = i / 10;
+				const alpha = 1 - t * t * (3 - 2 * t);
+				return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)}) ${from + (to - from) * t}%`;
+			})
+			.join(", ");
+
 	return (
 		<HeroContext.Provider value={set}>
-			<View className="flex-1">
+			<Animated.View
+				className="-ml-18 flex-1"
+				style={{
+					backgroundColor: `rgb(${r}, ${g}, ${b})`,
+					transitionProperty: "backgroundColor",
+					transitionDuration: "600ms",
+				}}
+			>
+				{item?.thumbnail && (
+					<ImageBackground
+						key={item.id}
+						src={item.thumbnail}
+						quality="high"
+						alt=""
+						contentPosition={{ left: "70%", top: "25%" }}
+						transition={{ duration: 500, effect: "cross-dissolve" }}
+						className="absolute inset-0 bg-transparent"
+					>
+						{null}
+					</ImageBackground>
+				)}
+				<View
+					className="absolute inset-0"
+					style={{
+						backgroundImage: `linear-gradient(to right, ${fade(0, 64)}), linear-gradient(to top, ${fade(14, 80)})`,
+					}}
+				/>
 				<View className="h-89">
 					{item && (
-						<View className="absolute top-16 left-10 w-200">
+						<View className="absolute top-16 left-28 w-200">
 							<View className="h-26 justify-end">
 								{item.logo && logoReady ? (
 									<Image
@@ -92,8 +154,8 @@ const Hero = ({ children }: { children: ReactNode }) => {
 						</View>
 					)}
 				</View>
-				<View className="flex-1">{children}</View>
-			</View>
+				<View className="flex-1 pl-18">{children}</View>
+			</Animated.View>
 		</HeroContext.Provider>
 	);
 };

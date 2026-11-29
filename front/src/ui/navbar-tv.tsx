@@ -4,6 +4,7 @@ import Person from "@material-symbols/svg-400/rounded/person-fill.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import Settings from "@material-symbols/svg-400/rounded/settings.svg";
 import {
+	defaultTabsSlotRender,
 	TabList,
 	TabSlot,
 	Tabs,
@@ -14,10 +15,12 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { View, type ViewInstance } from "react-native";
 import Animated, {
+	interpolateColor,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
+import { useCSSVariable } from "uniwind";
 import {
 	Avatar,
 	FocusGroup,
@@ -55,8 +58,15 @@ export const TvTabs = () => {
 			{ translateX: expanded.value * (expandedWidth - collapsedWidth) },
 		],
 	}));
+	const background = useCSSVariable("--color-background") as string;
 	const grow = useAnimatedStyle(() => ({
 		width: collapsedWidth + expanded.value * (expandedWidth - collapsedWidth),
+		backgroundColor: interpolateColor(
+			expanded.value,
+			[0, 1],
+			["transparent", background],
+		),
+		boxShadow: `0 0 48px rgba(0, 0, 0, ${0.5 * expanded.value})`,
 	}));
 
 	return (
@@ -64,7 +74,22 @@ export const TvTabs = () => {
 			<View className="flex-1 flex-row bg-background">
 				<View style={{ width: collapsedWidth }} />
 				<AnimatedGuide autoFocus style={[{ flex: 1 }, slide]}>
-					<TabSlot style={{ flex: 1 }} />
+					<TabSlot
+						style={{ flex: 1, marginLeft: -collapsedWidth }}
+						renderFn={(descriptor, options) =>
+							defaultTabsSlotRender(
+								{
+									...descriptor,
+									render: () => (
+										<View style={{ flex: 1, paddingLeft: collapsedWidth }}>
+											{descriptor.render()}
+										</View>
+									),
+								},
+								options,
+							)
+						}
+					/>
 				</AnimatedGuide>
 				<TabList asChild style={{ flexDirection: "column" }}>
 					<RailGuide
