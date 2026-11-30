@@ -208,4 +208,22 @@ describe("Parse filter", () => {
 			},
 		});
 	});
+	it("Handle decimals", () => {
+		const ret = parse("order gt 13.5 and order lt 15");
+		expect(ret).toMatchObject({
+			ok: true,
+			value: {
+				type: "and",
+				lhs: {
+					property: { name: "order" },
+					value: { type: "float", value: 13.5 },
+				},
+				rhs: { property: { name: "order" }, value: { type: "int", value: 15 } },
+			},
+		});
+	});
+	it("Handle operators after brackets", () => {
+		const ret = parse("(rating lt 10) or (rating gt 20)");
+		expect(ret).toMatchObject({ ok: true, value: { type: "or" } });
+	});
 });

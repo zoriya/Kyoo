@@ -4,7 +4,6 @@ import {
 	charWhere,
 	digit,
 	float,
-	int,
 	letter,
 	noCharOf,
 	type Parjser,
@@ -77,9 +76,13 @@ const property = t(
 	),
 ).expects("a property");
 
-const intVal = t(int().pipe(map((i) => ({ type: "int" as const, value: i }))));
-const floatVal = t(
-	float().pipe(map((f) => ({ type: "float" as const, value: f }))),
+const numberVal = t(
+	float().pipe(
+		map((f) => ({
+			type: Number.isInteger(f) ? ("int" as const) : ("float" as const),
+			value: f,
+		})),
+	),
 );
 const dateVal = t(
 	digit(10).pipe(
@@ -109,7 +112,7 @@ const value = dateVal
 	.pipe(
 		// until we get the `-` character, this could be an int or a float.
 		recover(() => ({ kind: "Soft" })),
-		or(intVal, floatVal, enumVal, strVal),
+		or(numberVal, enumVal, strVal),
 	)
 	.expects("a valid value");
 
@@ -158,6 +161,6 @@ const not = t(string("not")).pipe(
 	map((expression) => ({ type: "not" as const, expression })),
 );
 
-const brackets = expression.pipe(between("(", ")"));
+const brackets = t(expression.pipe(between("(", ")")));
 
 expr.init(not.pipe(or(brackets, operation)));
