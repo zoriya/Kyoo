@@ -14,7 +14,7 @@ import { ShowContext } from "~/components/items/context-menus";
 import { WatchListInfo } from "~/components/items/watchlist-info";
 import { Rating } from "~/components/rating";
 import { useDLE } from "~/data";
-import type { KImage, Show } from "~/models";
+import type { KImage, Movie, Serie, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import {
 	Button,
@@ -39,6 +39,7 @@ import { useSetting } from "~/ui/settings/base";
 import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
 import { Header } from "./header";
+import { PartOf } from "./part-of";
 import { CastRow } from "./tv-cast";
 
 const metaLine = (show: Show, t: TFunction) =>
@@ -448,6 +449,25 @@ export const AboutSection = ({ show }: { show: Show }) => {
 					)}
 				</View>
 			</View>
+		</DetailsRow>
+	);
+};
+
+export const PartOfSection = ({ show }: { show: Movie | Serie }) => {
+	const { t } = useTranslation();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	if (!show.collection) return null;
+	const images = showImages(show.collection, preferOriginal);
+
+	return (
+		<DetailsRow title={t("show.partOfTitle")}>
+			<PartOf
+				name={show.collection.name}
+				description={show.collection.description}
+				banner={images.banner ?? show.collection.backdrop ?? images.thumbnail}
+				href={show.collection.href}
+				className="mx-10 h-50 w-155 flex-none highlighted:scale-105"
+			/>
 		</DetailsRow>
 	);
 };

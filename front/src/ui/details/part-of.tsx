@@ -33,7 +33,7 @@ export const PartOf = ({
 				alt=""
 				className="flex-1 justify-center p-6"
 			>
-				<View className="absolute inset-0 bg-linear-to-b from-transparent via-slate-950/50 to-transparent" />
+				<View className="absolute inset-0 bg-linear-to-r from-slate-950/90 via-slate-950/60 to-slate-950/10" />
 				<H2
 					className={cn(
 						"py-2",
@@ -43,7 +43,7 @@ export const PartOf = ({
 				>
 					{t("show.partOf")} {name}
 				</H2>
-				<P className="text-justify text-slate-400 dark:text-slate-400">
+				<P className="text-justify text-slate-300 dark:text-slate-300">
 					{description}
 				</P>
 			</ImageBackground>
