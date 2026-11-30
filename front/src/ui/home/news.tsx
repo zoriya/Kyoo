@@ -5,28 +5,32 @@ import {
 	EntrySelect,
 	type EntrySelectEntry,
 } from "~/components/entries/select";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
+import type { QueryIdentifier } from "~/data";
 import { Entry } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { EntryList } from "./entry-list";
 import { Header } from "./genre";
+import { entryHero, useSetHero } from "./tv-hero";
 
 export const NewsList = () => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "always");
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
+	const setHero = useSetHero();
 
 	return (
 		<>
 			<Header title={t("home.news")}>
-				<InfiniteFetch
+				<EntryList
 					extraData={preferOriginal}
 					query={NewsList.query()}
 					layout={{ ...EntryBox.layout, layout: "horizontal" }}
 					Empty={<EmptyView message={t("home.none")} className="py-6" />}
 					Render={({ item }) => (
 						<EntryBox
+							onFocus={() => setHero(entryHero(item, preferOriginal))}
 							id={item.id}
 							kind={item.kind}
 							slug={item.slug}

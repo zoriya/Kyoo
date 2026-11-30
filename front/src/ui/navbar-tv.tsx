@@ -4,6 +4,7 @@ import Person from "@material-symbols/svg-400/rounded/person-fill.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import Settings from "@material-symbols/svg-400/rounded/settings.svg";
 import {
+	defaultTabsSlotRender,
 	TabList,
 	TabSlot,
 	Tabs,
@@ -14,10 +15,13 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { View, type ViewInstance } from "react-native";
 import Animated, {
+	interpolateColor,
+	makeMutable,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
+import { useCSSVariable } from "uniwind";
 import {
 	Avatar,
 	FocusGroup,
@@ -44,6 +48,8 @@ const RailGuide = ({
 }) => <AnimatedGuide style={[style, animatedStyle]} {...props} />;
 
 const collapsedWidth = rem(18);
+// rgb set by the home's hero (a dark shade of its backdrop), null elsewhere
+export const railTint = makeMutable<number[] | null>(null);
 const expandedWidth = rem(65);
 
 export const TvTabs = () => {
@@ -55,16 +61,46 @@ export const TvTabs = () => {
 			{ translateX: expanded.value * (expandedWidth - collapsedWidth) },
 		],
 	}));
-	const grow = useAnimatedStyle(() => ({
-		width: collapsedWidth + expanded.value * (expandedWidth - collapsedWidth),
-	}));
+	const background = useCSSVariable("--color-background") as string;
+	const grow = useAnimatedStyle(() => {
+		const c = railTint.value;
+		return {
+			width: collapsedWidth + expanded.value * (expandedWidth - collapsedWidth),
+			backgroundColor: interpolateColor(
+				expanded.value,
+				[0, 1],
+				[
+					"transparent",
+					c
+						? `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`
+						: background,
+				],
+			),
+			boxShadow: `0 0 48px rgba(0, 0, 0, ${0.5 * expanded.value})`,
+		};
+	});
 
 	return (
 		<Tabs asChild>
 			<View className="flex-1 flex-row bg-background">
 				<View style={{ width: collapsedWidth }} />
 				<AnimatedGuide autoFocus style={[{ flex: 1 }, slide]}>
-					<TabSlot style={{ flex: 1 }} />
+					<TabSlot
+						style={{ flex: 1, marginLeft: -collapsedWidth }}
+						renderFn={(descriptor, options) =>
+							defaultTabsSlotRender(
+								{
+									...descriptor,
+									render: () => (
+										<View style={{ flex: 1, paddingLeft: collapsedWidth }}>
+											{descriptor.render()}
+										</View>
+									),
+								},
+								options,
+							)
+						}
+					/>
 				</AnimatedGuide>
 				<TabList asChild style={{ flexDirection: "column" }}>
 					<RailGuide
@@ -73,13 +109,13 @@ export const TvTabs = () => {
 						trapFocusUp
 						trapFocusDown
 						onFocus={() => {
-							expanded.value = withTiming(1, { duration: 250 });
+							expanded.set(withTiming(1, { duration: 250 }));
 						}}
 						onBlur={() => {
-							expanded.value = withTiming(0, { duration: 250 });
+							expanded.set(withTiming(0, { duration: 250 }));
 						}}
 						animatedStyle={grow}
-						className="absolute inset-y-0 left-0 z-10 gap-0.5 overflow-hidden bg-background p-2 shadow-xl shadow-black/50"
+						className="absolute inset-y-0 left-0 z-10 gap-0.5 overflow-hidden p-2"
 					>
 						<View className="mb-2 h-14 justify-center overflow-hidden pl-2">
 							<KyooLongLogo

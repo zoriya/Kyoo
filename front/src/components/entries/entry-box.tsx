@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
 import type { Entry, KImage } from "~/models";
 import {
@@ -29,6 +30,7 @@ export const EntryBox = ({
 	watchedPercent,
 	videos = [],
 	onSelectVideos,
+	onFocus,
 	className,
 	...props
 }: {
@@ -44,9 +46,11 @@ export const EntryBox = ({
 	watchedPercent: number;
 	videos: Entry["videos"];
 	onSelectVideos: () => void;
+	onFocus?: () => void;
 	className?: string;
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
+	const [focused, setFocused] = useState(false);
 	const { t } = useTranslation();
 
 	return (
@@ -54,56 +58,81 @@ export const EntryBox = ({
 			href={moreOpened || videos.length > 1 ? undefined : href}
 			onPress={videos.length > 1 ? onSelectVideos : undefined}
 			onLongPress={() => setMoreOpened(true)}
+			onFocus={() => {
+				setFocused(true);
+				onFocus?.();
+			}}
+			onBlur={() => setFocused(false)}
+			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
-				"group w-87.5 items-center p-1 outline-0",
+				"group w-87.5 items-center p-1 outline-0 tv:w-72",
 				href === null && "opacity-50",
 				className,
 			)}
 			{...props}
 		>
-			<ThumbnailBackground
-				src={thumbnail}
-				quality="low"
-				alt=""
-				className={cn(
-					"aspect-video w-full rounded",
-					"ring-accent group-highlighted:ring-3",
-				)}
+			<Animated.View
+				className="w-full"
+				style={{
+					transform: [{ scale: Platform.isTV && focused ? 1.07 : 1 }],
+					transitionProperty: "transform",
+					transitionDuration: "160ms",
+				}}
 			>
-				<ItemProgress watchPercent={watchedPercent} />
-				<DownloadedBadge
-					videoIds={videos.map((x) => x.id)}
-					className="top-0 left-0 m-1"
-				/>
-				<EntryContext
-					id={id}
-					kind={kind}
-					slug={slug}
-					serieSlug={serieSlug}
-					videoSlug={videos.length === 1 ? videos[0].slug : null}
-					isOpen={moreOpened}
-					setOpen={setMoreOpened}
+				<ThumbnailBackground
+					src={thumbnail}
+					quality="low"
+					alt=""
 					className={cn(
-						"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
-						"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-						moreOpened && "opacity-100",
+						"aspect-video w-full rounded",
+						"ring-accent group-highlighted:ring-3",
 					)}
-					iconClassName="fill-slate-200 dark:fill-slate-200"
-				/>
-			</ThumbnailBackground>
-			<P className="text-center group-highlighted:underline">
-				{name ?? t("show.episodeNoMetadata")}
-			</P>
-			<SubP numberOfLines={3} className="text-center">
-				{description}
-			</SubP>
+				>
+					<ItemProgress watchPercent={watchedPercent} />
+					<DownloadedBadge
+						videoIds={videos.map((x) => x.id)}
+						className="top-0 left-0 m-1"
+					/>
+					<EntryContext
+						id={id}
+						kind={kind}
+						slug={slug}
+						serieSlug={serieSlug}
+						videoSlug={videos.length === 1 ? videos[0].slug : null}
+						isOpen={moreOpened}
+						setOpen={setMoreOpened}
+						className={cn(
+							"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
+							"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+							moreOpened && "opacity-100",
+						)}
+						iconClassName="fill-slate-200 dark:fill-slate-200"
+					/>
+				</ThumbnailBackground>
+			</Animated.View>
+			{/* the caption makes room for the scaled up card */}
+			<Animated.View
+				className="w-full items-center"
+				style={{
+					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
+					transitionProperty: "transform",
+					transitionDuration: "160ms",
+				}}
+			>
+				<P className="text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline">
+					{name ?? t("show.episodeNoMetadata")}
+				</P>
+				<SubP numberOfLines={3} className="text-center">
+					{description}
+				</SubP>
+			</Animated.View>
 		</Link>
 	);
 };
 
 EntryBox.Loader = (props: object) => {
 	return (
-		<View className={"h-full w-87.5 items-center p-1"} {...props}>
+		<View className="h-full w-87.5 items-center p-1 tv:w-72" {...props}>
 			<Image.Loader className="aspect-video w-full" />
 			<Skeleton className="w-1/2" />
 			<Skeleton className="h-3 w-4/5" />

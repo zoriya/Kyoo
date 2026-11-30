@@ -24,6 +24,7 @@ export const Button = <AsProps = PressableProps>({
 	children,
 	className,
 	textClassName,
+	iconClassName,
 	...props
 }: {
 	disabled?: boolean | null;
@@ -36,6 +37,7 @@ export const Button = <AsProps = PressableProps>({
 	ref?: Ref<ViewInstance>;
 	className?: string;
 	textClassName?: string;
+	iconClassName?: string;
 	as?: ComponentType<AsProps>;
 } & AsProps) => {
 	const Container = as ?? PressableFeedback;
@@ -53,16 +55,29 @@ export const Button = <AsProps = PressableProps>({
 			{...(props as AsProps)}
 		>
 			{icon && (
-				<Icon icon={icon} className="mx-2 group-highlighted:fill-slate-200" />
+				<Icon
+					icon={icon}
+					className={cn("mx-2 group-highlighted:fill-slate-200", iconClassName)}
+				/>
 			)}
 			{left}
 			{text && (
-				<P className="text-center group-highlighted:text-slate-200">{text}</P>
+				<P
+					className={cn(
+						"text-center group-highlighted:text-slate-200",
+						textClassName,
+					)}
+				>
+					{text}
+				</P>
 			)}
 			{children}
 			{right}
 			{ricon && (
-				<Icon icon={ricon} className="mx-2 group-highlighted:fill-slate-200" />
+				<Icon
+					icon={ricon}
+					className={cn("mx-2 group-highlighted:fill-slate-200", iconClassName)}
+				/>
 			)}
 		</Container>
 	);

@@ -65,6 +65,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	getStickyIndices?: (items: Data[]) => number[];
 	stickyHeaderConfig?: LegendListProps["stickyHeaderConfig"];
 	snapToAlignment?: LegendListProps["snapToAlignment"];
+	scrollAnimationDuration?: number;
 	drawDistance?: LegendListProps["drawDistance"];
 	extraData?: LegendListProps["extraData"];
 	Render: (props: { item: Data; index: number }) => ReactElement | null;

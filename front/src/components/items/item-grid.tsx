@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
 import type { KImage, WatchStatusV } from "~/models";
 import {
@@ -19,13 +20,14 @@ import { ItemWatchStatus } from "./item-helpers";
 export const ItemProgress = ({ watchPercent }: { watchPercent: number }) => {
 	if (!watchPercent) return null;
 	return (
-		<>
-			<View className="absolute bottom-0 h-1 w-full bg-slate-400" />
-			<View
-				className="absolute bottom-0 h-1 bg-accent"
-				style={{ width: `${watchPercent}%` }}
-			/>
-		</>
+		<View className="absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-black/70 to-transparent">
+			<View className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-white/28">
+				<View
+					className="h-full rounded-full bg-accent"
+					style={{ width: `${watchPercent}%` }}
+				/>
+			</View>
+		</View>
 	);
 };
 
@@ -43,6 +45,7 @@ export const ItemGrid = ({
 	seenCount,
 	videoSlug,
 	horizontal = false,
+	onFocus,
 	className,
 	...props
 }: {
@@ -59,59 +62,86 @@ export const ItemGrid = ({
 	seenCount?: number | null;
 	videoSlug: string | null;
 	horizontal?: boolean;
+	onFocus?: () => void;
 	className?: string;
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
+	const [focused, setFocused] = useState(false);
 
 	return (
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
+			onFocus={() => {
+				setFocused(true);
+				onFocus?.();
+			}}
+			onBlur={() => setFocused(false)}
+			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
 				"group items-center p-1 outline-0",
-				horizontal && "h-full w-50",
+				horizontal && "h-full w-50 tv:w-32",
 				className,
 			)}
 			{...props}
 		>
-			<PosterBackground
-				src={poster}
-				quality="low"
-				className="w-full ring-accent group-highlighted:ring-3"
+			<Animated.View
+				className="w-full"
+				style={{
+					transform: [{ scale: Platform.isTV && focused ? 1.07 : 1 }],
+					transitionProperty: "transform",
+					transitionDuration: "160ms",
+				}}
 			>
-				<ItemWatchStatus
-					watchStatus={watchStatus}
-					availableCount={availableCount}
-					seenCount={seenCount}
-				/>
-				{kind === "movie" && !!watchPercent && (
-					<ItemProgress watchPercent={watchPercent} />
-				)}
-				<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
-				<ShowContext
-					id={id}
-					kind={kind}
-					slug={slug}
-					name={name}
-					videoSlug={videoSlug}
-					status={watchStatus}
-					isOpen={moreOpened}
-					setOpen={setMoreOpened}
-					className={cn(
-						"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
-						"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-						moreOpened && "opacity-100",
+				<PosterBackground
+					src={poster}
+					quality="low"
+					className="w-full ring-accent group-highlighted:ring-3"
+				>
+					<ItemWatchStatus
+						watchStatus={watchStatus}
+						availableCount={availableCount}
+						seenCount={seenCount}
+					/>
+					{kind === "movie" && !!watchPercent && (
+						<ItemProgress watchPercent={watchPercent} />
 					)}
-					iconClassName="fill-slate-200 dark:fill-slate-200"
-				/>
-			</PosterBackground>
-			<P
-				numberOfLines={subtitle ? 1 : 2}
-				className="text-center group-highlighted:underline"
+					<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
+					<ShowContext
+						id={id}
+						kind={kind}
+						slug={slug}
+						name={name}
+						videoSlug={videoSlug}
+						status={watchStatus}
+						isOpen={moreOpened}
+						setOpen={setMoreOpened}
+						className={cn(
+							"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
+							"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+							moreOpened && "opacity-100",
+						)}
+						iconClassName="fill-slate-200 dark:fill-slate-200"
+					/>
+				</PosterBackground>
+			</Animated.View>
+			{/* the caption makes room for the scaled up card */}
+			<Animated.View
+				className="w-full items-center"
+				style={{
+					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
+					transitionProperty: "transform",
+					transitionDuration: "160ms",
+				}}
 			>
-				{name}
-			</P>
-			{subtitle && <SubP className="text-center">{subtitle}</SubP>}
+				<P
+					numberOfLines={subtitle ? 1 : 2}
+					className="text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline"
+				>
+					{name}
+				</P>
+				{subtitle && <SubP className="text-center">{subtitle}</SubP>}
+			</Animated.View>
 		</Link>
 	);
 };
@@ -124,7 +154,10 @@ ItemGrid.Loader = ({
 }) => {
 	return (
 		<View
-			className={cn("w-full items-center p-1", horizontal && "h-full w-50")}
+			className={cn(
+				"w-full items-center p-1",
+				horizontal && "h-full w-50 tv:w-32",
+			)}
 			{...props}
 		>
 			<Poster.Loader className="w-full" />

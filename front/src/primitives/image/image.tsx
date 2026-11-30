@@ -1,4 +1,4 @@
-import { Image as EImage } from "expo-image";
+import { Image as EImage, type ImageProps } from "expo-image";
 import type { ComponentProps } from "react";
 import { type ImageStyle, Platform, View, type ViewProps } from "react-native";
 import { withUniwind } from "uniwind";
@@ -28,6 +28,10 @@ export const Image = ({
 	style?: ImageStyle;
 	className?: string;
 	contentFit?: "cover" | "contain";
+	contentPosition?: ImageProps["contentPosition"];
+	placeholder?: ImageProps["placeholder"];
+	onLoad?: ImageProps["onLoad"];
+	onError?: ImageProps["onError"];
 }) => {
 	const { apiUrl, authToken } = useToken();
 	const isReady = useIsImageReady(src);

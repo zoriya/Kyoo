@@ -62,6 +62,8 @@ export const expo: ExpoConfig = {
 			{
 				android: {
 					usesCleartextTraffic: true,
+					enableMinifyInReleaseBuilds: true,
+					enableShrinkResourcesInReleaseBuilds: true,
 				},
 			},
 		],

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import { ItemGrid, itemMap } from "~/components/items";
 import { ItemDetails } from "~/components/items/item-details";
 import {
 	OfflineBoundary,
@@ -12,12 +13,40 @@ import { showImages } from "~/models/utils/images";
 import { useBreakpointMap } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
 import { getDisplayDate } from "~/utils";
+import { EntryList } from "./entry-list";
 import { Header } from "./genre";
+import { showHero, useSetHero } from "./tv-hero";
 
 const itemCount = 6;
 
+export const RecommendedRow = ({ query }: { query: QueryIdentifier<Show> }) => {
+	const { t } = useTranslation();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const setHero = useSetHero();
+
+	return (
+		<Header title={t("home.recommended")}>
+			<EntryList
+				extraData={preferOriginal}
+				query={query}
+				layout={{ ...ItemGrid.layout, layout: "horizontal" }}
+				Render={({ item }) => (
+					<ItemGrid
+						{...itemMap(item, preferOriginal)}
+						horizontal
+						onFocus={() => setHero(showHero(item, preferOriginal, t))}
+					/>
+				)}
+				Loader={() => <ItemGrid.Loader horizontal />}
+			/>
+		</Header>
+	);
+};
+
 export const Recommended = () => {
 	const { t } = useTranslation();
+
+	if (Platform.isTV) return <RecommendedRow query={Recommended.query()} />;
 	return (
 		<OfflineBoundary
 			fallback={(retry) => (
@@ -104,7 +133,7 @@ Recommended.query = (): QueryIdentifier<Show> => ({
 	path: ["api", "shows"],
 	params: {
 		sort: "random",
-		limit: itemCount,
+		limit: Platform.isTV ? 10 : itemCount,
 		with: ["firstEntry"],
 	},
 });

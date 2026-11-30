@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { ItemList, itemMap } from "~/components/items";
 import {
 	OfflineBoundary,
@@ -10,9 +10,13 @@ import {
 import { Show } from "~/models";
 import { useSetting } from "~/ui/settings/base";
 import { Header } from "./genre";
+import { RecommendedRow } from "./recommended";
 
 export const VerticalRecommended = () => {
 	const { t } = useTranslation();
+
+	if (Platform.isTV)
+		return <RecommendedRow query={VerticalRecommended.query()} />;
 	return (
 		<OfflineBoundary
 			fallback={(retry) => (
@@ -56,6 +60,6 @@ VerticalRecommended.query = (): QueryIdentifier<Show> => ({
 	path: ["api", "shows"],
 	params: {
 		sort: "random",
-		limit: 3,
+		limit: Platform.isTV ? 10 : 3,
 	},
 });

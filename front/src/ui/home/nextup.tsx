@@ -7,20 +7,23 @@ import {
 	type EntrySelectEntry,
 } from "~/components/entries/select";
 import { ItemGrid } from "~/components/items";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
+import type { QueryIdentifier } from "~/data";
 import { Entry } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { Button, Link, P } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { EntryList } from "./entry-list";
 import { Header } from "./genre";
+import { entryHero, useSetHero } from "./tv-hero";
 
 export const NextupList = () => {
 	const { t } = useTranslation();
 	const account = useAccount();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
+	const setHero = useSetHero();
 
 	if (!account) {
 		return (
@@ -41,13 +44,14 @@ export const NextupList = () => {
 	return (
 		<>
 			<Header title={t("home.watchlist")}>
-				<InfiniteFetch
+				<EntryList
 					extraData={preferOriginal}
 					query={NextupList.query()}
 					layout={{ ...ItemGrid.layout, layout: "horizontal" }}
 					Empty={<EmptyView message={t("home.none")} className="py-6" />}
 					Render={({ item }) => (
 						<EntryBox
+							onFocus={() => setHero(entryHero(item, preferOriginal))}
 							id={item.id}
 							kind={item.kind}
 							slug={item.slug}
