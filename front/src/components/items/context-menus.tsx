@@ -11,7 +11,7 @@ import VideoLibrary from "@material-symbols/svg-400/rounded/video_library-fill.s
 import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform } from "react-native";
+import { Platform, type PressableProps } from "react-native";
 import { useMutation } from "~/data";
 import { Entry, Show, WatchStatusV } from "~/models";
 import { HRP, IconButton, Menu, tooltip, useAlert } from "~/primitives";
@@ -137,7 +137,7 @@ export const ShowContext = ({
 	className?: string;
 	horizontal?: boolean;
 } & Partial<ComponentProps<typeof Menu>> &
-	Partial<ComponentProps<typeof IconButton>>) => {
+	Partial<ComponentProps<typeof IconButton<PressableProps>>>) => {
 	const account = useAccount();
 	const router = useRouter();
 	const { t } = useTranslation();

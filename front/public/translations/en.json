@@ -16,6 +16,8 @@
 	},
 	"show": {
 		"play": "Play",
+		"continue": "Continue {{entry}}",
+		"playEntry": "Play {{entry}}",
 		"trailer": "Play Trailer",
 		"details": "Genres, tags and staff",
 		"studios": "Studios",
@@ -31,6 +33,7 @@
 		"links": "Links",
 		"jumpToSeason": "Jump to season",
 		"partOf": "Part of the",
+		"collection": "Collection",
 		"watchlistAdd": "Add to your plan to watch list",
 		"watchlistEdit": "Edit watch status",
 		"watchlistRemove": "Mark as not seen",
@@ -42,6 +45,14 @@
 			"rewatching": "Mark as rewatching",
 			"dropped": "Mark as dropped",
 			"null": "Mark as not seen"
+		},
+		"watchlistStatus": {
+			"null": "Watchlist",
+			"completed": "Completed",
+			"planned": "Planned",
+			"watching": "Watching",
+			"rewatching": "Rewatching",
+			"dropped": "Dropped"
 		},
 		"nextUp": "Next up",
 		"season": "Season {{number}}",

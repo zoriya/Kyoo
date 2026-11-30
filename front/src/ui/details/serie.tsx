@@ -1,8 +1,7 @@
-import { type ComponentProps, useDeferredValue, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Path } from "react-native-svg";
 import { EntryLine, entryDisplayNumber } from "~/components/entries";
 import {
 	EntrySelect,
@@ -10,26 +9,15 @@ import {
 } from "~/components/entries/select";
 import { Fetch } from "~/data";
 import type { Entry, Serie } from "~/models";
-import { Container, FocusGroup, H2, Svg } from "~/primitives";
+import { Container, FocusGroup, H2 } from "~/primitives";
 import { SearchBar } from "~/ui/navbar";
 import { useQueryState } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
-import { Header } from "./header";
+import { Header, SvgWave } from "./header";
 import { EntryList } from "./season";
 import { InfoShelf } from "./shelf";
 import { Staff } from "./staff";
-
-export const SvgWave = (props: ComponentProps<typeof Svg>) => {
-	// aspect-[width/height]: width/height of the svg
-	return (
-		<View className="ml-[-10px] aspect-612/52 w-[110%]">
-			<Svg width="100%" height="100%" viewBox="0 372.979 612 52.771" {...props}>
-				<Path d="M0,375.175c68,-5.1,136,-0.85,204,7.948c68,9.052,136,22.652,204,24.777s136,-8.075,170,-12.878l34,-4.973v35.7h-612" />
-			</Svg>
-		</View>
-	);
-};
 
 export const NextUp = ({
 	entry,

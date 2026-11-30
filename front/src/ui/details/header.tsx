@@ -2,9 +2,10 @@ import Info from "@material-symbols/svg-400/rounded/info.svg";
 import MoreHoriz from "@material-symbols/svg-400/rounded/more_horiz.svg";
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Theaters from "@material-symbols/svg-400/rounded/theaters-fill.svg";
-import { Fragment, useState } from "react";
+import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View, type ViewProps } from "react-native";
+import { Path } from "react-native-svg";
 import { entryDisplayNumber } from "~/components/entries";
 import {
 	EntrySelect,
@@ -44,6 +45,7 @@ import {
 	Poster,
 	rem,
 	Skeleton,
+	Svg,
 	tooltip,
 	UL,
 } from "~/primitives";
@@ -624,3 +626,14 @@ Header.query = (
 		],
 	},
 });
+
+export const SvgWave = (props: ComponentProps<typeof Svg>) => {
+	// aspect-[width/height]: width/height of the svg
+	return (
+		<View className="ml-[-10px] aspect-612/52 w-[110%]">
+			<Svg width="100%" height="100%" viewBox="0 372.979 612 52.771" {...props}>
+				<Path d="M0,375.175c68,-5.1,136,-0.85,204,7.948c68,9.052,136,22.652,204,24.777s136,-8.075,170,-12.878l34,-4.973v35.7h-612" />
+			</Svg>
+		</View>
+	);
+};

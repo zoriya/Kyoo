@@ -10,8 +10,7 @@ import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
-import { Header } from "./header";
-import { SvgWave } from "./serie";
+import { Header, SvgWave } from "./header";
 import { InfoShelf } from "./shelf";
 
 const sidePadding = Platform.isTV ? rem(32) : rem(4);
