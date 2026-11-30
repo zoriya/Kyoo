@@ -12,10 +12,11 @@ import { Show } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { useBreakpointMap } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
+import { useSetHero } from "~/ui/tv-hero";
 import { getDisplayDate } from "~/utils";
 import { EntryList } from "./entry-list";
 import { Header } from "./genre";
-import { showHero, useSetHero } from "./tv-hero";
+import { showHero } from "./hero-details";
 
 const itemCount = 6;
 

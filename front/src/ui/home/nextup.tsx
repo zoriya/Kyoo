@@ -14,9 +14,10 @@ import { Button, Link, P } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { useSetHero } from "~/ui/tv-hero";
 import { EntryList } from "./entry-list";
 import { Header } from "./genre";
-import { entryHero, useSetHero } from "./tv-hero";
+import { entryHero } from "./hero-details";
 
 export const NextupList = () => {
 	const { t } = useTranslation();

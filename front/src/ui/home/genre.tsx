@@ -7,8 +7,9 @@ import { type Genre, Show } from "~/models";
 import { H3 } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { fadeHeight, useSetHero } from "~/ui/tv-hero";
 import { EntryList } from "./entry-list";
-import { fadeHeight, showHero, useSetHero } from "./tv-hero";
+import { showHero } from "./hero-details";
 
 export const Header = ({
 	title,

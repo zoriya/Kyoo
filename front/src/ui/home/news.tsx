@@ -10,9 +10,10 @@ import { Entry } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
+import { useSetHero } from "~/ui/tv-hero";
 import { EntryList } from "./entry-list";
 import { Header } from "./genre";
-import { entryHero, useSetHero } from "./tv-hero";
+import { entryHero } from "./hero-details";
 
 export const NewsList = () => {
 	const { t } = useTranslation();
