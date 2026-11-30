@@ -488,7 +488,7 @@ traefikproxy:
     extraEnv: []
     image:
       repository: docker.io/traefik
-      tag: v3.7.18
+      tag: v3.8.0
   replicaCount: 1
   updateStrategy: ~
   securityContext: {}
