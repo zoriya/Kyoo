@@ -18,6 +18,8 @@
 		"play": "Play",
 		"continue": "Continue {{entry}}",
 		"playEntry": "Play {{entry}}",
+		"episodeCount_one": "{{count}} episode",
+		"episodeCount_other": "{{count}} episodes",
 		"trailer": "Play Trailer",
 		"details": "Genres, tags and staff",
 		"studios": "Studios",
@@ -56,6 +58,13 @@
 		},
 		"nextUp": "Next up",
 		"season": "Season {{number}}",
+		"badge": {
+			"movie": "Movie",
+			"ova": "OVA",
+			"special": "Special"
+		},
+		"watched": "Watched",
+		"watchedPercent": "{{percent}}% watched",
 		"multiVideos": "Multiples video files available",
 		"videosCount": "{{number}} videos",
 		"version": "Version {{number}}",

@@ -1,9 +1,10 @@
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Theaters from "@material-symbols/svg-400/rounded/theaters-fill.svg";
 import type { TFunction } from "i18next";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type PressableProps, View } from "react-native";
+import { type PressableProps, ScrollView, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import {
 	EntrySelect,
@@ -13,14 +14,22 @@ import { ShowContext } from "~/components/items/context-menus";
 import { WatchListInfo } from "~/components/items/watchlist-info";
 import { Rating } from "~/components/rating";
 import { useDLE } from "~/data";
-import type { Show } from "~/models";
+import type { KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import { Button, FocusGroup, Link, P } from "~/primitives";
+import { Button, FocusGroup, Link, P, rem } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import { HeroDetails, type HeroItem, HeroTitle } from "~/ui/home/hero-details";
+import {
+	type HeroItem,
+	HeroTitle,
+	riseDescription,
+	riseMeta,
+	riseTagline,
+	riseTitle,
+	textOut,
+} from "~/ui/home/hero-details";
 import { useSetting } from "~/ui/settings/base";
-import { TvHero, useSetHero } from "~/ui/tv-hero";
-import { displayRuntime, getDisplayDate } from "~/utils";
+import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
+import { cn, displayRuntime, getDisplayDate } from "~/utils";
 import { Header } from "./header";
 
 const metaLine = (show: Show, t: TFunction) =>
@@ -36,14 +45,20 @@ const metaLine = (show: Show, t: TFunction) =>
 		.filter((x) => x)
 		.join(" · ");
 
-const detailsHero = (
+export type DetailsItem = HeroItem & {
+	brand: { name: string; logo: KImage | null };
+	eyebrow?: string | null;
+};
+
+export const detailsHero = (
 	show: Show,
 	preferOriginal: PreferOriginal,
 	t: TFunction,
-): HeroItem => {
+): DetailsItem => {
 	const images = showImages(show, preferOriginal);
 	return {
 		id: show.id,
+		brand: { name: show.name, logo: images.logo },
 		name: show.name,
 		logo: images.logo,
 		thumbnail: show.backdrop ?? images.thumbnail,
@@ -52,6 +67,78 @@ const detailsHero = (
 		description: show.description,
 	};
 };
+
+const DetailsHeroItem = (item: DetailsItem) => (
+	<>
+		<Animated.View
+			entering={riseTitle}
+			exiting={textOut}
+			className="absolute top-12 left-10 h-18 w-75"
+		>
+			<HeroTitle
+				name={item.brand.name}
+				logo={item.brand.logo}
+				logoClassName="absolute bottom-0 left-0 h-18 w-75"
+				nameClassName="absolute inset-x-0 bottom-0"
+				textClassName="text-3xl"
+			/>
+		</Animated.View>
+		<Animated.View
+			key={item.id}
+			exiting={textOut}
+			className="absolute top-34 left-10 w-150"
+		>
+			{item.eyebrow && (
+				<Animated.View entering={riseTitle}>
+					<P className="font-headers text-xs font-semibold tracking-widest text-slate-300 uppercase dark:text-slate-300">
+						{item.eyebrow}
+					</P>
+				</Animated.View>
+			)}
+			{item.name && (
+				<Animated.View entering={riseTitle} className="mt-1">
+					<P
+						numberOfLines={1}
+						className="font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
+					>
+						{item.name}
+					</P>
+				</Animated.View>
+			)}
+			{item.subtitle && (
+				<Animated.View entering={riseMeta}>
+					<P
+						numberOfLines={1}
+						className={cn(
+							"font-headers text-lg font-semibold text-slate-100 dark:text-slate-100",
+							item.name && "mt-1.5",
+						)}
+					>
+						{item.subtitle}
+					</P>
+				</Animated.View>
+			)}
+			{item.tagline && (
+				<Animated.View entering={riseTagline}>
+					<P
+						numberOfLines={1}
+						className="mt-1.5 text-slate-300 italic dark:text-slate-300"
+					>
+						{item.tagline}
+					</P>
+				</Animated.View>
+			)}
+			<Animated.View entering={riseDescription}>
+				<P
+					numberOfLines={2}
+					className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+				>
+					{item.description}
+				</P>
+			</Animated.View>
+		</Animated.View>
+	</>
+);
 
 const Meta = ({ show }: { show: Show }) => {
 	const { t } = useTranslation();
@@ -204,12 +291,31 @@ const DetailsHeader = ({
 	);
 };
 
+export const DetailsRow = ({
+	title,
+	children,
+}: {
+	title?: string;
+	children: ReactNode;
+}) => (
+	<View scrollSnapOffset={fadeHeight} className="pb-6">
+		{title && (
+			<P className="mb-1 ml-10 font-headers text-xl font-semibold text-slate-200 dark:text-slate-200">
+				{title}
+			</P>
+		)}
+		{children}
+	</View>
+);
+
 export const TvDetails = ({
 	kind,
 	slug,
+	children,
 }: {
 	kind: Show["kind"];
 	slug: string;
+	children: (show: Show) => ReactNode;
 }) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
@@ -219,7 +325,7 @@ export const TvDetails = ({
 	return (
 		<TvHero
 			rail={false}
-			Item={HeroDetails}
+			Item={DetailsHeroItem}
 			initial={item}
 			headerClassName="h-130"
 			header={
@@ -233,7 +339,20 @@ export const TvDetails = ({
 				)
 			}
 		>
-			{null}
+			<ScrollView
+				focusable={false}
+				snapToAlignment="item"
+				showsVerticalScrollIndicator={false}
+				contentContainerStyle={{
+					paddingTop: fadeHeight,
+					paddingBottom: rem(50),
+				}}
+				fadingEdgeLength={{ start: fadeHeight, end: 0 }}
+				scrollAnimationDuration={380}
+				scrollAnimationEasing={[0.25, 0.8, 0.25, 1]}
+			>
+				{data && children(data)}
+			</ScrollView>
 		</TvHero>
 	);
 };

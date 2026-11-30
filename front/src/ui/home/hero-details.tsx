@@ -19,7 +19,7 @@ export type HeroItem = {
 	description: string | null;
 };
 
-const textOut = new Keyframe({
+export const textOut = new Keyframe({
 	0: { opacity: 1, transform: [{ translateY: 0 }] },
 	100: {
 		opacity: 0,
@@ -27,7 +27,7 @@ const textOut = new Keyframe({
 		easing: Easing.bezier(0.42, 0, 1, 1),
 	},
 }).duration(140);
-const [riseTitle, riseMeta, riseTagline, riseDescription] = [
+export const [riseTitle, riseMeta, riseTagline, riseDescription] = [
 	80, 130, 180, 230,
 ].map((delay) =>
 	new Keyframe({

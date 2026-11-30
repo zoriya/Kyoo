@@ -1,4 +1,7 @@
+import type { ComponentProps } from "react";
 import type { Entry } from "~/models";
+import { type PreferOriginal, showImages } from "~/models/utils/images";
+import type { EntryBox } from "./entry-box";
 
 export * from "./entry-box";
 export * from "./entry-line";
@@ -16,3 +19,35 @@ export const entryDisplayNumber = (entry: Partial<Entry>) => {
 			return "??";
 	}
 };
+
+export const entryBadge = (
+	entry: Partial<Entry>,
+): "movie" | "ova" | "special" | null =>
+	entry.kind === "movie"
+		? "movie"
+		: entry.content === "ova"
+			? "ova"
+			: entry.kind === "special"
+				? "special"
+				: null;
+
+export const entryMap = (
+	entry: Entry,
+	preferOriginal: PreferOriginal,
+): Omit<ComponentProps<typeof EntryBox>, "onSelectVideos"> => ({
+	id: entry.id,
+	kind: entry.kind,
+	slug: entry.slug,
+	serieSlug: entry.show?.slug ?? null,
+	name: entry.show
+		? `${entry.show.name} ${entryDisplayNumber(entry)}`
+		: entry.name,
+	description: entry.name,
+	thumbnail:
+		entry.thumbnail ??
+		(entry.show ? showImages(entry.show, preferOriginal).thumbnail : null),
+	href: entry.href,
+	watchedPercent: entry.progress?.percent ?? 0,
+	videos: entry.videos,
+	badge: entryBadge(entry),
+});

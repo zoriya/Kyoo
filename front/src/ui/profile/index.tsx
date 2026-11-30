@@ -6,7 +6,7 @@ import Clock from "@material-symbols/svg-400/rounded/schedule-fill.svg";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { EntryBox, entryDisplayNumber } from "~/components/entries";
+import { EntryBox, entryDisplayNumber, entryMap } from "~/components/entries";
 import {
 	EntrySelect,
 	type EntrySelectEntry,
@@ -14,7 +14,6 @@ import {
 import { ItemGrid, itemMap } from "~/components/items";
 import { Fetch, InfiniteFetch, type QueryIdentifier } from "~/data";
 import { Entry, Show, User } from "~/models";
-import { showImages } from "~/models/utils/images";
 import { Avatar, H1, H3, P, Tabs } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { NeedPermission } from "~/ui/need-permission";
@@ -105,25 +104,7 @@ const ProfileHeader = ({
 					Empty={<EmptyView message={t("home.none")} />}
 					Render={({ item }) => (
 						<EntryBox
-							id={item.id}
-							kind={item.kind}
-							slug={item.slug}
-							serieSlug={item.show?.slug ?? null}
-							name={
-								item.show
-									? `${item.show.name} ${entryDisplayNumber(item)}`
-									: item.name
-							}
-							description={item.name}
-							thumbnail={
-								item.thumbnail ??
-								(item.show
-									? showImages(item.show, preferOriginal).thumbnail
-									: null)
-							}
-							href={item.href}
-							watchedPercent={item.progress?.percent ?? 0}
-							videos={item.videos}
+							{...entryMap(item, preferOriginal)}
 							onSelectVideos={() =>
 								setSelected({
 									displayNumber: entryDisplayNumber(item),

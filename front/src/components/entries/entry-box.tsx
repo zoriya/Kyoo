@@ -1,10 +1,18 @@
-import { useState } from "react";
+import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, View } from "react-native";
+import {
+	type NativeSyntheticEvent,
+	Platform,
+	type TargetedEvent,
+	View,
+	type ViewInstance,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
 import type { Entry, KImage } from "~/models";
 import {
+	Icon,
 	Image,
 	Link,
 	P,
@@ -29,6 +37,7 @@ export const EntryBox = ({
 	href,
 	watchedPercent,
 	videos = [],
+	badge,
 	onSelectVideos,
 	onFocus,
 	className,
@@ -45,8 +54,10 @@ export const EntryBox = ({
 	thumbnail: KImage | null;
 	watchedPercent: number;
 	videos: Entry["videos"];
+	badge: "movie" | "ova" | "special" | null;
 	onSelectVideos: () => void;
-	onFocus?: () => void;
+	onFocus?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+	ref?: Ref<ViewInstance>;
 	className?: string;
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
@@ -58,9 +69,11 @@ export const EntryBox = ({
 			href={moreOpened || videos.length > 1 ? undefined : href}
 			onPress={videos.length > 1 ? onSelectVideos : undefined}
 			onLongPress={() => setMoreOpened(true)}
-			onFocus={() => {
+			// android can't focus disabled views
+			disabled={false}
+			onFocus={(e) => {
 				setFocused(true);
-				onFocus?.();
+				onFocus?.(e);
 			}}
 			onBlur={() => setFocused(false)}
 			{...(Platform.isTV && { android_ripple: undefined })}
@@ -88,7 +101,28 @@ export const EntryBox = ({
 						"ring-accent group-highlighted:ring-3",
 					)}
 				>
-					<ItemProgress watchPercent={watchedPercent} />
+					{watchedPercent >= 100 ? (
+						<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
+							<Icon
+								icon={Check}
+								className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
+							/>
+						</View>
+					) : (
+						<ItemProgress watchPercent={watchedPercent} />
+					)}
+					{badge && (
+						<View
+							className={cn(
+								"absolute top-0 left-0 m-1.5 rounded-full px-2 py-0.5",
+								badge === "movie" ? "bg-accent" : "bg-gray-950/70",
+							)}
+						>
+							<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
+								{t(`show.badge.${badge}`)}
+							</P>
+						</View>
+					)}
 					<DownloadedBadge
 						videoIds={videos.map((x) => x.id)}
 						className="top-0 left-0 m-1"
@@ -112,17 +146,20 @@ export const EntryBox = ({
 			</Animated.View>
 			{/* the caption makes room for the scaled up card */}
 			<Animated.View
-				className="w-full items-center"
+				className="w-full items-center tv:h-20"
 				style={{
 					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
 					transitionProperty: "transform",
 					transitionDuration: "160ms",
 				}}
 			>
-				<P className="text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline">
+				<P
+					numberOfLines={Platform.isTV ? 2 : undefined}
+					className="text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline"
+				>
 					{name ?? t("show.episodeNoMetadata")}
 				</P>
-				<SubP numberOfLines={3} className="text-center">
+				<SubP numberOfLines={Platform.isTV ? 1 : 3} className="text-center">
 					{description}
 				</SubP>
 			</Animated.View>
