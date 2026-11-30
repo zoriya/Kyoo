@@ -218,7 +218,7 @@ services:
     profiles: ['qsv']
 
   traefik:
-    image: traefik:v3.7
+    image: traefik:v3.8
     restart: on-failure
     command:
       - "--providers.docker=true"
