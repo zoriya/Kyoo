@@ -2,6 +2,8 @@ import { converter } from "culori";
 import { useIsFocused } from "expo-router/react-navigation";
 import type { TFunction } from "i18next";
 import {
+	type ComponentProps,
+	type ComponentType,
 	createContext,
 	type ReactNode,
 	useCallback,
@@ -36,7 +38,10 @@ export type HeroItem = {
 };
 
 const HeroContext = createContext<
-	(item: HeroItem, opts?: { header?: boolean }) => void
+	(
+		item: { id: string; thumbnail: KImage | null },
+		opts?: { header?: boolean },
+	) => void
 >(() => {});
 
 export const useSetHero = () => useContext(HeroContext);
@@ -179,67 +184,109 @@ export const HeroTitle = ({
 	);
 };
 
+export const HeroDetails = (item: HeroItem) => (
+	<Animated.View
+		key={item.id}
+		exiting={textOut}
+		className="absolute top-12 left-10 w-150"
+	>
+		<Animated.View entering={riseTitle} className="h-26 justify-end">
+			<HeroTitle
+				name={item.name}
+				logo={item.logo}
+				logoClassName="absolute bottom-0 left-0 h-26 w-95"
+				nameClassName="absolute inset-x-0 bottom-0"
+				textClassName="text-5xl"
+			/>
+		</Animated.View>
+		{item.subtitle && (
+			<Animated.View entering={riseMeta}>
+				<P
+					numberOfLines={1}
+					className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
+				>
+					{item.subtitle}
+				</P>
+			</Animated.View>
+		)}
+		{item.tagline && (
+			<Animated.View entering={riseTagline}>
+				<P
+					numberOfLines={1}
+					className="mt-1.5 text-slate-300 italic dark:text-slate-300"
+				>
+					{item.tagline}
+				</P>
+			</Animated.View>
+		)}
+		<Animated.View entering={riseDescription}>
+			<P
+				numberOfLines={3}
+				className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+			>
+				{item.description}
+			</P>
+		</Animated.View>
+	</Animated.View>
+);
+
 // rows vanish smoothly at the top of their window instead of being cut
 export const fadeHeight = rem(4);
 
-export const TvHero = ({
+export const TvHero = <T extends { id: string; thumbnail: KImage | null }>({
 	children,
-	header,
-	initial,
-}: {
-	children: ReactNode;
-	header?: ReactNode;
-	initial?: HeroItem | null;
-}) => {
+	...props
+}: ComponentProps<typeof Hero<T>>) => {
 	if (!Platform.isTV) return children;
-	return (
-		<Hero header={header} initial={initial}>
-			{children}
-		</Hero>
-	);
+	return <Hero {...props}>{children}</Hero>;
 };
 
-const Hero = ({
+const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	children,
 	header,
 	initial,
+	Item,
+	headerClassName = "h-148",
+	rail = true,
 }: {
 	children: ReactNode;
 	header?: ReactNode;
-	initial?: HeroItem | null;
+	initial?: T | null;
+	Item: ComponentType<T>;
+	headerClassName?: string;
+	rail?: boolean;
 }) => {
 	const { height } = useWindowDimensions();
 	const [onHeader, setOnHeader] = useState(true);
 	const headerRef = useRef(true);
 	const showHeader = onHeader && !!header;
 	const [layers, setLayers] = useState<{
-		prev?: { key: number; item: HeroItem };
-		current?: { key: number; item: HeroItem };
+		prev?: { key: number; item: T };
+		current?: { key: number; item: T };
 	}>({});
 	const item = layers.current?.item ?? initial ?? null;
 	const lastKey = useRef(0);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const set = useCallback((next: HeroItem, opts?: { header?: boolean }) => {
+	const set = useCallback((next: T, opts?: { header?: boolean }) => {
 		clearTimeout(timer.current);
 		const modeChange = !!opts?.header !== headerRef.current;
 		if (modeChange) {
 			headerRef.current = !!opts?.header;
 			setOnHeader(headerRef.current);
 		}
-		timer.current = setTimeout(
-			() => {
-				const key = lastKey.current++;
-				setLayers((l) => {
-					if (l.current?.item.id === next.id) return l;
-					// same backdrop (eg. episodes of a show): keep the layer, a second view
-					// loading the same image blanks the first one for a moment
-					if (l.current && l.current.item.thumbnail?.id === next.thumbnail?.id)
-						return { ...l, current: { key: l.current.key, item: next } };
-					return { prev: l.current, current: { key, item: next } };
-				});
-			},
-			modeChange ? 0 : 180,
-		);
+		const show = () => {
+			const key = lastKey.current++;
+			setLayers((l) => {
+				if (l.current?.item.id === next.id) return l;
+				// same backdrop (eg. episodes of a show): keep the layer, a second view
+				// loading the same image blanks the first one for a moment
+				if (l.current && l.current.item.thumbnail?.id === next.thumbnail?.id)
+					return { ...l, current: { key: l.current.key, item: next } };
+				return { prev: l.current, current: { key, item: next } };
+			});
+		};
+		if (modeChange) show();
+		else timer.current = setTimeout(show, 180);
 	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -261,9 +308,16 @@ const Hero = ({
 	);
 
 	return (
-		<HeroContext.Provider value={set}>
+		<HeroContext.Provider
+			value={
+				set as (
+					item: { id: string; thumbnail: KImage | null },
+					opts?: { header?: boolean },
+				) => void
+			}
+		>
 			<Animated.View
-				className="-ml-18 flex-1"
+				className={cn("flex-1", rail && "-ml-18")}
 				style={{
 					backgroundColor: `rgb(${r}, ${g}, ${b})`,
 					transitionProperty: "backgroundColor",
@@ -331,57 +385,17 @@ const Hero = ({
 							"linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 80%)",
 					}}
 				/>
-				<Animated.View layout={slide} className={showHeader ? "h-148" : "h-80"}>
-					{!showHeader && item && (
-						<Animated.View
-							key={item.id}
-							exiting={textOut}
-							className="absolute top-12 left-28 w-150"
-						>
-							<Animated.View entering={riseTitle} className="h-26 justify-end">
-								<HeroTitle
-									name={item.name}
-									logo={item.logo}
-									logoClassName="absolute bottom-0 left-0 h-26 w-95"
-									nameClassName="absolute inset-x-0 bottom-0"
-									textClassName="text-5xl"
-								/>
-							</Animated.View>
-							{item.subtitle && (
-								<Animated.View entering={riseMeta}>
-									<P
-										numberOfLines={1}
-										className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
-									>
-										{item.subtitle}
-									</P>
-								</Animated.View>
-							)}
-							{item.tagline && (
-								<Animated.View entering={riseTagline}>
-									<P
-										numberOfLines={1}
-										className="mt-1.5 text-slate-300 italic dark:text-slate-300"
-									>
-										{item.tagline}
-									</P>
-								</Animated.View>
-							)}
-							<Animated.View entering={riseDescription}>
-								<P
-									numberOfLines={3}
-									className="mt-2 text-xl text-slate-300 dark:text-slate-300"
-								>
-									{item.description}
-								</P>
-							</Animated.View>
-						</Animated.View>
-					)}
+				<Animated.View
+					layout={slide}
+					// the rail is drawn over the page, keep the content out of it
+					className={cn(showHeader ? headerClassName : "h-80", rail && "ml-18")}
+				>
+					{!showHeader && item && <Item {...item} />}
 					{header && (
 						<Animated.View
 							layout={slide}
 							className={cn(
-								"absolute left-28 w-150",
+								"absolute left-10 w-150",
 								showHeader ? "bottom-14" : "bottom-0",
 							)}
 							style={{
@@ -399,7 +413,7 @@ const Hero = ({
 					layout={slide}
 					// not flex-1: when the hero grows, the rows are pushed down instead of
 					// being cropped before sliding
-					className="shrink-0 pl-18"
+					className={cn("shrink-0", rail && "pl-18")}
 					style={{ height: height - rem(80) }}
 				>
 					{children}

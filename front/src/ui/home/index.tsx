@@ -18,7 +18,7 @@ import { NewsList } from "./news";
 import { NextupList } from "./nextup";
 import { Recommended } from "./recommended";
 import { Spotlight } from "./spotlight";
-import { fadeHeight, showHero, TvHero } from "./tv-hero";
+import { fadeHeight, HeroDetails, showHero, TvHero } from "./tv-hero";
 import { VerticalRecommended } from "./vertical";
 
 const AnimatedLegendList = createAnimatedComponent(
@@ -45,6 +45,7 @@ export const HomePage = () => {
 
 	return (
 		<TvHero
+			Item={HeroDetails}
 			initial={spotItem}
 			header={
 				spot &&
