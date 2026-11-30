@@ -1,4 +1,3 @@
-import Info from "@material-symbols/svg-400/rounded/info.svg";
 import MoreHoriz from "@material-symbols/svg-400/rounded/more_horiz.svg";
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Theaters from "@material-symbols/svg-400/rounded/theaters-fill.svg";
@@ -67,7 +66,6 @@ const ButtonList = ({
 	watchStatus,
 	iconsClassName,
 	videoSlug,
-	openInfo,
 }: {
 	id: string;
 	kind: "movie" | "serie" | "collection";
@@ -80,7 +78,6 @@ const ButtonList = ({
 	watchStatus: WatchStatusV | null;
 	iconsClassName?: string;
 	videoSlug: string | null;
-	openInfo?: () => void;
 }) => {
 	const { t } = useTranslation();
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
@@ -112,14 +109,6 @@ const ButtonList = ({
 					href={trailerUrl}
 					iconClassName={iconsClassName}
 					{...tooltip(t("show.trailer"))}
-				/>
-			)}
-			{openInfo && (
-				<IconButton
-					icon={Info}
-					onPress={openInfo}
-					iconClassName={iconsClassName}
-					{...tooltip(t("show.details"))}
 				/>
 			)}
 			{kind === "movie" && videos && (
@@ -171,7 +160,6 @@ export const TitleLine = ({
 	watchStatus,
 	displayNumber,
 	videos,
-	openInfo,
 	className,
 	...props
 }: {
@@ -189,7 +177,6 @@ export const TitleLine = ({
 	watchStatus: WatchStatusV | null;
 	displayNumber: string | null;
 	videos: Entry["videos"] | null;
-	openInfo?: () => void;
 	className?: string;
 } & ViewProps) => {
 	return (
@@ -228,7 +215,6 @@ export const TitleLine = ({
 						watchStatus={watchStatus}
 						iconsClassName="sm:fill-slate-200 dark:fill-slate-200"
 						videoSlug={videos?.length === 1 ? videos[0].slug : null}
-						openInfo={openInfo}
 					/>
 					{Object.keys(rating).length > 0 && (
 						<>
@@ -255,13 +241,9 @@ export const TitleLine = ({
 };
 
 TitleLine.Loader = ({
-	kind,
-	openInfo,
 	className,
 	...props
 }: {
-	kind: "serie" | "movie" | "collection";
-	openInfo?: () => void;
 	className?: string;
 } & ViewProps) => {
 	return (
@@ -279,9 +261,6 @@ TitleLine.Loader = ({
 				<View className="flex-warp flex-row items-center max-sm:justify-center sm:mt-8">
 					<IconFab icon={PlayArrow} iconClassName="sm:fill-slate-200" />
 					<IconButton icon={Theaters} iconClassName="sm:fill-slate-200" />
-					{openInfo && (
-						<IconButton icon={Info} iconClassName="sm:fill-slate-200" />
-					)}
 					<IconButton icon={MoreHoriz} iconClassName="sm:fill-slate-200" />
 					<DottedSeparator className="sm:text-slate-200" />
 					<Rating.Loader
@@ -345,7 +324,6 @@ const Description = ({
 	genres,
 	studios,
 	externalIds,
-	textOnly,
 	...props
 }: {
 	description: string | null;
@@ -353,18 +331,8 @@ const Description = ({
 	genres: Genre[];
 	studios: Studio[] | null;
 	externalIds: Metadata;
-	textOnly?: boolean;
 }) => {
 	const { t } = useTranslation();
-
-	if (textOnly)
-		return (
-			<Container className="py-10" {...props}>
-				<P className="py-5 text-justify">
-					{description ?? t("show.noOverview")}
-				</P>
-			</Container>
-		);
 
 	return (
 		<Container className="py-10" {...props}>
@@ -433,15 +401,8 @@ const Description = ({
 	);
 };
 
-Description.Loader = ({ textOnly, ...props }: { textOnly?: boolean }) => {
+Description.Loader = (props: object) => {
 	const { t } = useTranslation();
-
-	if (textOnly)
-		return (
-			<Container className="py-10" {...props}>
-				<Skeleton lines={4} />
-			</Container>
-		);
 
 	return (
 		<Container className="py-10" {...props}>
@@ -484,11 +445,9 @@ Description.Loader = ({ textOnly, ...props }: { textOnly?: boolean }) => {
 export const Header = ({
 	kind,
 	slug,
-	openInfo,
 }: {
 	kind: "movie" | "serie" | "collection";
 	slug: string;
-	openInfo?: () => void;
 }) => {
 	const hero = useHeroHeight();
 	const overhang = Math.round(Math.min(hero * 0.1, rem(50)));
@@ -558,7 +517,6 @@ export const Header = ({
 											? ((data.nextEntry ?? data.firstEntry)?.videos ?? null)
 											: null
 								}
-								openInfo={openInfo}
 							/>
 						</View>
 					</View>
@@ -568,7 +526,6 @@ export const Header = ({
 						genres={data.genres}
 						studios={data.kind !== "collection" ? data.studios! : null}
 						externalIds={data.externalId}
-						textOnly={!!openInfo}
 					/>
 
 					{data.kind !== "collection" && data.collection && (
@@ -602,10 +559,10 @@ export const Header = ({
 							className="sm:absolute sm:right-0 sm:bottom-0 sm:left-0"
 							style={{ marginTop: stackedTop }}
 						>
-							<TitleLine.Loader kind={kind} openInfo={openInfo} />
+							<TitleLine.Loader />
 						</View>
 					</View>
-					<Description.Loader textOnly={!!openInfo} />
+					<Description.Loader />
 				</View>
 			)}
 		/>
