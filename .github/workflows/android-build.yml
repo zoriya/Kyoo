@@ -1,4 +1,5 @@
 name: Android APK
+run-name: Android ${{ inputs.tv && 'TV' || 'phone' }} APK (${{ inputs.variant }})
 
 on:
   workflow_dispatch:
@@ -56,7 +57,7 @@ jobs:
           esac
 
   build:
-    name: Build ${{ matrix.variant }} APK
+    name: Build ${{ matrix.variant }} ${{ inputs.tv && 'TV' || 'phone' }} APK
     needs: matrix
     runs-on: ubuntu-latest
     timeout-minutes: 60
