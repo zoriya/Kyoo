@@ -80,6 +80,10 @@ export const toDrizzle = (expr: Expression, config: FilterDef): SQL => {
 				}
 				expr.value = { type: "bool", value: expr.value.value === "true" };
 			}
+			if (prop.type === "float" && expr.value.type === "int") {
+				// the parser can't know if `13` is meant as a float
+				expr.value = { type: "float", value: expr.value.value };
+			}
 			if (prop.type !== expr.value.type) {
 				throw new KErrorT(
 					comment`

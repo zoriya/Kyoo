@@ -38,7 +38,7 @@ export const KyooDataProvider = ({
 				...getDefaultManagers({
 					networkManager: { dataExpiryLength: 300_000 },
 				}),
-				...(key ? persistManagers(key) : []),
+				...(key ? persistManagers(key, initialState) : []),
 			]}
 			initialState={initialState}
 			gcPolicy={gcPolicy}

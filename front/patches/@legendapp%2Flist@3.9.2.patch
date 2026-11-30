@@ -1,8 +1,8 @@
 diff --git a/react-native.js b/react-native.js
-index 0b730ecae1086eae294f5fad7938502557f9569e..442ce5dfb9108c10a489fd4ce9e66f684f2dd6e4 100644
+index 87720dec2938cdaee85c06d300f4bebe11ae083e..602971cc9a16f25d746cbe6c2c566615ee28b9bb 100644
 --- a/react-native.js
 +++ b/react-native.js
-@@ -4265,10 +4265,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
+@@ -4790,10 +4790,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
  }
  function findCurrentStickyIndex(stickyArray, scroll, state) {
    const positions = state.positions;
@@ -17,7 +17,7 @@ index 0b730ecae1086eae294f5fad7938502557f9569e..442ce5dfb9108c10a489fd4ce9e66f68
        return i;
      }
    }
-@@ -5487,7 +5490,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6183,7 +6186,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
      () => getStickyPushLimit(ctx.state, itemIndex, itemKey),
      [ctx.state, itemIndex, itemKey, _totalSize]
    );
@@ -26,7 +26,7 @@ index 0b730ecae1086eae294f5fad7938502557f9569e..442ce5dfb9108c10a489fd4ce9e66f68
      var _a3;
      if (animatedScrollY) {
        const stickyConfigOffset = (_a3 = stickyHeaderConfig == null ? void 0 : stickyHeaderConfig.offset) != null ? _a3 : 0;
-@@ -5495,13 +5498,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6191,13 +6194,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
        let nextStickyPosition;
        if (pushLimit !== void 0) {
          if (pushLimit <= position) {
@@ -42,7 +42,7 @@ index 0b730ecae1086eae294f5fad7938502557f9569e..442ce5dfb9108c10a489fd4ce9e66f68
            });
          }
        } else {
-@@ -5509,7 +5512,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6205,7 +6208,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
            extrapolateLeft: "clamp",
            extrapolateRight: "extend",
            inputRange: [stickyStart, stickyStart + 5e3],
@@ -51,7 +51,7 @@ index 0b730ecae1086eae294f5fad7938502557f9569e..442ce5dfb9108c10a489fd4ce9e66f68
          });
        }
        return horizontal ? [{ translateX: nextStickyPosition }] : [{ translateY: nextStickyPosition }];
-@@ -5524,8 +5527,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6220,8 +6223,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
      stickyHeaderConfig == null ? void 0 : stickyHeaderConfig.offset
    ]);
    const viewStyle = React2__namespace.useMemo(
@@ -68,10 +68,10 @@ index 0b730ecae1086eae294f5fad7938502557f9569e..442ce5dfb9108c10a489fd4ce9e66f68
    const renderStickyHeaderBackdrop = React2__namespace.useMemo(() => {
      if (!(stickyHeaderConfig == null ? void 0 : stickyHeaderConfig.backdropComponent)) {
 diff --git a/react-native.mjs b/react-native.mjs
-index a3d8d9a3939b11d410dbc04d5bc54df820a90534..b34b71e18d46e2b098ae9c731b47bcddf8e64122 100644
+index 90faccd0815584dd6e3ea8422eeeb88415f98c0a..294b3142cf9bf533f53090f6de0930b0a2ae813d 100644
 --- a/react-native.mjs
 +++ b/react-native.mjs
-@@ -4244,10 +4244,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
+@@ -4769,10 +4769,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
  }
  function findCurrentStickyIndex(stickyArray, scroll, state) {
    const positions = state.positions;
@@ -86,7 +86,7 @@ index a3d8d9a3939b11d410dbc04d5bc54df820a90534..b34b71e18d46e2b098ae9c731b47bcdd
        return i;
      }
    }
-@@ -5466,7 +5469,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6162,7 +6165,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
      () => getStickyPushLimit(ctx.state, itemIndex, itemKey),
      [ctx.state, itemIndex, itemKey, _totalSize]
    );
@@ -95,7 +95,7 @@ index a3d8d9a3939b11d410dbc04d5bc54df820a90534..b34b71e18d46e2b098ae9c731b47bcdd
      var _a3;
      if (animatedScrollY) {
        const stickyConfigOffset = (_a3 = stickyHeaderConfig == null ? void 0 : stickyHeaderConfig.offset) != null ? _a3 : 0;
-@@ -5474,13 +5477,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6170,13 +6173,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
        let nextStickyPosition;
        if (pushLimit !== void 0) {
          if (pushLimit <= position) {
@@ -111,7 +111,7 @@ index a3d8d9a3939b11d410dbc04d5bc54df820a90534..b34b71e18d46e2b098ae9c731b47bcdd
            });
          }
        } else {
-@@ -5488,7 +5491,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6184,7 +6187,7 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
            extrapolateLeft: "clamp",
            extrapolateRight: "extend",
            inputRange: [stickyStart, stickyStart + 5e3],
@@ -120,7 +120,7 @@ index a3d8d9a3939b11d410dbc04d5bc54df820a90534..b34b71e18d46e2b098ae9c731b47bcdd
          });
        }
        return horizontal ? [{ translateX: nextStickyPosition }] : [{ translateY: nextStickyPosition }];
-@@ -5503,8 +5506,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
+@@ -6199,8 +6202,13 @@ var PositionViewSticky = typedMemo(function PositionViewSticky2({
      stickyHeaderConfig == null ? void 0 : stickyHeaderConfig.offset
    ]);
    const viewStyle = React2.useMemo(
@@ -137,10 +137,10 @@ index a3d8d9a3939b11d410dbc04d5bc54df820a90534..b34b71e18d46e2b098ae9c731b47bcdd
    const renderStickyHeaderBackdrop = React2.useMemo(() => {
      if (!(stickyHeaderConfig == null ? void 0 : stickyHeaderConfig.backdropComponent)) {
 diff --git a/react-native.web.js b/react-native.web.js
-index a0f962c42b7b28a49e7480ed3e16056b9e154a4c..0982de6a437d4b457ac3cb65efd67f69d771bc49 100644
+index 973e31b4fad3e5b33aaa7b2eb1a9e640db945414..9ab2cd74c4fd8d12adf7e4f5c3a096562cb9ff5d 100644
 --- a/react-native.web.js
 +++ b/react-native.web.js
-@@ -4302,10 +4302,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
+@@ -4922,10 +4922,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
  }
  function findCurrentStickyIndex(stickyArray, scroll, state) {
    const positions = state.positions;
@@ -156,10 +156,10 @@ index a0f962c42b7b28a49e7480ed3e16056b9e154a4c..0982de6a437d4b457ac3cb65efd67f69
      }
    }
 diff --git a/react-native.web.mjs b/react-native.web.mjs
-index 9338287159778f842fa05b5a0467336bf5f50fe8..503d10644a0a07d6bbd8e8fe1b36abe5c0fe2c7e 100644
+index e3235673c3da1df8eefadf62f65abb685cc15aa3..f759b76ad9637eb388b19e5fdfeec8724abb46c1 100644
 --- a/react-native.web.mjs
 +++ b/react-native.web.mjs
-@@ -4281,10 +4281,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
+@@ -4901,10 +4901,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
  }
  function findCurrentStickyIndex(stickyArray, scroll, state) {
    const positions = state.positions;
@@ -175,10 +175,10 @@ index 9338287159778f842fa05b5a0467336bf5f50fe8..503d10644a0a07d6bbd8e8fe1b36abe5
      }
    }
 diff --git a/react.js b/react.js
-index a0f962c42b7b28a49e7480ed3e16056b9e154a4c..0982de6a437d4b457ac3cb65efd67f69d771bc49 100644
+index 973e31b4fad3e5b33aaa7b2eb1a9e640db945414..9ab2cd74c4fd8d12adf7e4f5c3a096562cb9ff5d 100644
 --- a/react.js
 +++ b/react.js
-@@ -4302,10 +4302,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
+@@ -4922,10 +4922,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
  }
  function findCurrentStickyIndex(stickyArray, scroll, state) {
    const positions = state.positions;
@@ -194,10 +194,10 @@ index a0f962c42b7b28a49e7480ed3e16056b9e154a4c..0982de6a437d4b457ac3cb65efd67f69
      }
    }
 diff --git a/react.mjs b/react.mjs
-index 9338287159778f842fa05b5a0467336bf5f50fe8..503d10644a0a07d6bbd8e8fe1b36abe5c0fe2c7e 100644
+index e3235673c3da1df8eefadf62f65abb685cc15aa3..f759b76ad9637eb388b19e5fdfeec8724abb46c1 100644
 --- a/react.mjs
 +++ b/react.mjs
-@@ -4281,10 +4281,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
+@@ -4901,10 +4901,13 @@ function scheduleRenderRangeProjectionSettle(ctx) {
  }
  function findCurrentStickyIndex(stickyArray, scroll, state) {
    const positions = state.positions;
