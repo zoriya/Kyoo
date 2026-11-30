@@ -109,10 +109,10 @@ export const TvTabs = () => {
 						trapFocusUp
 						trapFocusDown
 						onFocus={() => {
-							expanded.value = withTiming(1, { duration: 250 });
+							expanded.set(withTiming(1, { duration: 250 }));
 						}}
 						onBlur={() => {
-							expanded.value = withTiming(0, { duration: 250 });
+							expanded.set(withTiming(0, { duration: 250 }));
 						}}
 						animatedStyle={grow}
 						className="absolute inset-y-0 left-0 z-10 gap-0.5 overflow-hidden p-2"
