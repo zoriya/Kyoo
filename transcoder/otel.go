@@ -19,7 +19,6 @@ import (
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	logotel "go.opentelemetry.io/otel/log"
-	logotelglobal "go.opentelemetry.io/otel/log/global"
 	logotelnoop "go.opentelemetry.io/otel/log/noop"
 	metricotel "go.opentelemetry.io/otel/metric"
 	metricotelnoop "go.opentelemetry.io/otel/metric/noop"
@@ -39,7 +38,7 @@ import (
 func newOtelBridgeHandler() slog.Handler {
 	bridgeHandler := logotelbridge.NewHandler(
 		"slog",
-		logotelbridge.WithLoggerProvider(logotelglobal.GetLoggerProvider()),
+		logotelbridge.WithLoggerProvider(otel.GetLoggerProvider()),
 		logotelbridge.WithAttributes(attributeotel.String("source", "slog")),
 	)
 
@@ -253,7 +252,7 @@ func setupOtel(ctx context.Context) (func(context.Context) error, error) {
 	}
 
 	// set providers
-	logotelglobal.SetLoggerProvider(lp)
+	otel.SetLoggerProvider(lp)
 	otel.SetMeterProvider(mp)
 	otel.SetTracerProvider(tp)
 

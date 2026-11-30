@@ -19,7 +19,6 @@ import (
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	logotel "go.opentelemetry.io/otel/log"
-	logotelglobal "go.opentelemetry.io/otel/log/global"
 	logotelnoop "go.opentelemetry.io/otel/log/noop"
 	metricotel "go.opentelemetry.io/otel/metric"
 	metricotelnoop "go.opentelemetry.io/otel/metric/noop"
@@ -134,7 +133,7 @@ func setupOtel(ctx context.Context) (func(context.Context) error, error) {
 	}
 
 	// set providers
-	logotelglobal.SetLoggerProvider(lp)
+	otel.SetLoggerProvider(lp)
 	otel.SetMeterProvider(mp)
 	otel.SetTracerProvider(tp)
 	http.DefaultTransport = otelhttp.NewTransport(http.DefaultTransport)
