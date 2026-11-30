@@ -16,7 +16,15 @@ import { Rating } from "~/components/rating";
 import { useDLE } from "~/data";
 import type { KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import { Button, FocusGroup, Link, P, rem } from "~/primitives";
+import {
+	Button,
+	Chip,
+	capitalize,
+	FocusGroup,
+	Link,
+	P,
+	rem,
+} from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import {
 	type HeroItem,
@@ -389,6 +397,57 @@ export const CastSection = ({
 				slug={show.slug}
 				onFocus={() => setHero(compactHero(show, preferOriginal, t))}
 			/>
+		</DetailsRow>
+	);
+};
+
+export const AboutSection = ({ show }: { show: Show }) => {
+	const { t } = useTranslation();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const setHero = useSetHero();
+
+	const lines: [string, string[] | false | undefined][] = [
+		[
+			t("show.studios"),
+			show.kind !== "collection" && show.studios?.map((x) => x.name),
+		],
+		[t("show.tags"), show.tags.map((x) => capitalize(x))],
+	];
+
+	return (
+		<DetailsRow title={t("show.about")}>
+			<View className="mx-10 gap-5">
+				{show.genres.length > 0 && (
+					<View className="flex-row flex-wrap gap-2.5">
+						{show.genres.map((genre) => (
+							<Chip
+								key={genre}
+								label={t(`genres.${genre}`)}
+								href={`/browse?filter=genres has ${genre.toLowerCase()}`}
+								outline
+								onFocus={() => setHero(compactHero(show, preferOriginal, t))}
+								className="border-slate-50/25 highlighted:scale-105 highlighted:border-accent"
+							/>
+						))}
+					</View>
+				)}
+				<View className="max-w-225 gap-2">
+					{lines.map(
+						([title, values]) =>
+							values &&
+							values.length > 0 && (
+								<View key={title} className="flex-row">
+									<P className="w-24 font-headers font-semibold text-slate-400 dark:text-slate-400">
+										{title}
+									</P>
+									<P className="flex-1 text-slate-300 dark:text-slate-300">
+										{values.join(" · ")}
+									</P>
+								</View>
+							),
+					)}
+				</View>
+			</View>
 		</DetailsRow>
 	);
 };
