@@ -4,7 +4,7 @@ import { View } from "react-native";
 import type { KyooError } from "~/models";
 import { RetryableError } from "~/models/retryable-error";
 import { Button, H1, P } from "~/primitives";
-import "../global.css";
+import "~/global-styles";
 import "~/fonts.web.css";
 import { Header, SafeAreaProviderCompat } from "expo-router/react-navigation";
 import { useCSSVariable } from "uniwind";

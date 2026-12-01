@@ -4,7 +4,7 @@ import { useCastLoad } from "react-native-omni";
 import { User, Video, VideoInfo } from "~/models";
 import { Providers } from "~/providers";
 import { startCastSession } from "~/ui/player/cast-session";
-import "../global.css";
+import "~/global-styles";
 import { Tooltip, useMobileHover } from "~/primitives";
 import "~/fonts.web.css";
 
