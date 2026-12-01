@@ -14,7 +14,7 @@ import { useBreakpointMap } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
 import { useSetHero } from "~/ui/tv-hero";
 import { getDisplayDate } from "~/utils";
-import { EntryList } from "./entry-list";
+import { CardRow } from "./card-row";
 import { Header } from "./genre";
 import { showHero } from "./hero-details";
 
@@ -27,7 +27,7 @@ export const RecommendedRow = ({ query }: { query: QueryIdentifier<Show> }) => {
 
 	return (
 		<Header title={t("home.recommended")}>
-			<EntryList
+			<CardRow
 				extraData={preferOriginal}
 				query={query}
 				layout={{ ...ItemGrid.layout, layout: "horizontal" }}

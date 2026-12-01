@@ -31,6 +31,7 @@ import { useSetting } from "~/ui/settings/base";
 import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
 import { Header } from "./header";
+import { CastRow } from "./tv-cast";
 
 const metaLine = (show: Show, t: TFunction) =>
 	[
@@ -67,6 +68,19 @@ export const detailsHero = (
 		description: show.description,
 	};
 };
+
+// the hero of rows that aren't about an item (cast, about...): only the
+// page's metadata and description under its logo
+const compactHero = (
+	show: Show,
+	preferOriginal: PreferOriginal,
+	t: TFunction,
+): DetailsItem => ({
+	...detailsHero(show, preferOriginal, t),
+	id: `${show.id}-compact`,
+	name: "",
+	logo: null,
+});
 
 const DetailsHeroItem = (item: DetailsItem) => (
 	<>
@@ -354,5 +368,27 @@ export const TvDetails = ({
 				{data && children(data)}
 			</ScrollView>
 		</TvHero>
+	);
+};
+
+export const CastSection = ({
+	kind,
+	show,
+}: {
+	kind: "serie" | "movie";
+	show: Show;
+}) => {
+	const { t } = useTranslation();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const setHero = useSetHero();
+
+	return (
+		<DetailsRow title={t("show.cast")}>
+			<CastRow
+				kind={kind}
+				slug={show.slug}
+				onFocus={() => setHero(compactHero(show, preferOriginal, t))}
+			/>
+		</DetailsRow>
 	);
 };

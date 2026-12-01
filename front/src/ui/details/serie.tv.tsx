@@ -1,6 +1,6 @@
 import { useQueryState } from "~/utils";
 import { SeasonsRow } from "./seasons";
-import { DetailsRow, TvDetails } from "./tv";
+import { CastSection, DetailsRow, TvDetails } from "./tv";
 
 export const SerieDetails = () => {
 	const [slug] = useQueryState("slug", undefined!);
@@ -8,9 +8,12 @@ export const SerieDetails = () => {
 		<TvDetails kind="serie" slug={slug}>
 			{(serie) =>
 				serie.kind === "serie" && (
-					<DetailsRow>
-						<SeasonsRow serie={serie} />
-					</DetailsRow>
+					<>
+						<DetailsRow>
+							<SeasonsRow serie={serie} />
+						</DetailsRow>
+						<CastSection kind="serie" show={serie} />
+					</>
 				)
 			}
 		</TvDetails>

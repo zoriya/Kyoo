@@ -14,7 +14,7 @@ import { useAccount } from "~/providers/account-context";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { useSetHero } from "~/ui/tv-hero";
-import { EntryList } from "./entry-list";
+import { CardRow } from "./card-row";
 import { Header } from "./genre";
 import { entryHero } from "./hero-details";
 
@@ -44,7 +44,7 @@ export const NextupList = () => {
 	return (
 		<>
 			<Header title={t("home.watchlist")}>
-				<EntryList
+				<CardRow
 					extraData={preferOriginal}
 					query={NextupList.query()}
 					layout={{ ...ItemGrid.layout, layout: "horizontal" }}
