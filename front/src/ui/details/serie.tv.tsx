@@ -1,6 +1,6 @@
 import { useQueryState } from "~/utils";
-import { SeasonsRow } from "./seasons";
 import { DetailsRow, TvDetails } from "./tv";
+import { SeasonsRow } from "./tv-seasons";
 import { AboutSection, CastSection, PartOfSection } from "./tv-sections";
 
 export const SerieDetails = () => {
