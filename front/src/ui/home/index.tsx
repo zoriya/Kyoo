@@ -54,7 +54,7 @@ export const HomePage = () => {
 					<Spotlight
 						item={spotItem}
 						href={spot.href}
-						playHref={spot.kind !== "collection" ? spot.playHref : null}
+						playHref={spot.playHref}
 					/>
 				)
 			}
@@ -107,7 +107,7 @@ export const HomePage = () => {
 						<Spotlight
 							item={spotItem}
 							href={spot.href}
-							playHref={spot.kind !== "collection" ? spot.playHref : null}
+							playHref={spot.playHref}
 						/>
 					) : (
 						<Spotlight.Loader />

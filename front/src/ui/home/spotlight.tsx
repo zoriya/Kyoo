@@ -143,6 +143,6 @@ Spotlight.query = (): QueryIdentifier<Show> => ({
 	schema: Show,
 	path: ["api", "shows", "random"],
 	params: {
-		with: ["firstEntry"],
+		with: ["firstEntry", "firstShow"],
 	},
 });
