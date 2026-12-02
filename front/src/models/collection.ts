@@ -1,5 +1,8 @@
-import { EntityMixin } from "@data-client/rest";
+import { EntityMixin, type Schema } from "@data-client/rest";
 import { z } from "zod/v4";
+import type { Movie } from "./movie";
+import type { Serie } from "./serie";
+import { Show } from "./show";
 import { Genre } from "./utils/genre";
 import { KImage } from "./utils/images";
 import { Metadata } from "./utils/metadata";
@@ -37,16 +40,34 @@ const collection = z.object({
 
 	createdAt: zdate(),
 	updatedAt: zdate(),
+
+	firstShow: z
+		.lazy((): z.ZodType => Show.parser)
+		.optional()
+		.nullable(),
 });
 
+// the lazy show can't be typed from zod, the types would loop too
+type WithFirstShow = { firstShow?: Movie | Serie | null };
+
 export class Collection extends EntityMixin(
-	typed<z.infer<typeof collection>>(class {}),
-	{ key: "Collection" },
+	typed<z.infer<typeof collection> & WithFirstShow>(class {}),
+	{
+		key: "Collection",
+		schema: {
+			get firstShow(): Schema {
+				return Show;
+			},
+		},
+	},
 ) {
 	static parser = collection.pipe(z.custom<Collection>());
 	static indexes = ["slug" as const];
 
 	get href() {
 		return `/collections/${this.slug}`;
+	}
+	get playHref() {
+		return this.firstShow?.playHref ?? null;
 	}
 }

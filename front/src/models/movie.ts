@@ -71,13 +71,27 @@ const movie = z.object({
 			percent: z.number().int().gte(0).lte(100),
 		})
 		.nullable(),
-	collection: Collection.parser.optional().nullable(),
+	collection: z
+		.lazy((): z.ZodType => Collection.parser)
+		.optional()
+		.nullable(),
 });
 
-export class Movie extends EntityMixin(typed<z.infer<typeof movie>>(class {}), {
-	key: "Movie",
-	schema: { studios: [Studio], collection: Collection },
-}) {
+// the lazy collection can't be typed from zod, the types would loop too
+type WithCollection = { collection?: Collection | null };
+
+export class Movie extends EntityMixin(
+	typed<z.infer<typeof movie> & WithCollection>(class {}),
+	{
+		key: "Movie",
+		schema: {
+			studios: [Studio],
+			get collection() {
+				return Collection;
+			},
+		},
+	},
+) {
 	static parser = movie.pipe(z.custom<Movie>());
 	static indexes = ["slug" as const];
 
