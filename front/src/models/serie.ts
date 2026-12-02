@@ -64,7 +64,10 @@ const serie = z.object({
 		})
 		.nullable(),
 
-	collection: Collection.parser.optional().nullable(),
+	collection: z
+		.lazy((): z.ZodType => Collection.parser)
+		.optional()
+		.nullable(),
 	firstEntry: z
 		.lazy((): z.ZodType => Entry.parser)
 		.optional()
@@ -75,8 +78,12 @@ const serie = z.object({
 		.nullable(),
 });
 
-// the lazy entries can't be typed from zod, the types would loop too
-type WithEntries = { firstEntry?: Entry | null; nextEntry?: Entry | null };
+// the lazy entries/collection can't be typed from zod, the types would loop too
+type WithEntries = {
+	firstEntry?: Entry | null;
+	nextEntry?: Entry | null;
+	collection?: Collection | null;
+};
 
 export class Serie extends EntityMixin(
 	typed<z.infer<typeof serie> & WithEntries>(class {}),
@@ -90,7 +97,9 @@ export class Serie extends EntityMixin(
 			get nextEntry() {
 				return Entry;
 			},
-			collection: Collection,
+			get collection() {
+				return Collection;
+			},
 		},
 	},
 ) {

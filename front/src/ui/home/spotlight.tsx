@@ -7,9 +7,10 @@ import { Platform, View } from "react-native";
 import type { QueryIdentifier } from "~/data";
 import { Show } from "~/models";
 import { Button, Icon, ImageBackground, Link, P, Skeleton } from "~/primitives";
+import { useSetHero } from "~/ui/tv-hero";
 import { cn } from "~/utils";
 import { useHeroHeight } from "../hero";
-import { type HeroItem, HeroTitle, useSetHero } from "./tv-hero";
+import { type HeroItem, HeroTitle } from "./hero-details";
 
 const SpotlightBadge = () => {
 	const { t } = useTranslation();
@@ -142,6 +143,6 @@ Spotlight.query = (): QueryIdentifier<Show> => ({
 	schema: Show,
 	path: ["api", "shows", "random"],
 	params: {
-		with: ["firstEntry"],
+		with: ["firstEntry", "firstShow"],
 	},
 });

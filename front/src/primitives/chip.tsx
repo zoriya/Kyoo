@@ -21,6 +21,7 @@ export const Chip = ({
 	href: string | null;
 	replace?: boolean;
 	onPress?: (e: GestureResponderEvent) => void;
+	onFocus?: () => void;
 	className?: string;
 }) => {
 	return (

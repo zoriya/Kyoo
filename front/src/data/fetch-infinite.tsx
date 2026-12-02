@@ -1,9 +1,15 @@
 import type {
 	LegendListComponent,
 	LegendListProps,
+	LegendListRef,
 } from "@legendapp/list/react-native";
 import { LegendList } from "@legendapp/list/react-native";
-import { type ComponentType, type ReactElement, useMemo } from "react";
+import {
+	type ComponentType,
+	type ReactElement,
+	type Ref,
+	useMemo,
+} from "react";
 import type { ViewStyle } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
 import {
@@ -45,6 +51,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	Header,
 	Footer,
 	fetchMore = true,
+	rememberFocus = true,
 	contentContainerStyle,
 	columnWrapperStyle,
 	...props
@@ -58,6 +65,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 		isRefetching: boolean;
 	};
 	placeholderCount?: number;
+	ref?: Ref<LegendListRef>;
 	layout: Layout;
 	horizontal?: boolean;
 	getKey?: (item: Data, index: number) => string;
@@ -67,7 +75,9 @@ export const InfiniteView = <Data, Type extends string = string>({
 	snapToAlignment?: LegendListProps["snapToAlignment"];
 	scrollAnimationDuration?: number;
 	drawDistance?: LegendListProps["drawDistance"];
+	initialScrollIndex?: LegendListProps["initialScrollIndex"];
 	extraData?: LegendListProps["extraData"];
+	getFixedItemSize?: LegendListProps["getFixedItemSize"];
 	Render: (props: { item: Data; index: number }) => ReactElement | null;
 	Loader: (props: { index: number }) => ReactElement | null;
 	Empty?: ReactElement;
@@ -75,6 +85,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	Header?: ComponentType<{ children: ReactElement }> | ReactElement;
 	Footer?: ComponentType<{ children: ReactElement }> | ReactElement;
 	fetchMore?: boolean;
+	rememberFocus?: boolean;
 	style?: LegendListProps["style"];
 	contentContainerStyle?: ViewStyle;
 	onScroll?: LegendListProps["onScroll"];
@@ -155,7 +166,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	// decides is geometrically closest.
 	if (layout.layout === "horizontal")
 		return items?.length ? (
-			<FocusGroup autoFocus trapFocusRight focusable>
+			<FocusGroup autoFocus={rememberFocus} trapFocusRight focusable>
 				{list}
 			</FocusGroup>
 		) : (

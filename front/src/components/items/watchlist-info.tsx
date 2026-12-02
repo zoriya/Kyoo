@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { PressableProps } from "react-native";
 import { useMutation } from "~/data";
 import { type Serie, Show } from "~/models";
-import { IconButton, Menu, tooltip } from "~/primitives";
+import { type Button, IconButton, Menu, tooltip } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 
 type WatchStatus = NonNullable<Serie["watchStatus"]>["status"];
@@ -74,20 +74,23 @@ export const WatchListInfo = ({
 	kind,
 	slug,
 	status,
+	Trigger = IconButton,
 	...props
 }: {
 	id: string;
 	kind: "movie" | "serie";
 	slug: string;
 	status: WatchStatus | null;
-} & Partial<ComponentProps<typeof IconButton<PressableProps>>>) => {
+	Trigger?: typeof IconButton | typeof Button;
+} & Partial<ComponentProps<typeof IconButton<PressableProps>>> &
+	Partial<ComponentProps<typeof Button<PressableProps>>>) => {
 	const account = useAccount();
 	const { t } = useTranslation();
 	const mutation = useWatchStatus({ id, kind, slug });
 
 	if (account == null) {
 		return (
-			<IconButton
+			<Trigger
 				icon={BookmarkAdd}
 				disabled
 				{...tooltip(t("show.watchlistLogin"))}
@@ -99,7 +102,7 @@ export const WatchListInfo = ({
 	switch (status) {
 		case null:
 			return (
-				<IconButton
+				<Trigger
 					icon={BookmarkAdd}
 					onPress={() => mutation.mutate("planned")}
 					{...tooltip(t("show.watchlistAdd"))}
@@ -108,7 +111,7 @@ export const WatchListInfo = ({
 			);
 		case "completed":
 			return (
-				<IconButton
+				<Trigger
 					icon={BookmarkAdded}
 					onPress={() => mutation.mutate(null)}
 					{...tooltip(t("show.watchlistRemove"))}
@@ -121,7 +124,7 @@ export const WatchListInfo = ({
 		case "dropped":
 			return (
 				<Menu
-					Trigger={IconButton}
+					Trigger={Trigger}
 					icon={watchListIcon(status)}
 					{...tooltip(t("show.watchlistEdit"))}
 					{...(props as any)}

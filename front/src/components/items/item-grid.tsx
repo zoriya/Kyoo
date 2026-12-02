@@ -103,9 +103,11 @@ export const ItemGrid = ({
 						availableCount={availableCount}
 						seenCount={seenCount}
 					/>
-					{kind === "movie" && !!watchPercent && (
-						<ItemProgress watchPercent={watchPercent} />
-					)}
+					{kind === "movie" &&
+						!!watchPercent &&
+						watchStatus !== "completed" && (
+							<ItemProgress watchPercent={watchPercent} />
+						)}
 					<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
 					<ShowContext
 						id={id}

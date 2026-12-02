@@ -9,11 +9,11 @@ import {
 	CollectionTranslation,
 	FullCollection,
 } from "~/models/collections";
+import { Entry } from "~/models/entry";
 import { KError } from "~/models/error";
 import { duneCollection } from "~/models/examples";
 import { Movie } from "~/models/movie";
 import { Serie } from "~/models/serie";
-import { Show } from "~/models/show";
 import {
 	AcceptLanguage,
 	createPage,
@@ -23,6 +23,7 @@ import {
 	processLanguages,
 } from "~/models/utils";
 import { desc } from "~/models/utils/descriptions";
+import { EmbeddedVideo } from "~/models/video";
 import { toQueryStr } from "~/utils";
 import { getShows, showFilters, showSort } from "./logic";
 
@@ -83,7 +84,7 @@ export const collections = new Elysia({
 				}),
 			}),
 			query: t.Object({
-				with: t.Array(t.UnionEnum(["translations"]), {
+				with: t.Array(t.UnionEnum(["translations", "firstShow"]), {
 					default: [],
 					description: "Include related resources in the response.",
 				}),
@@ -92,7 +93,34 @@ export const collections = new Elysia({
 				"accept-language": AcceptLanguage(),
 			}),
 			response: {
-				200: { ...FullCollection, description: "Found" },
+				200: {
+					...t.Composite([
+						FullCollection,
+						t.Object({
+							firstShow: t.Optional(
+								t.Nullable(
+									t.Union([
+										t.Intersect([
+											t.Object({ kind: t.Literal("movie") }),
+											Movie,
+											t.Object({ videos: t.Array(EmbeddedVideo) }),
+										]),
+										t.Intersect([
+											t.Object({ kind: t.Literal("serie") }),
+											Serie,
+											t.Object({ firstEntry: t.Nullable(Entry) }),
+										]),
+									]),
+									{
+										description:
+											"The first available movie or serie of this collection (by air date), with its videos (for movies) or first entry (for series).",
+									},
+								),
+							),
+						}),
+					]),
+					description: "Found",
+				},
 				404: {
 					...KError,
 					description: "No collection found with the given id or slug.",
@@ -125,7 +153,7 @@ export const collections = new Elysia({
 			},
 			query: t.Object(
 				{
-					with: t.Array(t.UnionEnum(["translations"]), {
+					with: t.Array(t.UnionEnum(["translations", "firstShow"]), {
 						default: [],
 						description: "Include related resources in the response.",
 					}),
@@ -365,7 +393,12 @@ export const collections = new Elysia({
 		{
 			detail: { description: "Get all series & movies in a collection" },
 			response: {
-				200: Page(Show),
+				200: Page(
+					t.Union([
+						t.Intersect([t.Object({ kind: t.Literal("movie") }), Movie]),
+						t.Intersect([t.Object({ kind: t.Literal("serie") }), Serie]),
+					]),
+				),
 				404: {
 					...KError,
 					description: "No collection found with the given id or slug.",

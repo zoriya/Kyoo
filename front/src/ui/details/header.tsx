@@ -1,10 +1,10 @@
-import Info from "@material-symbols/svg-400/rounded/info.svg";
 import MoreHoriz from "@material-symbols/svg-400/rounded/more_horiz.svg";
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Theaters from "@material-symbols/svg-400/rounded/theaters-fill.svg";
-import { Fragment, useState } from "react";
+import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View, type ViewProps } from "react-native";
+import { Path } from "react-native-svg";
 import { entryDisplayNumber } from "~/components/entries";
 import {
 	EntrySelect,
@@ -44,6 +44,7 @@ import {
 	Poster,
 	rem,
 	Skeleton,
+	Svg,
 	tooltip,
 	UL,
 } from "~/primitives";
@@ -65,7 +66,6 @@ const ButtonList = ({
 	watchStatus,
 	iconsClassName,
 	videoSlug,
-	openInfo,
 }: {
 	id: string;
 	kind: "movie" | "serie" | "collection";
@@ -78,7 +78,6 @@ const ButtonList = ({
 	watchStatus: WatchStatusV | null;
 	iconsClassName?: string;
 	videoSlug: string | null;
-	openInfo?: () => void;
 }) => {
 	const { t } = useTranslation();
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
@@ -110,14 +109,6 @@ const ButtonList = ({
 					href={trailerUrl}
 					iconClassName={iconsClassName}
 					{...tooltip(t("show.trailer"))}
-				/>
-			)}
-			{openInfo && (
-				<IconButton
-					icon={Info}
-					onPress={openInfo}
-					iconClassName={iconsClassName}
-					{...tooltip(t("show.details"))}
 				/>
 			)}
 			{kind === "movie" && videos && (
@@ -169,7 +160,6 @@ export const TitleLine = ({
 	watchStatus,
 	displayNumber,
 	videos,
-	openInfo,
 	className,
 	...props
 }: {
@@ -187,7 +177,6 @@ export const TitleLine = ({
 	watchStatus: WatchStatusV | null;
 	displayNumber: string | null;
 	videos: Entry["videos"] | null;
-	openInfo?: () => void;
 	className?: string;
 } & ViewProps) => {
 	return (
@@ -226,7 +215,6 @@ export const TitleLine = ({
 						watchStatus={watchStatus}
 						iconsClassName="sm:fill-slate-200 dark:fill-slate-200"
 						videoSlug={videos?.length === 1 ? videos[0].slug : null}
-						openInfo={openInfo}
 					/>
 					{Object.keys(rating).length > 0 && (
 						<>
@@ -253,13 +241,9 @@ export const TitleLine = ({
 };
 
 TitleLine.Loader = ({
-	kind,
-	openInfo,
 	className,
 	...props
 }: {
-	kind: "serie" | "movie" | "collection";
-	openInfo?: () => void;
 	className?: string;
 } & ViewProps) => {
 	return (
@@ -277,9 +261,6 @@ TitleLine.Loader = ({
 				<View className="flex-warp flex-row items-center max-sm:justify-center sm:mt-8">
 					<IconFab icon={PlayArrow} iconClassName="sm:fill-slate-200" />
 					<IconButton icon={Theaters} iconClassName="sm:fill-slate-200" />
-					{openInfo && (
-						<IconButton icon={Info} iconClassName="sm:fill-slate-200" />
-					)}
 					<IconButton icon={MoreHoriz} iconClassName="sm:fill-slate-200" />
 					<DottedSeparator className="sm:text-slate-200" />
 					<Rating.Loader
@@ -343,7 +324,6 @@ const Description = ({
 	genres,
 	studios,
 	externalIds,
-	textOnly,
 	...props
 }: {
 	description: string | null;
@@ -351,18 +331,8 @@ const Description = ({
 	genres: Genre[];
 	studios: Studio[] | null;
 	externalIds: Metadata;
-	textOnly?: boolean;
 }) => {
 	const { t } = useTranslation();
-
-	if (textOnly)
-		return (
-			<Container className="py-10" {...props}>
-				<P className="py-5 text-justify">
-					{description ?? t("show.noOverview")}
-				</P>
-			</Container>
-		);
 
 	return (
 		<Container className="py-10" {...props}>
@@ -431,15 +401,8 @@ const Description = ({
 	);
 };
 
-Description.Loader = ({ textOnly, ...props }: { textOnly?: boolean }) => {
+Description.Loader = (props: object) => {
 	const { t } = useTranslation();
-
-	if (textOnly)
-		return (
-			<Container className="py-10" {...props}>
-				<Skeleton lines={4} />
-			</Container>
-		);
 
 	return (
 		<Container className="py-10" {...props}>
@@ -482,11 +445,9 @@ Description.Loader = ({ textOnly, ...props }: { textOnly?: boolean }) => {
 export const Header = ({
 	kind,
 	slug,
-	openInfo,
 }: {
 	kind: "movie" | "serie" | "collection";
 	slug: string;
-	openInfo?: () => void;
 }) => {
 	const hero = useHeroHeight();
 	const overhang = Math.round(Math.min(hero * 0.1, rem(50)));
@@ -499,92 +460,102 @@ export const Header = ({
 	return (
 		<Fetch
 			query={Header.query(kind, slug)}
-			Render={(data) => (
-				<View className="flex-1">
-					<Head
-						title={data.name}
-						description={data.description}
-						image={
-							(data.backdrop ?? showImages(data, preferOriginal).thumbnail)
-								?.high
-						}
-					/>
-					<View
-						collapsable={false}
-						scrollSnapAlign="start"
-						style={{ minHeight: hero, marginBottom: overhang }}
-					>
-						<ImageBackground
-							src={data.backdrop ?? showImages(data, preferOriginal).thumbnail}
-							quality="high"
-							alt=""
-							className="absolute top-0 right-0 left-0"
-							style={{ height: hero }}
-						>
-							<View className="absolute inset-0 bg-linear-to-b from-transparent to-slate-950/70" />
-						</ImageBackground>
+			Render={(data) => {
+				const playShow =
+					data.kind === "collection" ? (data.firstShow ?? null) : data;
+				return (
+					<View className="flex-1">
+						<Head
+							title={data.name}
+							description={data.description}
+							image={
+								(data.backdrop ?? showImages(data, preferOriginal).thumbnail)
+									?.high
+							}
+						/>
 						<View
-							className="sm:absolute sm:right-0 sm:bottom-0 sm:left-0"
-							style={{ marginTop: stackedTop }}
+							collapsable={false}
+							scrollSnapAlign="start"
+							style={{ minHeight: hero, marginBottom: overhang }}
 						>
-							<TitleLine
-								id={data.id}
-								kind={kind}
-								slug={slug}
-								name={data.name}
-								tagline={data.tagline}
-								date={getDisplayDate(data)}
-								rating={data.rating}
-								runtime={data.kind === "movie" ? data.runtime : null}
-								poster={showImages(data, preferOriginal).poster}
-								playHref={data.kind !== "collection" ? data.playHref : null}
-								trailerUrl={data.kind !== "collection" ? data.trailerUrl : null}
-								watchStatus={
-									data.kind !== "collection"
-										? (data.watchStatus?.status ?? null)
-										: null
+							<ImageBackground
+								src={
+									data.backdrop ?? showImages(data, preferOriginal).thumbnail
 								}
-								displayNumber={
-									data.kind === "serie" && (data.nextEntry ?? data.firstEntry)
-										? entryDisplayNumber(data.nextEntry ?? data.firstEntry!)
-										: null
-								}
-								videos={
-									data.kind === "movie"
-										? (data.videos ?? null)
-										: data.kind === "serie"
-											? ((data.nextEntry ?? data.firstEntry)?.videos ?? null)
+								quality="high"
+								alt=""
+								className="absolute top-0 right-0 left-0"
+								style={{ height: hero }}
+							>
+								<View className="absolute inset-0 bg-linear-to-b from-transparent to-slate-950/70" />
+							</ImageBackground>
+							<View
+								className="sm:absolute sm:right-0 sm:bottom-0 sm:left-0"
+								style={{ marginTop: stackedTop }}
+							>
+								<TitleLine
+									id={data.id}
+									kind={kind}
+									slug={slug}
+									name={data.name}
+									tagline={data.tagline}
+									date={getDisplayDate(data)}
+									rating={data.rating}
+									runtime={data.kind === "movie" ? data.runtime : null}
+									poster={showImages(data, preferOriginal).poster}
+									playHref={data.playHref}
+									trailerUrl={
+										data.kind !== "collection" ? data.trailerUrl : null
+									}
+									watchStatus={
+										data.kind !== "collection"
+											? (data.watchStatus?.status ?? null)
 											: null
-								}
-								openInfo={openInfo}
-							/>
+									}
+									displayNumber={
+										playShow?.kind === "serie" &&
+										(playShow.nextEntry ?? playShow.firstEntry)
+											? entryDisplayNumber(
+													playShow.nextEntry ?? playShow.firstEntry!,
+												)
+											: null
+									}
+									videos={
+										playShow?.kind === "movie"
+											? (playShow.videos ?? null)
+											: playShow?.kind === "serie"
+												? ((playShow.nextEntry ?? playShow.firstEntry)
+														?.videos ?? null)
+												: null
+									}
+								/>
+							</View>
 						</View>
-					</View>
-					<Description
-						description={data.description}
-						tags={data.tags}
-						genres={data.genres}
-						studios={data.kind !== "collection" ? data.studios! : null}
-						externalIds={data.externalId}
-						textOnly={!!openInfo}
-					/>
+						<Description
+							description={data.description}
+							tags={data.tags}
+							genres={data.genres}
+							studios={data.kind !== "collection" ? data.studios! : null}
+							externalIds={data.externalId}
+						/>
 
-					{data.kind !== "collection" && data.collection && (
-						<Container className="mb-4">
-							<PartOf
-								name={data.collection.name}
-								description={data.collection.description}
-								banner={
-									showImages(data.collection, preferOriginal).banner ??
-									data.collection.backdrop ??
-									showImages(data.collection, preferOriginal).thumbnail
-								}
-								href={data.collection.href}
-							/>
-						</Container>
-					)}
-				</View>
-			)}
+						{data.kind !== "collection" && data.collection && (
+							<Container className="mb-4">
+								<PartOf
+									name={data.collection.name}
+									description={data.collection.description}
+									banner={
+										showImages(data.collection, preferOriginal).banner ??
+										data.collection.backdrop ??
+										showImages(data.collection, preferOriginal).thumbnail
+									}
+									href={data.collection.href}
+								/>
+							</Container>
+						)}
+					</View>
+				);
+			}}
 			Loader={() => (
 				<View className="flex-1">
 					<View
@@ -600,10 +571,10 @@ export const Header = ({
 							className="sm:absolute sm:right-0 sm:bottom-0 sm:left-0"
 							style={{ marginTop: stackedTop }}
 						>
-							<TitleLine.Loader kind={kind} openInfo={openInfo} />
+							<TitleLine.Loader />
 						</View>
 					</View>
-					<Description.Loader textOnly={!!openInfo} />
+					<Description.Loader />
 				</View>
 			)}
 		/>
@@ -621,6 +592,18 @@ Header.query = (
 			...(kind !== "collection" ? ["collection", "studios"] : []),
 			...(kind === "serie" ? ["firstEntry", "nextEntry"] : []),
 			...(kind === "movie" ? ["videos"] : []),
+			...(kind === "collection" ? ["firstShow"] : []),
 		],
 	},
 });
+
+export const SvgWave = (props: ComponentProps<typeof Svg>) => {
+	// aspect-[width/height]: width/height of the svg
+	return (
+		<View className="ml-[-10px] aspect-612/52 w-[110%]">
+			<Svg width="100%" height="100%" viewBox="0 372.979 612 52.771" {...props}>
+				<Path d="M0,375.175c68,-5.1,136,-0.85,204,7.948c68,9.052,136,22.652,204,24.777s136,-8.075,170,-12.878l34,-4.973v35.7h-612" />
+			</Svg>
+		</View>
+	);
+};

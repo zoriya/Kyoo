@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EntryBox, entryDisplayNumber } from "~/components/entries";
+import { EntryBox, entryDisplayNumber, entryMap } from "~/components/entries";
 import {
 	EntrySelect,
 	type EntrySelectEntry,
 } from "~/components/entries/select";
 import type { QueryIdentifier } from "~/data";
 import { Entry } from "~/models";
-import { showImages } from "~/models/utils/images";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
-import { EntryList } from "./entry-list";
+import { useSetHero } from "~/ui/tv-hero";
+import { CardRow } from "./card-row";
 import { Header } from "./genre";
-import { entryHero, useSetHero } from "./tv-hero";
+import { entryHero } from "./hero-details";
 
 export const NewsList = () => {
 	const { t } = useTranslation();
@@ -23,7 +23,7 @@ export const NewsList = () => {
 	return (
 		<>
 			<Header title={t("home.news")}>
-				<EntryList
+				<CardRow
 					extraData={preferOriginal}
 					query={NewsList.query()}
 					layout={{ ...EntryBox.layout, layout: "horizontal" }}
@@ -31,19 +31,7 @@ export const NewsList = () => {
 					Render={({ item }) => (
 						<EntryBox
 							onFocus={() => setHero(entryHero(item, preferOriginal))}
-							id={item.id}
-							kind={item.kind}
-							slug={item.slug}
-							serieSlug={item.show!.slug}
-							name={`${item.show!.name} ${entryDisplayNumber(item)}`}
-							description={item.name}
-							thumbnail={
-								item.thumbnail ??
-								showImages(item.show!, preferOriginal).thumbnail
-							}
-							href={item.href}
-							watchedPercent={item.progress?.percent ?? 0}
-							videos={item.videos}
+							{...entryMap(item, preferOriginal)}
 							onSelectVideos={() =>
 								setSelected({
 									displayNumber: entryDisplayNumber(item),

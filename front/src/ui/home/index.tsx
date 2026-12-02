@@ -10,15 +10,16 @@ import { useDLE, useRefresh } from "~/data";
 import { Genre, type Show } from "~/models";
 import { rem } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
+import { fadeHeight, TvHero } from "~/ui/tv-hero";
 import { shuffle } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
 import { GenreGrid } from "./genre";
+import { HeroDetails, showHero } from "./hero-details";
 import { NewsList } from "./news";
 import { NextupList } from "./nextup";
 import { Recommended } from "./recommended";
 import { Spotlight } from "./spotlight";
-import { fadeHeight, showHero, TvHero } from "./tv-hero";
 import { VerticalRecommended } from "./vertical";
 
 const AnimatedLegendList = createAnimatedComponent(
@@ -45,6 +46,7 @@ export const HomePage = () => {
 
 	return (
 		<TvHero
+			Item={HeroDetails}
 			initial={spotItem}
 			header={
 				spot &&
@@ -52,7 +54,7 @@ export const HomePage = () => {
 					<Spotlight
 						item={spotItem}
 						href={spot.href}
-						playHref={spot.kind !== "collection" ? spot.playHref : null}
+						playHref={spot.playHref}
 					/>
 				)
 			}
@@ -105,7 +107,7 @@ export const HomePage = () => {
 						<Spotlight
 							item={spotItem}
 							href={spot.href}
-							playHref={spot.kind !== "collection" ? spot.playHref : null}
+							playHref={spot.playHref}
 						/>
 					) : (
 						<Spotlight.Loader />

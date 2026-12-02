@@ -12,7 +12,13 @@ module.exports = (() => {
 	config.resolver = {
 		...resolver,
 		assetExts: resolver.assetExts.filter((ext) => ext !== "svg"),
-		sourceExts: [...resolver.sourceExts, "svg"],
+		sourceExts: [
+			...(process.env.EXPO_TV === "1"
+				? [...resolver.sourceExts, "svg"].map((x) => `tv.${x}`)
+				: []),
+			...resolver.sourceExts,
+			"svg",
+		],
 		resolveRequest: (context, moduleName, platform) => {
 			if (
 				platform === "web" &&

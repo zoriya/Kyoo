@@ -3,7 +3,7 @@ import { Platform, View } from "react-native";
 import { InfiniteFetch } from "~/data";
 import { rem, useBreakpointMap } from "~/primitives";
 
-export const EntryList = <Data,>(
+export const CardRow = <Data,>(
 	props: ComponentProps<typeof InfiniteFetch<Data>>,
 ) => {
 	const { gap } = useBreakpointMap(props.layout);

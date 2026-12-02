@@ -7,8 +7,9 @@ import { type Genre, Show } from "~/models";
 import { H3 } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
-import { EntryList } from "./entry-list";
-import { fadeHeight, showHero, useSetHero } from "./tv-hero";
+import { fadeHeight, useSetHero } from "~/ui/tv-hero";
+import { CardRow } from "./card-row";
+import { showHero } from "./hero-details";
 
 export const Header = ({
 	title,
@@ -34,7 +35,7 @@ export const GenreGrid = ({ genre }: { genre: Genre }) => {
 
 	return (
 		<Header title={t(`genres.${genre}`)}>
-			<EntryList
+			<CardRow
 				extraData={preferOriginal}
 				query={GenreGrid.query(genre)}
 				layout={{ ...ItemGrid.layout, layout: "horizontal" }}

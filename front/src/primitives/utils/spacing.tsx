@@ -1,4 +1,4 @@
-import "~/global.css";
+import "~/global-styles";
 import { Uniwind } from "uniwind";
 
 export const rem = (spacing: number) => {

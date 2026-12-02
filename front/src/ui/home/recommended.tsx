@@ -12,10 +12,11 @@ import { Show } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { useBreakpointMap } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
+import { useSetHero } from "~/ui/tv-hero";
 import { getDisplayDate } from "~/utils";
-import { EntryList } from "./entry-list";
+import { CardRow } from "./card-row";
 import { Header } from "./genre";
-import { showHero, useSetHero } from "./tv-hero";
+import { showHero } from "./hero-details";
 
 const itemCount = 6;
 
@@ -26,7 +27,7 @@ export const RecommendedRow = ({ query }: { query: QueryIdentifier<Show> }) => {
 
 	return (
 		<Header title={t("home.recommended")}>
-			<EntryList
+			<CardRow
 				extraData={preferOriginal}
 				query={query}
 				layout={{ ...ItemGrid.layout, layout: "horizontal" }}
