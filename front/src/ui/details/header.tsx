@@ -460,90 +460,102 @@ export const Header = ({
 	return (
 		<Fetch
 			query={Header.query(kind, slug)}
-			Render={(data) => (
-				<View className="flex-1">
-					<Head
-						title={data.name}
-						description={data.description}
-						image={
-							(data.backdrop ?? showImages(data, preferOriginal).thumbnail)
-								?.high
-						}
-					/>
-					<View
-						collapsable={false}
-						scrollSnapAlign="start"
-						style={{ minHeight: hero, marginBottom: overhang }}
-					>
-						<ImageBackground
-							src={data.backdrop ?? showImages(data, preferOriginal).thumbnail}
-							quality="high"
-							alt=""
-							className="absolute top-0 right-0 left-0"
-							style={{ height: hero }}
-						>
-							<View className="absolute inset-0 bg-linear-to-b from-transparent to-slate-950/70" />
-						</ImageBackground>
+			Render={(data) => {
+				const playShow =
+					data.kind === "collection" ? (data.firstShow ?? null) : data;
+				return (
+					<View className="flex-1">
+						<Head
+							title={data.name}
+							description={data.description}
+							image={
+								(data.backdrop ?? showImages(data, preferOriginal).thumbnail)
+									?.high
+							}
+						/>
 						<View
-							className="sm:absolute sm:right-0 sm:bottom-0 sm:left-0"
-							style={{ marginTop: stackedTop }}
+							collapsable={false}
+							scrollSnapAlign="start"
+							style={{ minHeight: hero, marginBottom: overhang }}
 						>
-							<TitleLine
-								id={data.id}
-								kind={kind}
-								slug={slug}
-								name={data.name}
-								tagline={data.tagline}
-								date={getDisplayDate(data)}
-								rating={data.rating}
-								runtime={data.kind === "movie" ? data.runtime : null}
-								poster={showImages(data, preferOriginal).poster}
-								playHref={data.kind !== "collection" ? data.playHref : null}
-								trailerUrl={data.kind !== "collection" ? data.trailerUrl : null}
-								watchStatus={
-									data.kind !== "collection"
-										? (data.watchStatus?.status ?? null)
-										: null
+							<ImageBackground
+								src={
+									data.backdrop ?? showImages(data, preferOriginal).thumbnail
 								}
-								displayNumber={
-									data.kind === "serie" && (data.nextEntry ?? data.firstEntry)
-										? entryDisplayNumber(data.nextEntry ?? data.firstEntry!)
-										: null
-								}
-								videos={
-									data.kind === "movie"
-										? (data.videos ?? null)
-										: data.kind === "serie"
-											? ((data.nextEntry ?? data.firstEntry)?.videos ?? null)
+								quality="high"
+								alt=""
+								className="absolute top-0 right-0 left-0"
+								style={{ height: hero }}
+							>
+								<View className="absolute inset-0 bg-linear-to-b from-transparent to-slate-950/70" />
+							</ImageBackground>
+							<View
+								className="sm:absolute sm:right-0 sm:bottom-0 sm:left-0"
+								style={{ marginTop: stackedTop }}
+							>
+								<TitleLine
+									id={data.id}
+									kind={kind}
+									slug={slug}
+									name={data.name}
+									tagline={data.tagline}
+									date={getDisplayDate(data)}
+									rating={data.rating}
+									runtime={data.kind === "movie" ? data.runtime : null}
+									poster={showImages(data, preferOriginal).poster}
+									playHref={data.playHref}
+									trailerUrl={
+										data.kind !== "collection" ? data.trailerUrl : null
+									}
+									watchStatus={
+										data.kind !== "collection"
+											? (data.watchStatus?.status ?? null)
 											: null
-								}
-							/>
+									}
+									displayNumber={
+										playShow?.kind === "serie" &&
+										(playShow.nextEntry ?? playShow.firstEntry)
+											? entryDisplayNumber(
+													playShow.nextEntry ?? playShow.firstEntry!,
+												)
+											: null
+									}
+									videos={
+										playShow?.kind === "movie"
+											? (playShow.videos ?? null)
+											: playShow?.kind === "serie"
+												? ((playShow.nextEntry ?? playShow.firstEntry)
+														?.videos ?? null)
+												: null
+									}
+								/>
+							</View>
 						</View>
-					</View>
-					<Description
-						description={data.description}
-						tags={data.tags}
-						genres={data.genres}
-						studios={data.kind !== "collection" ? data.studios! : null}
-						externalIds={data.externalId}
-					/>
+						<Description
+							description={data.description}
+							tags={data.tags}
+							genres={data.genres}
+							studios={data.kind !== "collection" ? data.studios! : null}
+							externalIds={data.externalId}
+						/>
 
-					{data.kind !== "collection" && data.collection && (
-						<Container className="mb-4">
-							<PartOf
-								name={data.collection.name}
-								description={data.collection.description}
-								banner={
-									showImages(data.collection, preferOriginal).banner ??
-									data.collection.backdrop ??
-									showImages(data.collection, preferOriginal).thumbnail
-								}
-								href={data.collection.href}
-							/>
-						</Container>
-					)}
-				</View>
-			)}
+						{data.kind !== "collection" && data.collection && (
+							<Container className="mb-4">
+								<PartOf
+									name={data.collection.name}
+									description={data.collection.description}
+									banner={
+										showImages(data.collection, preferOriginal).banner ??
+										data.collection.backdrop ??
+										showImages(data.collection, preferOriginal).thumbnail
+									}
+									href={data.collection.href}
+								/>
+							</Container>
+						)}
+					</View>
+				);
+			}}
 			Loader={() => (
 				<View className="flex-1">
 					<View
@@ -580,6 +592,7 @@ Header.query = (
 			...(kind !== "collection" ? ["collection", "studios"] : []),
 			...(kind === "serie" ? ["firstEntry", "nextEntry"] : []),
 			...(kind === "movie" ? ["videos"] : []),
+			...(kind === "collection" ? ["firstShow"] : []),
 		],
 	},
 });

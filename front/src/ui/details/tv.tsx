@@ -225,12 +225,12 @@ const DetailsHeader = ({
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
 	const onFocus = () => setHero(item, { header: true });
 
+	const playShow = show.kind === "collection" ? (show.firstShow ?? null) : show;
 	const entry =
-		show.kind === "serie" ? (show.nextEntry ?? show.firstEntry) : null;
-	const videos =
-		show.kind === "movie"
-			? show.videos
-			: show.kind === "serie" && entry?.videos;
+		playShow?.kind === "serie"
+			? (playShow.nextEntry ?? playShow.firstEntry)
+			: null;
+	const videos = playShow?.kind === "movie" ? playShow.videos : entry?.videos;
 	const watchStatus = show.kind !== "collection" ? show.watchStatus : null;
 	const playText = entry
 		? t(watchStatus ? "show.continue" : "show.playEntry", {
@@ -369,11 +369,7 @@ export const TvDetails = ({
 			header={
 				data &&
 				item && (
-					<DetailsHeader
-						show={data}
-						item={item}
-						playHref={data.kind !== "collection" ? data.playHref : null}
-					/>
+					<DetailsHeader show={data} item={item} playHref={data.playHref} />
 				)
 			}
 		>
