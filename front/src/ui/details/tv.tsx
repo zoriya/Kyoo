@@ -1,5 +1,6 @@
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Theaters from "@material-symbols/svg-400/rounded/theaters-fill.svg";
+import VideoLibrary from "@material-symbols/svg-400/rounded/video_library-fill.svg";
 import type { TFunction } from "i18next";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,17 +15,9 @@ import { ShowContext } from "~/components/items/context-menus";
 import { WatchListInfo } from "~/components/items/watchlist-info";
 import { Rating } from "~/components/rating";
 import { useDLE } from "~/data";
-import type { KImage, Movie, Serie, Show } from "~/models";
+import type { KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import {
-	Button,
-	Chip,
-	capitalize,
-	FocusGroup,
-	Link,
-	P,
-	rem,
-} from "~/primitives";
+import { Button, FocusGroup, Icon, Link, P, rem } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import {
 	type HeroItem,
@@ -39,8 +32,6 @@ import { useSetting } from "~/ui/settings/base";
 import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
 import { Header } from "./header";
-import { PartOf } from "./part-of";
-import { CastRow } from "./tv-cast";
 
 const metaLine = (show: Show, t: TFunction) =>
 	[
@@ -56,8 +47,9 @@ const metaLine = (show: Show, t: TFunction) =>
 		.join(" · ");
 
 export type DetailsItem = HeroItem & {
-	brand: { name: string; logo: KImage | null };
+	brand: { name: string; logo: KImage | null } | null;
 	eyebrow?: string | null;
+	chip?: string | null;
 };
 
 export const detailsHero = (
@@ -78,39 +70,48 @@ export const detailsHero = (
 	};
 };
 
-// the hero of rows that aren't about an item (cast, about...): only the
-// page's metadata and description under its logo
-const compactHero = (
-	show: Show,
-	preferOriginal: PreferOriginal,
-	t: TFunction,
-): DetailsItem => ({
-	...detailsHero(show, preferOriginal, t),
-	id: `${show.id}-compact`,
-	name: "",
-	logo: null,
-});
+const HeroChip = ({ text }: { text: string }) => (
+	<View className="mb-2.5 flex-row items-center self-start rounded-full bg-slate-50/15 py-1 pr-3 pl-2">
+		<Icon
+			icon={VideoLibrary}
+			className="mr-1.5 h-4 w-4 fill-slate-50 dark:fill-slate-50"
+		/>
+		<P
+			numberOfLines={1}
+			className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50"
+		>
+			{text}
+		</P>
+	</View>
+);
 
 const DetailsHeroItem = (item: DetailsItem) => (
 	<>
-		<Animated.View
-			entering={riseTitle}
-			exiting={textOut}
-			className="absolute top-12 left-10 h-18 w-75"
-		>
-			<HeroTitle
-				name={item.brand.name}
-				logo={item.brand.logo}
-				logoClassName="absolute bottom-0 left-0 h-18 w-75"
-				nameClassName="absolute inset-x-0 bottom-0"
-				textClassName="text-3xl"
-			/>
-		</Animated.View>
+		{item.brand && (
+			<Animated.View
+				entering={riseTitle}
+				exiting={textOut}
+				className="absolute top-12 left-10 h-18 w-75"
+			>
+				<HeroTitle
+					name={item.brand.name}
+					logo={item.brand.logo}
+					logoClassName="absolute bottom-0 left-0 h-18 w-75"
+					nameClassName="absolute inset-x-0 bottom-0"
+					textClassName="text-3xl"
+				/>
+			</Animated.View>
+		)}
 		<Animated.View
 			key={item.id}
 			exiting={textOut}
-			className="absolute top-34 left-10 w-150"
+			className={cn("absolute left-10 w-150", item.brand ? "top-34" : "top-12")}
 		>
+			{item.chip && (
+				<Animated.View entering={riseTitle}>
+					<HeroChip text={item.chip} />
+				</Animated.View>
+			)}
 			{item.eyebrow && (
 				<Animated.View entering={riseTitle}>
 					<P className="font-headers text-xs font-semibold tracking-widest text-slate-300 uppercase dark:text-slate-300">
@@ -119,13 +120,26 @@ const DetailsHeroItem = (item: DetailsItem) => (
 				</Animated.View>
 			)}
 			{item.name && (
-				<Animated.View entering={riseTitle} className="mt-1">
-					<P
-						numberOfLines={1}
-						className="font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
-					>
-						{item.name}
-					</P>
+				<Animated.View
+					entering={riseTitle}
+					className={item.brand ? "mt-1" : "h-26 justify-end"}
+				>
+					{item.brand ? (
+						<P
+							numberOfLines={1}
+							className="font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
+						>
+							{item.name}
+						</P>
+					) : (
+						<HeroTitle
+							name={item.name}
+							logo={item.logo}
+							logoClassName="absolute bottom-0 left-0 h-26 w-95"
+							nameClassName="absolute inset-x-0 bottom-0"
+							textClassName="text-5xl"
+						/>
+					)}
 				</Animated.View>
 			)}
 			{item.subtitle && (
@@ -134,7 +148,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 						numberOfLines={1}
 						className={cn(
 							"font-headers text-lg font-semibold text-slate-100 dark:text-slate-100",
-							item.name && "mt-1.5",
+							!item.brand ? "mt-3.5" : item.name && "mt-1.5",
 						)}
 					>
 						{item.subtitle}
@@ -153,7 +167,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 			)}
 			<Animated.View entering={riseDescription}>
 				<P
-					numberOfLines={2}
+					numberOfLines={item.brand || item.chip ? 2 : 3}
 					className="mt-2 text-xl text-slate-300 dark:text-slate-300"
 				>
 					{item.description}
@@ -227,6 +241,7 @@ const DetailsHeader = ({
 
 	return (
 		<View>
+			{show.kind === "collection" && <HeroChip text={t("show.collection")} />}
 			<HeroTitle
 				key={item.id}
 				name={item.name}
@@ -377,97 +392,5 @@ export const TvDetails = ({
 				{data && children(data)}
 			</ScrollView>
 		</TvHero>
-	);
-};
-
-export const CastSection = ({
-	kind,
-	show,
-}: {
-	kind: "serie" | "movie";
-	show: Show;
-}) => {
-	const { t } = useTranslation();
-	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
-	const setHero = useSetHero();
-
-	return (
-		<DetailsRow title={t("show.cast")}>
-			<CastRow
-				kind={kind}
-				slug={show.slug}
-				onFocus={() => setHero(compactHero(show, preferOriginal, t))}
-			/>
-		</DetailsRow>
-	);
-};
-
-export const AboutSection = ({ show }: { show: Show }) => {
-	const { t } = useTranslation();
-	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
-	const setHero = useSetHero();
-
-	const lines: [string, string[] | false | undefined][] = [
-		[
-			t("show.studios"),
-			show.kind !== "collection" && show.studios?.map((x) => x.name),
-		],
-		[t("show.tags"), show.tags.map((x) => capitalize(x))],
-	];
-
-	return (
-		<DetailsRow title={t("show.about")}>
-			<View className="mx-10 gap-5">
-				{show.genres.length > 0 && (
-					<View className="flex-row flex-wrap gap-2.5">
-						{show.genres.map((genre) => (
-							<Chip
-								key={genre}
-								label={t(`genres.${genre}`)}
-								href={`/browse?filter=genres has ${genre.toLowerCase()}`}
-								outline
-								onFocus={() => setHero(compactHero(show, preferOriginal, t))}
-								className="border-slate-50/25 highlighted:scale-105 highlighted:border-accent"
-							/>
-						))}
-					</View>
-				)}
-				<View className="max-w-225 gap-2">
-					{lines.map(
-						([title, values]) =>
-							values &&
-							values.length > 0 && (
-								<View key={title} className="flex-row">
-									<P className="w-24 font-headers font-semibold text-slate-400 dark:text-slate-400">
-										{title}
-									</P>
-									<P className="flex-1 text-slate-300 dark:text-slate-300">
-										{values.join(" · ")}
-									</P>
-								</View>
-							),
-					)}
-				</View>
-			</View>
-		</DetailsRow>
-	);
-};
-
-export const PartOfSection = ({ show }: { show: Movie | Serie }) => {
-	const { t } = useTranslation();
-	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
-	if (!show.collection) return null;
-	const images = showImages(show.collection, preferOriginal);
-
-	return (
-		<DetailsRow title={t("show.partOfTitle")}>
-			<PartOf
-				name={show.collection.name}
-				description={show.collection.description}
-				banner={images.banner ?? show.collection.backdrop ?? images.thumbnail}
-				href={show.collection.href}
-				className="mx-10 h-50 w-155 flex-none highlighted:scale-105"
-			/>
-		</DetailsRow>
 	);
 };

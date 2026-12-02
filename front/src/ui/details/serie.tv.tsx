@@ -1,12 +1,7 @@
 import { useQueryState } from "~/utils";
 import { SeasonsRow } from "./seasons";
-import {
-	AboutSection,
-	CastSection,
-	DetailsRow,
-	PartOfSection,
-	TvDetails,
-} from "./tv";
+import { DetailsRow, TvDetails } from "./tv";
+import { AboutSection, CastSection, PartOfSection } from "./tv-sections";
 
 export const SerieDetails = () => {
 	const [slug] = useQueryState("slug", undefined!);

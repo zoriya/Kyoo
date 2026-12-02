@@ -1,5 +1,6 @@
 import { useQueryState } from "~/utils";
-import { AboutSection, CastSection, PartOfSection, TvDetails } from "./tv";
+import { TvDetails } from "./tv";
+import { AboutSection, CastSection, PartOfSection } from "./tv-sections";
 
 export const MovieDetails = () => {
 	const [slug] = useQueryState("slug", undefined!);
