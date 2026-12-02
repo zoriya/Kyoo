@@ -36,8 +36,8 @@ import {
 } from "~/db/utils";
 import type { Collection } from "~/models/collections";
 import type { Entry } from "~/models/entry";
-import type { MovieStatus } from "~/models/movie";
-import { SerieStatus, type SerieTranslation } from "~/models/serie";
+import type { Movie, MovieStatus } from "~/models/movie";
+import { type Serie, SerieStatus, type SerieTranslation } from "~/models/serie";
 import type { Studio } from "~/models/studio";
 import {
 	buildRelations,
@@ -316,6 +316,78 @@ export const showRelations = {
 			.where(eq(watchStatusQ.nextEntry, entries.pk))
 			.as("nextEntry");
 	},
+	// only available for collections
+	firstShow: ({ languages }: { languages: string[] }) => {
+		const firstShow = alias(shows, "first_show");
+		const transQ = db
+			.selectDistinctOn([showTranslations.pk])
+			.from(showTranslations)
+			.orderBy(
+				showTranslations.pk,
+				sql`array_position(${sqlarr(languages)}, ${showTranslations.language})`,
+			)
+			.as("first_show_t");
+		const entryTransQ = getEntryTransQ(languages);
+
+		const firstEntryQ = db
+			.select({
+				firstEntry: jsonbBuildObject<Entry>({
+					...getColumns(entries),
+					...getColumns(entryTransQ),
+					number: entries.episodeNumber,
+					videos: entryVideosQ.videos,
+					progress: mapProgress({ aliased: false }),
+				}).as("firstEntry"),
+			})
+			.from(entries)
+			.innerJoin(entryTransQ, eq(entries.pk, entryTransQ.pk))
+			.leftJoin(entryProgressQ, eq(entries.pk, entryProgressQ.entryPk))
+			.crossJoinLateral(entryVideosQ)
+			.where(
+				and(
+					eq(entries.showPk, firstShow.pk),
+					ne(entries.kind, "extra"),
+					isNotNull(entries.availableSince),
+				),
+			)
+			.orderBy(entries.order)
+			.limit(1)
+			.as("first_show_entry");
+
+		return db
+			.select({
+				firstShow: jsonbBuildObject<
+					| (Movie & { kind: "movie"; videos: EmbeddedVideo[] })
+					| (Serie & { kind: "serie"; firstEntry: Entry | null })
+				>({
+					...getColumns(firstShow),
+					...getColumns(transQ),
+					airDate: firstShow.startAir,
+					isAvailable: sql<boolean>`${firstShow.availableCount} != 0`,
+					watchStatus: sql`
+						case
+							when ${watchStatusQ.showPk} is null then null
+							else (${jsonbBuildObject(getColumns(watchStatusQ))})
+						end
+					`,
+					videos: sql`coalesce(${firstEntryQ.firstEntry}->'videos', '[]'::jsonb)`,
+					firstEntry: firstEntryQ.firstEntry,
+				}).as("firstShow"),
+			})
+			.from(firstShow)
+			.innerJoin(transQ, eq(firstShow.pk, transQ.pk))
+			.leftJoin(watchStatusQ, eq(firstShow.pk, watchStatusQ.showPk))
+			.leftJoinLateral(firstEntryQ, sql`true`)
+			.where(
+				and(
+					eq(firstShow.collectionPk, shows.pk),
+					ne(firstShow.availableCount, 0),
+				),
+			)
+			.orderBy(firstShow.startAir, firstShow.pk)
+			.limit(1)
+			.as("firstShow");
+	},
 };
 export const serieRelations = {
 	translations: showRelations.translations,
@@ -331,6 +403,7 @@ export const movieRelations = {
 export const collectionRelations = {
 	translations: showRelations.translations,
 	studios: showRelations.studios,
+	firstShow: showRelations.firstShow,
 };
 
 export async function getShows({
