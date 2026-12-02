@@ -2,12 +2,12 @@ import {
 	LegendList,
 	type LegendListComponent,
 } from "@legendapp/list/react-native";
-import { type ReactElement, useMemo } from "react";
+import { type ReactElement, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
-import { Fetch, useDLE, useRefresh } from "~/data";
-import { Genre } from "~/models";
+import { useDLE, useRefresh } from "~/data";
+import { Genre, type Show } from "~/models";
 import { rem } from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
 import { shuffle } from "~/utils";
@@ -35,7 +35,12 @@ export const HomePage = () => {
 	});
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
-	const { data: spot } = useDLE(Spotlight.query(), { returnError: true });
+	const { data } = useDLE(Spotlight.query(), { returnError: true });
+	// the persisted spotlight renders first, keep it instead of swapping to the
+	// refetched one. that one is persisted and shown on the next launch.
+	const [pinned, setPinned] = useState<Show>();
+	if (!pinned && data) setPinned(data);
+	const spot = pinned ?? data;
 	const spotItem = spot ? showHero(spot, preferOriginal, t) : null;
 
 	return (
@@ -78,7 +83,10 @@ export const HomePage = () => {
 				onScroll={scrollHandler}
 				scrollEventThrottle={16}
 				focusable={false}
-				onRefresh={refresh}
+				onRefresh={async () => {
+					await refresh();
+					setPinned(undefined);
+				}}
 				refreshing={isRefreshing}
 				progressViewOffset={60}
 				contentContainerStyle={
@@ -93,18 +101,14 @@ export const HomePage = () => {
 					scrollAnimationEasing: [0.25, 0.8, 0.25, 1],
 				})}
 				ListHeaderComponent={
-					Platform.isTV ? undefined : (
-						<Fetch
-							query={Spotlight.query()}
-							Render={(data) => (
-								<Spotlight
-									item={showHero(data, preferOriginal, t)}
-									href={data.href}
-									playHref={data.kind !== "collection" ? data.playHref : null}
-								/>
-							)}
-							Loader={() => <Spotlight.Loader />}
+					Platform.isTV ? undefined : spot && spotItem ? (
+						<Spotlight
+							item={spotItem}
+							href={spot.href}
+							playHref={spot.kind !== "collection" ? spot.playHref : null}
 						/>
+					) : (
+						<Spotlight.Loader />
 					)
 				}
 			>
