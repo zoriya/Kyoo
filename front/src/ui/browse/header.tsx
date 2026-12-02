@@ -12,15 +12,9 @@ import TheaterComedy from "@material-symbols/svg-400/rounded/theater_comedy.svg"
 import TV from "@material-symbols/svg-400/rounded/tv.svg";
 import All from "@material-symbols/svg-400/rounded/view_headline.svg";
 import ViewList from "@material-symbols/svg-400/rounded/view_list.svg";
-import { useFocusEffect } from "expo-router/react-navigation";
-import { type ComponentType, useCallback, useRef } from "react";
+import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	Platform,
-	type PressableProps,
-	type TextInputInstance,
-	View,
-} from "react-native";
+import { type PressableProps, View } from "react-native";
 import type { SvgProps } from "react-native-svg";
 import { Genre, Staff, Studio } from "~/models";
 import {
@@ -33,8 +27,7 @@ import {
 	PressableFeedback,
 	tooltip,
 } from "~/primitives";
-import { SearchBar } from "~/ui/navbar";
-import { cn, useQueryState } from "~/utils";
+import { cn } from "~/utils";
 import { availableSorts, type SortBy, type SortOrd } from "./types";
 
 const SortTrigger = ({
@@ -177,15 +170,6 @@ export const BrowseSettings = ({
 	setLayout: (layout: "grid" | "list") => void;
 }) => {
 	const { t } = useTranslation();
-	const [query, setQuery] = useQueryState<string | undefined>("q", undefined);
-	const [focus] = useQueryState("focus", "");
-	const searchRef = useRef<TextInputInstance>(null);
-	useFocusEffect(
-		useCallback(() => {
-			if (focus === "search") searchRef.current?.focus();
-		}, [focus]),
-	);
-
 	const mediaType = /kind eq (\w+)/.exec(filter)?.[1] ?? "all";
 	const includedGenres = parseFilterValues(
 		filter,
@@ -236,15 +220,6 @@ export const BrowseSettings = ({
 
 	return (
 		<View>
-			{Platform.isTV && (
-				<SearchBar
-					ref={searchRef}
-					forceExpand
-					value={query}
-					onChangeText={(q) => setQuery(q || undefined)}
-					containerClassName="mx-8 my-2 h-12"
-				/>
-			)}
 			<View className="my-2 flex-1 flex-row flex-wrap items-center justify-between sm:mx-8">
 				<View className="flex-1 flex-row flex-wrap gap-3">
 					<Menu
