@@ -1,12 +1,11 @@
 import { useDeferredValue } from "react";
 import { ItemGrid, ItemList, itemMap } from "~/components/items";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
-import { Show } from "~/models";
+import { InfiniteFetch } from "~/data";
 import { useAccount } from "~/providers/account-context";
 import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
 import { BrowseSettings } from "./header";
-import type { SortBy, SortOrd } from "./types";
+import { browseQuery, type SortBy } from "./types";
 
 export const BrowsePage = () => {
 	const account = useAccount();
@@ -30,7 +29,7 @@ export const BrowsePage = () => {
 		<InfiniteFetch
 			key={layout}
 			extraData={preferOriginal}
-			query={BrowsePage.query({
+			query={browseQuery({
 				filter: listFilter,
 				sortBy: listSortBy,
 				sortOrd: listSortOrd,
@@ -57,34 +56,4 @@ export const BrowsePage = () => {
 			Loader={() => <LayoutComponent.Loader />}
 		/>
 	);
-};
-
-BrowsePage.query = ({
-	filter,
-	sortBy,
-	sortOrd,
-	search,
-	showCollectionItems,
-}: {
-	filter?: string;
-	sortBy?: SortBy;
-	sortOrd?: SortOrd;
-	search?: string;
-	showCollectionItems?: boolean;
-}): QueryIdentifier<Show> => {
-	return {
-		schema: Show,
-		cancelPrevious: true,
-		path: ["api", "shows"],
-		infinite: true,
-		params: {
-			sort: sortBy
-				? `${sortOrd === "desc" ? "-" : ""}${sortBy === "rating" ? "rating:themoviedatabase" : sortBy}`
-				: "name",
-			filter,
-			query: search,
-			// The api hides collection members by default; only send the param to opt out.
-			ignoreInCollection: showCollectionItems ? false : undefined,
-		},
-	};
 };
