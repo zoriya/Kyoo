@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
 	KeyboardAvoidingView,
+	Platform,
 	Pressable,
 	type PressableProps,
 	TextInput,
@@ -142,7 +143,8 @@ export const ComboBox = <Data,>({
 									value={search}
 									onChangeText={setSearch}
 									placeholder={searchPlaceholder}
-									autoFocus
+									// on tv, focusing an input opens a keyboard that hides the list
+									autoFocus={!Platform.isTV}
 									textAlignVertical="center"
 									className="h-full flex-1 font-sans text-base text-slate-600 outline-0 dark:text-slate-400"
 								/>
