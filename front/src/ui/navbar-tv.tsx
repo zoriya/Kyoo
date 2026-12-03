@@ -122,11 +122,9 @@ export const TvTabs = () => {
 								style={{ height: rem(12.5), width: (531.15 / 149) * rem(12.5) }}
 							/>
 						</View>
-						<RailItem
-							href="/browse?focus=search"
-							label={t("navbar.search")}
-							icon={Search}
-						/>
+						<TabTrigger name="search" href="/search" asChild>
+							<RailItem label={t("navbar.search")} icon={Search} />
+						</TabTrigger>
 						<TabTrigger name="index" href="/" asChild>
 							<RailItem label={t("navbar.home")} icon={Home} />
 						</TabTrigger>
