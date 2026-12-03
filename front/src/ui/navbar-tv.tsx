@@ -76,7 +76,7 @@ export const TvTabs = () => {
 						: background,
 				],
 			),
-			boxShadow: `0 0 48px rgba(0, 0, 0, ${0.5 * expanded.value})`,
+			boxShadow: `0 0 48px rgba(0, 0, 0, ${(0.5 * expanded.value).toFixed(3)})`,
 		};
 	});
 
