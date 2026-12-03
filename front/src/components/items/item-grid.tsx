@@ -18,7 +18,7 @@ import { ShowContext } from "./context-menus";
 import { ItemWatchStatus } from "./item-helpers";
 
 export const ItemProgress = ({ watchPercent }: { watchPercent: number }) => {
-	if (!watchPercent) return null;
+	if (!watchPercent || watchPercent < 5) return null;
 	return (
 		<View className="absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-black/70 to-transparent">
 			<View className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-white/28">
