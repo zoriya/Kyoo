@@ -51,46 +51,44 @@ const Results = ({
 	const setHero = useSetHero();
 
 	return (
-		<InfiniteFetch
-			query={query}
-			layout={SearchPage.layout}
-			extraData={preferOriginal}
-			Header={
-				<View className="pb-1 pl-2">
-					<P className="font-headers text-xl font-semibold text-slate-200 dark:text-slate-200">
-						{search ? t("search.results") : t("search.recentlyAdded")}
-					</P>
-				</View>
-			}
-			Render={({ item, index }) => (
-				<View scrollSnapOffset={fadeHeight} collapsable={false}>
-					{index === 0 && <TopHit item={item} />}
-					<ItemGrid
-						{...itemMap(item, preferOriginal)}
-						onFocus={() => {
-							onFocus();
-							setHero(showHero(item, preferOriginal, t));
-						}}
-					/>
-				</View>
-			)}
-			Loader={() => <ItemGrid.Loader />}
-			Empty={
-				<>
-					<TopHit item={null} />
-					<EmptyView message={t("search.empty")} />
-				</>
-			}
-			className="ml-90"
-			snapToAlignment="item"
-			scrollAnimationDuration={380}
-			fadingEdgeLength={{ start: fadeHeight, end: 0 }}
-			contentContainerStyle={{
-				paddingTop: fadeHeight,
-				paddingBottom: rem(50),
-				paddingRight: rem(8),
-			}}
-		/>
+		<>
+			<P className="ml-90 pl-3 font-headers text-xl font-semibold text-slate-200 dark:text-slate-200">
+				{search ? t("search.results") : t("search.recentlyAdded")}
+			</P>
+			<InfiniteFetch
+				query={query}
+				layout={SearchPage.layout}
+				extraData={preferOriginal}
+				Render={({ item, index }) => (
+					<View scrollSnapOffset={fadeHeight} collapsable={false}>
+						{index === 0 && <TopHit item={item} />}
+						<ItemGrid
+							{...itemMap(item, preferOriginal)}
+							onFocus={() => {
+								onFocus();
+								setHero(showHero(item, preferOriginal, t));
+							}}
+						/>
+					</View>
+				)}
+				Loader={() => <ItemGrid.Loader />}
+				Empty={
+					<>
+						<TopHit item={null} />
+						<EmptyView message={t("search.empty")} />
+					</>
+				}
+				className="ml-90 flex-1"
+				snapToAlignment="item"
+				scrollAnimationDuration={380}
+				fadingEdgeLength={{ start: fadeHeight, end: 0 }}
+				contentContainerStyle={{
+					paddingTop: fadeHeight,
+					paddingBottom: rem(50),
+					paddingRight: rem(8),
+				}}
+			/>
+		</>
 	);
 };
 
