@@ -20,13 +20,13 @@ import { SearchKeyboard } from "./keyboard";
 
 const TypingContext = createContext(true);
 
-const TopHit = ({ item }: { item: Show }) => {
+const TopHit = ({ item }: { item: Show | null }) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const setHero = useSetHero();
 	const typing = useContext(TypingContext);
 	useEffect(() => {
-		if (typing) setHero(showHero(item, preferOriginal, t));
+		if (typing) setHero(item ? showHero(item, preferOriginal, t) : null);
 	}, [typing, item, setHero, preferOriginal, t]);
 	return null;
 };
@@ -75,7 +75,12 @@ const Results = ({
 				</View>
 			)}
 			Loader={() => <ItemGrid.Loader />}
-			Empty={<EmptyView message={t("search.empty")} />}
+			Empty={
+				<>
+					<TopHit item={null} />
+					<EmptyView message={t("search.empty")} />
+				</>
+			}
 			className="ml-90"
 			snapToAlignment="item"
 			scrollAnimationDuration={380}
