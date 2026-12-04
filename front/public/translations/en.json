@@ -381,7 +381,12 @@
 		"forward": "Forward 10 seconds"
 	},
 	"search": {
-		"empty": "No result found. Try a different query."
+		"empty": "No result found. Try a different query.",
+		"recentlyAdded": "Recently added",
+		"results": "Results",
+		"space": "Space",
+		"backspace": "Delete the last character",
+		"clear": "Clear"
 	},
 	"login": {
 		"login": "Login",

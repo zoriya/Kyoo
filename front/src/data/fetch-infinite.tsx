@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { ViewStyle } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
+import { withUniwind } from "uniwind";
 import {
 	type Breakpoint,
 	FocusGroup,
@@ -20,7 +21,7 @@ import {
 } from "~/primitives";
 
 const AnimatedLegendList = createAnimatedComponent(
-	LegendList,
+	withUniwind(LegendList),
 ) as LegendListComponent;
 
 export type Layout = {
@@ -74,6 +75,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	stickyHeaderConfig?: LegendListProps["stickyHeaderConfig"];
 	snapToAlignment?: LegendListProps["snapToAlignment"];
 	scrollAnimationDuration?: number;
+	fadingEdgeLength?: { start: number; end: number };
 	drawDistance?: LegendListProps["drawDistance"];
 	initialScrollIndex?: LegendListProps["initialScrollIndex"];
 	extraData?: LegendListProps["extraData"];
@@ -86,6 +88,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	Footer?: ComponentType<{ children: ReactElement }> | ReactElement;
 	fetchMore?: boolean;
 	rememberFocus?: boolean;
+	className?: string;
 	style?: LegendListProps["style"];
 	contentContainerStyle?: ViewStyle;
 	onScroll?: LegendListProps["onScroll"];

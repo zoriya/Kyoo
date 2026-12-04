@@ -14,6 +14,7 @@ import {
 import { Platform, useWindowDimensions, View } from "react-native";
 import Animated, {
 	Easing,
+	FadeOut,
 	Keyframe,
 	LinearTransition,
 	withTiming,
@@ -30,7 +31,10 @@ const HeroContext = createContext<
 export const useSetHero = <
 	T extends { id: string; thumbnail: KImage | null },
 >() =>
-	useContext(HeroContext) as (item: T, opts?: { header?: boolean }) => void;
+	useContext(HeroContext) as (
+		item: T | null,
+		opts?: { header?: boolean },
+	) => void;
 
 const toHsl = converter("hsl");
 const toRgb = converter("rgb");
@@ -92,13 +96,13 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	const headerRef = useRef(true);
 	const showHeader = onHeader && !!header;
 	const [layers, setLayers] = useState<{
-		prev?: { key: number; item: T };
-		current?: { key: number; item: T };
+		prev?: { key: number; item: T | null };
+		current?: { key: number; item: T | null };
 	}>({});
-	const item = layers.current?.item ?? initial ?? null;
+	const item = layers.current ? layers.current.item : (initial ?? null);
 	const lastKey = useRef(0);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const set = useCallback((next: T, opts?: { header?: boolean }) => {
+	const set = useCallback((next: T | null, opts?: { header?: boolean }) => {
 		clearTimeout(timer.current);
 		const modeChange = !!opts?.header !== headerRef.current;
 		if (modeChange) {
@@ -108,10 +112,15 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 		const show = () => {
 			const key = lastKey.current++;
 			setLayers((l) => {
-				if (l.current?.item.id === next.id) return l;
+				if (l.current && l.current.item?.id === next?.id) return l;
+				// nothing under an empty hero, the old backdrop fades out
+				if (!next) return { current: { key, item: null } };
 				// same backdrop (eg. episodes of a show): keep the layer, a second view
 				// loading the same image blanks the first one for a moment
-				if (l.current && l.current.item.thumbnail?.id === next.thumbnail?.id)
+				if (
+					l.current?.item &&
+					l.current.item.thumbnail?.id === next.thumbnail?.id
+				)
 					return { ...l, current: { key: l.current.key, item: next } };
 				return { prev: l.current, current: { key, item: next } };
 			});
@@ -156,7 +165,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 						]
 					: [initial && { key: -1, item: initial }]
 				).map((layer) => {
-					if (!layer) return null;
+					if (!layer?.item) return null;
 					const { key, item } = layer;
 					// rn has no mask-image: fade the backdrop into the base color
 					// with overlays of that color. many stops along a smoothstep so the
@@ -174,6 +183,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 						<Animated.View
 							key={key}
 							entering={backdropIn}
+							exiting={FadeOut.duration(300)}
 							className="absolute inset-0"
 							style={
 								!item.thumbnail && { backgroundColor: `rgb(${r}, ${g}, ${b})` }

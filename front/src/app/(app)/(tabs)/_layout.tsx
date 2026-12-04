@@ -56,6 +56,8 @@ export default function TabsLayout() {
 					{t("navbar.profile")}
 				</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>
+			{/* tv only, phones search from browse */}
+			<NativeTabs.Trigger name="search" hidden />
 			<NativeTabs.Trigger name="admin" hidden={!account?.isAdmin}>
 				<NativeTabs.Trigger.Icon
 					sf={{ default: "person.3", selected: "person.3.fill" }}

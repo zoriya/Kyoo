@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
@@ -18,7 +18,7 @@ import { ShowContext } from "./context-menus";
 import { ItemWatchStatus } from "./item-helpers";
 
 export const ItemProgress = ({ watchPercent }: { watchPercent: number }) => {
-	if (!watchPercent) return null;
+	if (!watchPercent || watchPercent < 5) return null;
 	return (
 		<View className="absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-black/70 to-transparent">
 			<View className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-white/28">
@@ -67,15 +67,16 @@ export const ItemGrid = ({
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
 	const [focused, setFocused] = useState(false);
+	// a recycled list keeps the focus on a card that now shows another item
+	useEffect(() => {
+		if (focused) onFocus?.();
+	}, [focused, onFocus]);
 
 	return (
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
-			onFocus={() => {
-				setFocused(true);
-				onFocus?.();
-			}}
+			onFocus={() => setFocused(true)}
 			onBlur={() => setFocused(false)}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
