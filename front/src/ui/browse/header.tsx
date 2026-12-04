@@ -14,7 +14,7 @@ import All from "@material-symbols/svg-400/rounded/view_headline.svg";
 import ViewList from "@material-symbols/svg-400/rounded/view_list.svg";
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import { type PressableProps, View } from "react-native";
+import { Platform, type PressableProps, View } from "react-native";
 import type { SvgProps } from "react-native-svg";
 import { Genre, Staff, Studio } from "~/models";
 import {
@@ -30,28 +30,58 @@ import {
 import { cn } from "~/utils";
 import { availableSorts, type SortBy, type SortOrd } from "./types";
 
-const SortTrigger = ({
-	sortBy,
+const Trigger = ({
+	icon,
+	text,
+	ricon,
 	className,
 	...props
-}: { sortBy: SortBy } & PressableProps) => {
-	const { t } = useTranslation();
-
+}: {
+	icon: ComponentType<SvgProps>;
+	text: string;
+	ricon?: ComponentType<SvgProps>;
+} & PressableProps) => {
 	return (
 		<PressableFeedback
 			className={cn(
 				"group flex-row items-center overflow-hidden rounded-full px-2 outline-0",
 				"highlighted:bg-accent",
+				"tv:h-11 tv:bg-slate-50/12 tv:pr-4 tv:pl-2.5 tv:highlighted:scale-105 tv:highlighted:bg-accent",
 				className,
 			)}
-			{...tooltip(t("browse.sortby-tt"))}
 			{...props}
 		>
-			<Icon icon={Sort} className="mx-1 group-highlighted:fill-slate-200" />
-			<P className="group-highlighted:text-slate-200">
-				{t(`browse.sortkey.${sortBy}`)}
+			<Icon
+				icon={icon}
+				className="mx-1 tv:fill-slate-200 tv:dark:fill-slate-200 group-highlighted:fill-slate-200"
+			/>
+			<P className="tv:font-headers tv:font-semibold tv:text-slate-200 tv:dark:text-slate-200 group-highlighted:text-slate-200">
+				{text}
 			</P>
+			{ricon && (
+				<Icon
+					icon={ricon}
+					className="ml-1 h-4 w-4 tv:fill-slate-200 tv:dark:fill-slate-200 group-highlighted:fill-slate-200"
+				/>
+			)}
 		</PressableFeedback>
+	);
+};
+
+const SortTrigger = ({
+	sortBy,
+	sortOrd,
+	...props
+}: { sortBy: SortBy; sortOrd: SortOrd } & PressableProps) => {
+	const { t } = useTranslation();
+	return (
+		<Trigger
+			icon={Sort}
+			text={t(`browse.sortkey.${sortBy}`)}
+			ricon={sortOrd === "asc" ? ArrowUpward : ArrowDownward}
+			{...tooltip(t("browse.sortby-tt"))}
+			{...props}
+		/>
 	);
 };
 
@@ -64,33 +94,21 @@ const MediaTypeIcons = {
 
 const MediaTypeTrigger = ({
 	mediaType,
-	className,
 	...props
 }: PressableProps & { mediaType: keyof typeof MediaTypeIcons }) => {
 	const { t } = useTranslation();
 
 	return (
-		<PressableFeedback
-			className={cn(
-				"group flex-row items-center overflow-hidden rounded-full px-2 outline-0",
-				"highlighted:bg-accent",
-				className,
+		<Trigger
+			icon={MediaTypeIcons[mediaType] ?? FilterList}
+			text={t(
+				mediaType !== "all"
+					? `browse.mediatypekey.${mediaType}`
+					: "browse.mediatypelabel",
 			)}
 			{...tooltip(t("browse.mediatype-tt"))}
 			{...props}
-		>
-			<Icon
-				icon={MediaTypeIcons[mediaType] ?? FilterList}
-				className="mx-1 group-highlighted:fill-slate-200"
-			/>
-			<P className="group-highlighted:text-slate-200">
-				{t(
-					mediaType !== "all"
-						? `browse.mediatypekey.${mediaType}`
-						: "browse.mediatypelabel",
-				)}
-			</P>
-		</PressableFeedback>
+		/>
 	);
 };
 
@@ -98,7 +116,6 @@ const FilterTrigger = ({
 	label,
 	count,
 	icon,
-	className,
 	...props
 }: {
 	label: string;
@@ -106,22 +123,11 @@ const FilterTrigger = ({
 	icon?: ComponentType<SvgProps>;
 } & PressableProps) => {
 	return (
-		<PressableFeedback
-			className={cn(
-				"group flex-row items-center overflow-hidden rounded-full px-2 outline-0",
-				"highlighted:bg-accent",
-				className,
-			)}
+		<Trigger
+			icon={icon ?? FilterList}
+			text={count > 0 ? `${label} (${count})` : label}
 			{...props}
-		>
-			<Icon
-				icon={icon ?? FilterList}
-				className="mx-1 group-highlighted:fill-slate-200"
-			/>
-			<P className="group-highlighted:text-slate-200">
-				{count > 0 ? `${label} (${count})` : label}
-			</P>
-		</PressableFeedback>
+		/>
 	);
 };
 
@@ -152,6 +158,20 @@ const FilterChip = ({
 const parseFilterValues = (filter: string, pattern: RegExp) =>
 	Array.from(filter.matchAll(pattern)).map((x) => x[1]);
 
+export const parseFilter = (filter: string) => ({
+	mediaType: /kind eq (\w+)/.exec(filter)?.[1] ?? "all",
+	includedGenres: parseFilterValues(
+		filter,
+		/(?<!not )genres (?:has|eq) ([a-z-]+)/g,
+	) as Genre[],
+	excludedGenres: parseFilterValues(
+		filter,
+		/not genres (?:has|eq) ([a-z-]+)/g,
+	) as Genre[],
+	studioSlugs: parseFilterValues(filter, /studios (?:has|eq) ([a-z0-9-]+)/g),
+	staffSlugs: parseFilterValues(filter, /staff (?:has|eq) ([a-z0-9-]+)/g),
+});
+
 export const BrowseSettings = ({
 	sortBy,
 	sortOrd,
@@ -160,33 +180,22 @@ export const BrowseSettings = ({
 	setFilter,
 	layout,
 	setLayout,
+	autoFocus,
+	className,
 }: {
 	sortBy: SortBy;
 	sortOrd: SortOrd;
 	setSort: (sort: SortBy, ord: SortOrd) => void;
 	filter: string;
 	setFilter: (filter: string) => void;
-	layout: "grid" | "list";
-	setLayout: (layout: "grid" | "list") => void;
+	layout?: "grid" | "list";
+	setLayout?: (layout: "grid" | "list") => void;
+	autoFocus?: boolean;
+	className?: string;
 }) => {
 	const { t } = useTranslation();
-	const mediaType = /kind eq (\w+)/.exec(filter)?.[1] ?? "all";
-	const includedGenres = parseFilterValues(
-		filter,
-		/(?<!not )genres (?:has|eq) ([a-z-]+)/g,
-	);
-	const excludedGenres = parseFilterValues(
-		filter,
-		/not genres (?:has|eq) ([a-z-]+)/g,
-	);
-	const studioSlugs = parseFilterValues(
-		filter,
-		/studios (?:has|eq) ([a-z0-9-]+)/g,
-	);
-	const staffSlugs = parseFilterValues(
-		filter,
-		/staff (?:has|eq) ([a-z0-9-]+)/g,
-	);
+	const { mediaType, includedGenres, excludedGenres, studioSlugs, staffSlugs } =
+		parseFilter(filter);
 
 	const applyFilters = ({
 		kind,
@@ -219,12 +228,13 @@ export const BrowseSettings = ({
 	};
 
 	return (
-		<View>
-			<View className="my-2 flex-1 flex-row flex-wrap items-center justify-between sm:mx-8">
+		<View className={className}>
+			<View className="my-2 flex-1 flex-row flex-wrap items-center justify-between tv:mx-10 not-tv:sm:mx-8">
 				<View className="flex-1 flex-row flex-wrap gap-3">
 					<Menu
 						Trigger={MediaTypeTrigger}
 						mediaType={mediaType as keyof typeof MediaTypeIcons}
+						hasTVPreferredFocus={autoFocus}
 					>
 						{() => (
 							<>
@@ -354,7 +364,7 @@ export const BrowseSettings = ({
 					/>
 				</View>
 				<View className="flex-row">
-					<Menu Trigger={SortTrigger} sortBy={sortBy}>
+					<Menu Trigger={SortTrigger} sortBy={sortBy} sortOrd={sortOrd}>
 						{() => (
 							<>
 								{availableSorts.map((x) => (
@@ -374,87 +384,96 @@ export const BrowseSettings = ({
 							</>
 						)}
 					</Menu>
-					<HR orientation="vertical" />
-					<IconButton
-						icon={GridView}
-						onPress={() => setLayout("grid")}
-						className="m-1"
-						iconClassName={cn(
-							layout === "grid" && "fill-accent dark:fill-accent",
-						)}
-						{...tooltip(t("browse.switchToGrid"))}
-					/>
-					<IconButton
-						icon={ViewList}
-						onPress={() => setLayout("list")}
-						className="m-1"
-						iconClassName={cn(
-							layout === "list" && "fill-accent dark:fill-accent",
-						)}
-						{...tooltip(t("browse.switchToList"))}
-					/>
+					{setLayout && (
+						<>
+							<HR orientation="vertical" />
+							<IconButton
+								icon={GridView}
+								onPress={() => setLayout("grid")}
+								className="m-1"
+								iconClassName={cn(
+									layout === "grid" && "fill-accent dark:fill-accent",
+								)}
+								{...tooltip(t("browse.switchToGrid"))}
+							/>
+							<IconButton
+								icon={ViewList}
+								onPress={() => setLayout("list")}
+								className="m-1"
+								iconClassName={cn(
+									layout === "list" && "fill-accent dark:fill-accent",
+								)}
+								{...tooltip(t("browse.switchToList"))}
+							/>
+						</>
+					)}
 				</View>
 			</View>
-			{(mediaType !== "all" ||
-				includedGenres.length > 0 ||
-				excludedGenres.length > 0 ||
-				studioSlugs.length > 0 ||
-				staffSlugs.length > 0) && (
-				<View className="mx-8 mb-2 flex-1 flex-row flex-wrap gap-2">
-					{mediaType !== "all" && (
-						<FilterChip
-							label={t(
-								`browse.mediatypekey.${mediaType as keyof typeof MediaTypeIcons}`,
-							)}
-							onRemove={() => applyFilters({ kind: "all" })}
-						/>
-					)}
-					{includedGenres.map((genre) => (
-						<FilterChip
-							key={`genre-inc-${genre}`}
-							label={t(`genres.${genre as Genre}`)}
-							onRemove={() =>
-								applyFilters({
-									nextIncludedGenres: includedGenres.filter((g) => g !== genre),
-								})
-							}
-						/>
-					))}
-					{excludedGenres.map((genre) => (
-						<FilterChip
-							key={`genre-exc-${genre}`}
-							label={`${t("browse.not")} ${t(`genres.${genre as Genre}`)}`}
-							onRemove={() =>
-								applyFilters({
-									nextExcludedGenres: excludedGenres.filter((g) => g !== genre),
-								})
-							}
-						/>
-					))}
-					{studioSlugs.map((studio) => (
-						<FilterChip
-							key={`studio-${studio}`}
-							label={studio}
-							onRemove={() =>
-								applyFilters({
-									nextStudios: studioSlugs.filter((s) => s !== studio),
-								})
-							}
-						/>
-					))}
-					{staffSlugs.map((staff) => (
-						<FilterChip
-							key={`staff-${staff}`}
-							label={staff}
-							onRemove={() =>
-								applyFilters({
-									nextStaff: staffSlugs.filter((s) => s !== staff),
-								})
-							}
-						/>
-					))}
-				</View>
-			)}
+			{!Platform.isTV &&
+				(mediaType !== "all" ||
+					includedGenres.length > 0 ||
+					excludedGenres.length > 0 ||
+					studioSlugs.length > 0 ||
+					staffSlugs.length > 0) && (
+					<View className="mx-8 mb-2 flex-1 flex-row flex-wrap gap-2">
+						{mediaType !== "all" && (
+							<FilterChip
+								label={t(
+									`browse.mediatypekey.${mediaType as keyof typeof MediaTypeIcons}`,
+								)}
+								onRemove={() => applyFilters({ kind: "all" })}
+							/>
+						)}
+						{includedGenres.map((genre) => (
+							<FilterChip
+								key={`genre-inc-${genre}`}
+								label={t(`genres.${genre as Genre}`)}
+								onRemove={() =>
+									applyFilters({
+										nextIncludedGenres: includedGenres.filter(
+											(g) => g !== genre,
+										),
+									})
+								}
+							/>
+						))}
+						{excludedGenres.map((genre) => (
+							<FilterChip
+								key={`genre-exc-${genre}`}
+								label={`${t("browse.not")} ${t(`genres.${genre as Genre}`)}`}
+								onRemove={() =>
+									applyFilters({
+										nextExcludedGenres: excludedGenres.filter(
+											(g) => g !== genre,
+										),
+									})
+								}
+							/>
+						))}
+						{studioSlugs.map((studio) => (
+							<FilterChip
+								key={`studio-${studio}`}
+								label={studio}
+								onRemove={() =>
+									applyFilters({
+										nextStudios: studioSlugs.filter((s) => s !== studio),
+									})
+								}
+							/>
+						))}
+						{staffSlugs.map((staff) => (
+							<FilterChip
+								key={`staff-${staff}`}
+								label={staff}
+								onRemove={() =>
+									applyFilters({
+										nextStaff: staffSlugs.filter((s) => s !== staff),
+									})
+								}
+							/>
+						))}
+					</View>
+				)}
 		</View>
 	);
 };
