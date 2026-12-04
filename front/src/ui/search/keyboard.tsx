@@ -28,7 +28,7 @@ const Key = ({
 	<PressableFeedback
 		role="button"
 		className={cn(
-			"group h-11 w-11 items-center justify-center rounded-xl bg-slate-50/8",
+			"group h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-slate-50/8",
 			"highlighted:scale-110 highlighted:bg-accent highlighted:shadow-lg highlighted:shadow-black/45",
 			wide && "w-23.5",
 			className,

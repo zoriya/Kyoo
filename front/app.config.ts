@@ -128,7 +128,6 @@ export const expo: ExpoConfig = {
 			"expo-image-picker",
 			{
 				cameraPermission: false,
-				microphonePermission: false,
 			},
 		],
 	],
