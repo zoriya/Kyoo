@@ -387,7 +387,8 @@
 		"results": "Results",
 		"space": "Space",
 		"backspace": "Delete the last character",
-		"clear": "Clear"
+		"clear": "Clear",
+		"voice": "Search with your voice"
 	},
 	"login": {
 		"login": "Login",

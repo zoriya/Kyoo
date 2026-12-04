@@ -77,6 +77,15 @@ export const expo: ExpoConfig = {
 			},
 		],
 		["react-native-omni", { castReceiver: IS_TV }],
+		[
+			"expo-speech-recognition",
+			{
+				androidSpeechServicePackages: [
+					"com.google.android.googlequicksearchbox",
+					"com.google.android.tts",
+				],
+			},
+		],
 		"./plugins/withNotificationIcon",
 		[
 			"react-native-localization-settings",

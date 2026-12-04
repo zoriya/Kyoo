@@ -48,6 +48,7 @@
 		"expo-localization": "~58.0.5",
 		"expo-network": "~58.0.5",
 		"expo-router": "~58.0.24",
+		"expo-speech-recognition": "58.0.1",
 		"expo-splash-screen": "~58.0.10",
 		"expo-status-bar": "~58.0.3",
 		"expo-symbols": "~58.0.4",
