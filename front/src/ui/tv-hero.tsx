@@ -17,7 +17,6 @@ import Animated, {
 	FadeOut,
 	Keyframe,
 	LinearTransition,
-	withTiming,
 } from "react-native-reanimated";
 import type { KImage } from "~/models";
 import { ImageBackground, rem } from "~/primitives";
@@ -137,8 +136,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 			railTint.value = null;
 			return;
 		}
-		const c = tint(item?.thumbnail?.blurhash, 0.1);
-		railTint.value = railTint.value ? withTiming(c, { duration: 600 }) : c;
+		railTint.value = tint(item?.thumbnail?.blurhash, 0.1);
 	}, [focused, item?.thumbnail?.blurhash]);
 	useEffect(
 		() => () => {
