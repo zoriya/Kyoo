@@ -39,9 +39,12 @@ const Menu = <AsProps extends { onPress: PressableProps["onPress"] }>({
 	children,
 	isOpen,
 	setOpen,
+	title: _title,
 	...props
 }: {
 	Trigger: ComponentType<AsProps>;
+	// the dropdown already sits under its trigger, no need for a title
+	title?: string;
 	children: ReactNode | ReactNode[] | null | (() => ReactNode);
 	onMenuOpen?: () => void;
 	onMenuClose?: () => void;

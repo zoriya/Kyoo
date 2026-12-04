@@ -7,6 +7,7 @@ import FilterList from "@material-symbols/svg-400/rounded/filter_list.svg";
 import GridView from "@material-symbols/svg-400/rounded/grid_view.svg";
 import Movie from "@material-symbols/svg-400/rounded/movie.svg";
 import Person from "@material-symbols/svg-400/rounded/person.svg";
+import Remove from "@material-symbols/svg-400/rounded/remove.svg";
 import Sort from "@material-symbols/svg-400/rounded/sort.svg";
 import TheaterComedy from "@material-symbols/svg-400/rounded/theater_comedy.svg";
 import TV from "@material-symbols/svg-400/rounded/tv.svg";
@@ -131,6 +132,28 @@ const FilterTrigger = ({
 	);
 };
 
+const GenreBox = ({ state }: { state: "include" | "exclude" | null }) => (
+	<View
+		className={cn(
+			"h-6 w-6 items-center justify-center rounded-md border-2 border-slate-400",
+			"group-highlighted:border-slate-200",
+			state === "include" && "border-0 bg-accent group-highlighted:bg-slate-50",
+			state === "exclude" && "border-0 bg-orange-600",
+		)}
+	>
+		{state && (
+			<Icon
+				icon={state === "include" ? Check : Remove}
+				className={cn(
+					"h-4 w-4 fill-slate-50 dark:fill-slate-50",
+					state === "include" &&
+						"group-highlighted:fill-accent dark:group-highlighted:fill-accent",
+				)}
+			/>
+		)}
+	</View>
+);
+
 const FilterChip = ({
 	label,
 	onRemove,
@@ -235,6 +258,7 @@ export const BrowseSettings = ({
 						Trigger={MediaTypeTrigger}
 						mediaType={mediaType as keyof typeof MediaTypeIcons}
 						hasTVPreferredFocus={autoFocus}
+						title={t("browse.mediatypelabel")}
 					>
 						{() => (
 							<>
@@ -261,6 +285,7 @@ export const BrowseSettings = ({
 								{...props}
 							/>
 						)}
+						title={t("show.genre")}
 					>
 						{() => (
 							<>
@@ -270,13 +295,21 @@ export const BrowseSettings = ({
 									return (
 										<Menu.Item
 											key={genre}
-											label={t(`genres.${genre}`)}
+											label={
+												isExcluded
+													? `${t("browse.not")} ${t(`genres.${genre}`)}`
+													: t(`genres.${genre}`)
+											}
 											left={
-												<View className="h-6 w-6 items-center justify-center">
-													{(isIncluded || isExcluded) && (
-														<Icon icon={isExcluded ? CloseIcon : Check} />
-													)}
-												</View>
+												<GenreBox
+													state={
+														isIncluded
+															? "include"
+															: isExcluded
+																? "exclude"
+																: null
+													}
+												/>
 											}
 											closeOnSelect={false}
 											onSelect={() => {
@@ -364,7 +397,12 @@ export const BrowseSettings = ({
 					/>
 				</View>
 				<View className="flex-row">
-					<Menu Trigger={SortTrigger} sortBy={sortBy} sortOrd={sortOrd}>
+					<Menu
+						Trigger={SortTrigger}
+						sortBy={sortBy}
+						sortOrd={sortOrd}
+						title={t("browse.sortby-tt")}
+					>
 						{() => (
 							<>
 								{availableSorts.map((x) => (

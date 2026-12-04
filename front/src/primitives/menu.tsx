@@ -41,10 +41,12 @@ const Menu = <AsProps,>({
 	children,
 	isOpen: outerOpen,
 	setOpen: outerSetOpen,
+	title,
 	...props
 }: {
 	Trigger: ComponentType<AsProps>;
 	children?: ReactNode | ReactNode[] | null | (() => ReactNode);
+	title?: string;
 	onMenuOpen?: () => void;
 	onMenuClose?: () => void;
 	isOpen?: boolean;
@@ -81,7 +83,9 @@ const Menu = <AsProps,>({
 			/>
 			{isOpen && (
 				<Portal hostName="root">
-					<MenuSheet close={() => setOpen(false)}>{children}</MenuSheet>
+					<MenuSheet close={() => setOpen(false)} title={title}>
+						{children}
+					</MenuSheet>
 				</Portal>
 			)}
 		</>
@@ -90,9 +94,11 @@ const Menu = <AsProps,>({
 
 const MenuSheet = ({
 	close,
+	title,
 	children,
 }: {
 	close: () => void;
+	title?: string;
 	children?: ReactNode | ReactNode[] | null | (() => ReactNode);
 }) => {
 	const [sub, setSub] = useState<{
@@ -133,6 +139,7 @@ const MenuSheet = ({
 				}}
 			>
 				<FocusTrap onBack={close} className="shrink">
+					{title && <MenuTitle text={title} />}
 					<ScrollView snapToAlignment="item">
 						{typeof children === "function" ? children() : children}
 					</ScrollView>
@@ -142,6 +149,12 @@ const MenuSheet = ({
 		</MenuContext.Provider>
 	);
 };
+
+export const MenuTitle = ({ text }: { text: string }) => (
+	<P className="mx-4 mb-3 font-headers text-2xl font-semibold text-slate-900 dark:text-slate-100 tv:mx-8">
+		{text}
+	</P>
+);
 
 const MenuItem = ({
 	label,
@@ -188,7 +201,10 @@ const MenuItem = ({
 			hasTVPreferredFocus={selected}
 			scrollSnapAlign="center"
 			// same highlight as the web menu, where radix sets the attribute itself
-			className="group h-15 w-full flex-row items-center gap-4 px-4 highlighted:bg-accent"
+			className={cn(
+				"group h-15 w-full flex-row items-center gap-4 px-4 highlighted:bg-accent",
+				"tv:mx-4 tv:h-12 tv:w-auto tv:rounded-full",
+			)}
 			{...props}
 		>
 			{left && left}

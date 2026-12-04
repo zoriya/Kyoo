@@ -26,6 +26,7 @@ import { ComboBoxItems } from "./combobox-items";
 import { FocusTrap } from "./focus";
 import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
+import { MenuTitle } from "./menu";
 import { Skeleton } from "./skeleton";
 import { P } from "./text";
 
@@ -131,10 +132,12 @@ export const ComboBox = <Data,>({
 						)}
 					>
 						<FocusTrap onBack={close} className="flex-1">
+							{label && <MenuTitle text={label} />}
 							<View
 								className={cn(
 									"mx-4 mb-2 flex-row items-center rounded-xl border border-accent p-1",
 									"focus-within:border-2",
+									"tv:mx-8 tv:mb-3 tv:h-12 tv:rounded-full tv:border-0 tv:bg-slate-50/10 tv:px-2",
 								)}
 							>
 								<Icon icon={SearchIcon} className="mx-2" />
@@ -213,7 +216,10 @@ const ComboBoxItem = ({
 	return (
 		<PressableFeedback
 			onPress={onSelect}
-			className="group h-12 w-full flex-row items-center px-4 highlighted:bg-accent"
+			className={cn(
+				"group h-12 w-full flex-row items-center px-4 highlighted:bg-accent",
+				"tv:mx-4 tv:w-auto tv:rounded-full",
+			)}
 		>
 			{selected && (
 				<Icon icon={Check} className="mx-6 group-highlighted:fill-slate-200" />
