@@ -45,6 +45,7 @@ const Summary = ({
 	sortOrd,
 	visible,
 	onPress,
+	onFocus,
 	ref,
 }: {
 	filter: string;
@@ -52,6 +53,7 @@ const Summary = ({
 	sortOrd: SortOrd;
 	visible: boolean;
 	onPress: () => void;
+	onFocus: () => void;
 	ref: Ref<ViewInstance>;
 }) => {
 	const { t } = useTranslation();
@@ -83,6 +85,7 @@ const Summary = ({
 				text={text}
 				ricon={sortOrd === "asc" ? ArrowUpward : ArrowDownward}
 				onPress={onPress}
+				onFocus={onFocus}
 				focusable={visible}
 				className="max-w-150 border-0 bg-black/60 py-1.5 pr-3 pl-1 highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45"
 				textClassName="text-sm text-slate-200 dark:text-slate-200"
@@ -152,53 +155,66 @@ export const BrowsePage = () => {
 		showCollectionItems,
 	});
 
-	const [row, setRow] = useState(0);
+	// number is the row of a card
+	const [focus, setFocus] = useState<number | "filters" | "summary" | null>(
+		null,
+	);
+	const [refiltered, setRefiltered] = useState(false);
+	const [focusFilters, setFocusFilters] = useState(false);
 	const [summary, setSummary] = useState<ViewInstance | null>(null);
-	// past the first row, the filters fold into the summary to give the rows more room
-	const folded = row > 0;
+	const showFilters = focus === "filters";
 
 	return (
 		<View className="flex-1">
 			<TvHero Item={HeroDetails}>
 				<FocusGroup
-					onFocus={() => setRow(-1)}
+					onFocus={() => {
+						setFocus("filters");
+						setFocusFilters(false);
+					}}
 				>
 					<Animated.View
 						className="overflow-hidden"
 						style={{
-							height: folded ? 0 : rem(16),
-							opacity: folded ? 0 : 1,
+							height: showFilters ? rem(16) : 0,
+							opacity: showFilters ? 1 : 0,
 							transitionProperty: ["height", "opacity"],
 							transitionDuration: "250ms",
 						}}
 					>
-						{!folded && (
-							<BrowseSettings
-								sortBy={sortBy}
-								sortOrd={sortOrd}
-								setSort={(key, ord) => {
-									setSort(ord === "desc" ? `-${key}` : key);
-								}}
-								filter={filter}
-								setFilter={setFilter}
-								autoFocus={row < 0}
-							/>
-						)}
+						<BrowseSettings
+							sortBy={sortBy}
+							sortOrd={sortOrd}
+							setSort={(key, ord) => {
+								setSort(ord === "desc" ? `-${key}` : key);
+								setRefiltered(true);
+							}}
+							filter={filter}
+							setFilter={(filter) => {
+								setFilter(filter);
+								setRefiltered(true);
+							}}
+							autoFocus={focusFilters}
+							focusable={focus === 0 || showFilters}
+						/>
 					</Animated.View>
 				</FocusGroup>
 				<FocusGroup autoFocus className="flex-1">
-					<FiltersContext value={row < 0}>
+					{/* else the hero keeps the last focused card */}
+					<FiltersContext value={focus === null || refiltered}>
 						<Grid
 							// new filters start back from the top
 							key={JSON.stringify(query.params)}
 							query={query}
-							onRow={setRow}
+							onRow={(row) => {
+								setFocus(row);
+								setRefiltered(false);
+							}}
 						/>
 					</FiltersContext>
 				</FocusGroup>
-				{/* right past the end of any row, go to the summary */}
 				<FocusGroup
-					destinations={folded && summary ? [summary] : []}
+					destinations={!showFilters && summary ? [summary] : []}
 					className="absolute inset-y-0 right-0 w-2"
 				/>
 			</TvHero>
@@ -208,8 +224,12 @@ export const BrowsePage = () => {
 					filter={filter}
 					sortBy={sortBy}
 					sortOrd={sortOrd}
-					visible={folded}
-					onPress={() => setRow(-1)}
+					visible={!showFilters}
+					onFocus={() => setFocus("summary")}
+					onPress={() => {
+						setFocus("filters");
+						setFocusFilters(true);
+					}}
 				/>
 			</View>
 		</View>

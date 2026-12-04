@@ -204,6 +204,7 @@ export const BrowseSettings = ({
 	layout,
 	setLayout,
 	autoFocus,
+	focusable,
 	className,
 }: {
 	sortBy: SortBy;
@@ -214,6 +215,7 @@ export const BrowseSettings = ({
 	layout?: "grid" | "list";
 	setLayout?: (layout: "grid" | "list") => void;
 	autoFocus?: boolean;
+	focusable?: boolean;
 	className?: string;
 }) => {
 	const { t } = useTranslation();
@@ -257,7 +259,7 @@ export const BrowseSettings = ({
 					<Menu
 						Trigger={MediaTypeTrigger}
 						mediaType={mediaType as keyof typeof MediaTypeIcons}
-						hasTVPreferredFocus={autoFocus}
+						focusable={focusable}
 						title={t("browse.mediatypelabel")}
 					>
 						{() => (
@@ -282,6 +284,7 @@ export const BrowseSettings = ({
 								label={t("show.genre")}
 								count={includedGenres.length + excludedGenres.length}
 								icon={TheaterComedy}
+								focusable={focusable}
 								{...props}
 							/>
 						)}
@@ -350,6 +353,7 @@ export const BrowseSettings = ({
 								label={t("show.studios")}
 								count={studioSlugs.length}
 								icon={TV}
+								focusable={focusable}
 								{...props}
 							/>
 						)}
@@ -377,6 +381,7 @@ export const BrowseSettings = ({
 								label={t("show.staff")}
 								count={staffSlugs.length}
 								icon={Person}
+								focusable={focusable}
 								{...props}
 							/>
 						)}
@@ -401,6 +406,8 @@ export const BrowseSettings = ({
 						Trigger={SortTrigger}
 						sortBy={sortBy}
 						sortOrd={sortOrd}
+						hasTVPreferredFocus={autoFocus}
+						focusable={focusable}
 						title={t("browse.sortby-tt")}
 					>
 						{() => (
