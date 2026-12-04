@@ -122,7 +122,8 @@
 		},
 		"switchToGrid": "Switch to grid view",
 		"switchToList": "Switch to list view",
-		"not": "Not"
+		"not": "Not",
+		"empty": "No show matches these filters."
 	},
 	"profile": {
 		"history": "History",
