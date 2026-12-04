@@ -26,7 +26,7 @@ const TopHit = ({ item }: { item: Show | null }) => {
 	const setHero = useSetHero();
 	const typing = useContext(TypingContext);
 	useEffect(() => {
-		if (typing)
+		if (typing || !item)
 			setHero(item ? showHero(item, preferOriginal, t) : null, {
 				header: !item,
 			});
@@ -102,11 +102,7 @@ export const SearchPage = () => {
 
 	return (
 		<View className="flex-1">
-			<TvHero
-				Item={Details}
-				header={<View />}
-				headerClassName="h-12"
-			>
+			<TvHero Item={Details} header={<View />} headerClassName="h-12">
 				<TypingContext value={typing}>
 					<Results
 						query={SearchPage.query(search)}

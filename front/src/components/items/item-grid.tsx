@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
@@ -67,15 +67,16 @@ export const ItemGrid = ({
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
 	const [focused, setFocused] = useState(false);
+	// a recycled list keeps the focus on a card that now shows another item
+	useEffect(() => {
+		if (focused) onFocus?.();
+	}, [focused, onFocus]);
 
 	return (
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
-			onFocus={() => {
-				setFocused(true);
-				onFocus?.();
-			}}
+			onFocus={() => setFocused(true)}
 			onBlur={() => setFocused(false)}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
