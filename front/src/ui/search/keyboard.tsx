@@ -2,6 +2,7 @@ import Backspace from "@material-symbols/svg-400/rounded/backspace-fill.svg";
 import Mic from "@material-symbols/svg-400/rounded/mic-fill.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import SpaceBar from "@material-symbols/svg-400/rounded/space_bar-fill.svg";
+import { getLocales } from "expo-localization";
 import {
 	useSpeechRecognitionEvent,
 	ExpoSpeechRecognitionModule as Voice,
@@ -93,7 +94,12 @@ export const SearchKeyboard = ({
 							if (listening) return Voice.stop();
 							const { granted } = await Voice.requestPermissionsAsync();
 							if (!granted) return;
-							Voice.start({ lang: i18n.language, interimResults: true });
+							// on-device language packs are region qualified (`en-GB`), a bare `en` matches none
+							const lang = i18n.language.includes("-")
+								? i18n.language
+								: (getLocales().find((x) => x.languageCode === i18n.language)
+										?.languageTag ?? getLocales()[0]?.languageTag);
+							Voice.start({ lang, interimResults: true });
 						}}
 						onFocus={onFocus}
 					/>
