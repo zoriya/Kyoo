@@ -203,7 +203,7 @@ const MenuItem = ({
 			// same highlight as the web menu, where radix sets the attribute itself
 			className={cn(
 				"group h-15 w-full flex-row items-center gap-4 px-4 highlighted:bg-accent",
-				"tv:mx-4 tv:h-12 tv:w-auto tv:rounded-full",
+				"tv:mx-4 tv:h-12 tv:w-auto tv:overflow-hidden tv:rounded-full",
 			)}
 			{...props}
 		>

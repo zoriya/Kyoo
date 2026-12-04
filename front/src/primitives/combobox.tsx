@@ -128,7 +128,7 @@ export const ComboBox = <Data,>({
 						className={cn(
 							"absolute bottom-0 w-full self-center bg-popover px-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0",
 							"mt-20 max-h-[80vh] rounded-t-4xl pt-8",
-							"xl:rounded-tr-0 xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:rounded-l-4xl xl:pt-safe-offset-10 xl:pr-safe",
+							"xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:rounded-l-4xl xl:rounded-tr-none xl:pt-safe-offset-10 xl:pr-safe",
 						)}
 					>
 						<FocusTrap onBack={close} className="flex-1">
@@ -149,7 +149,7 @@ export const ComboBox = <Data,>({
 									// on tv, focusing an input opens a keyboard that hides the list
 									autoFocus={!Platform.isTV}
 									textAlignVertical="center"
-									className="h-full flex-1 font-sans text-base text-slate-600 outline-0 dark:text-slate-400"
+									className="h-full flex-1 py-0 font-sans text-base text-slate-600 outline-0 dark:text-slate-400"
 								/>
 							</View>
 							<ComboBoxItems
@@ -218,7 +218,7 @@ const ComboBoxItem = ({
 			onPress={onSelect}
 			className={cn(
 				"group h-12 w-full flex-row items-center px-4 highlighted:bg-accent",
-				"tv:mx-4 tv:w-auto tv:rounded-full",
+				"tv:mx-4 tv:w-auto tv:overflow-hidden tv:rounded-full",
 			)}
 		>
 			{selected && (

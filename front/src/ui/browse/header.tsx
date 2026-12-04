@@ -13,9 +13,14 @@ import TheaterComedy from "@material-symbols/svg-400/rounded/theater_comedy.svg"
 import TV from "@material-symbols/svg-400/rounded/tv.svg";
 import All from "@material-symbols/svg-400/rounded/view_headline.svg";
 import ViewList from "@material-symbols/svg-400/rounded/view_list.svg";
-import type { ComponentType } from "react";
+import type { ComponentType, Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, type PressableProps, View } from "react-native";
+import {
+	Platform,
+	type PressableProps,
+	View,
+	type ViewInstance,
+} from "react-native";
 import type { SvgProps } from "react-native-svg";
 import { Genre, Staff, Studio } from "~/models";
 import {
@@ -73,7 +78,11 @@ const SortTrigger = ({
 	sortBy,
 	sortOrd,
 	...props
-}: { sortBy: SortBy; sortOrd: SortOrd } & PressableProps) => {
+}: {
+	sortBy: SortBy;
+	sortOrd: SortOrd;
+	ref?: Ref<ViewInstance>;
+} & PressableProps) => {
 	const { t } = useTranslation();
 	return (
 		<Trigger
@@ -203,8 +212,7 @@ export const BrowseSettings = ({
 	setFilter,
 	layout,
 	setLayout,
-	autoFocus,
-	focusable,
+	sortRef,
 	className,
 }: {
 	sortBy: SortBy;
@@ -214,8 +222,7 @@ export const BrowseSettings = ({
 	setFilter: (filter: string) => void;
 	layout?: "grid" | "list";
 	setLayout?: (layout: "grid" | "list") => void;
-	autoFocus?: boolean;
-	focusable?: boolean;
+	sortRef?: Ref<ViewInstance>;
 	className?: string;
 }) => {
 	const { t } = useTranslation();
@@ -259,7 +266,6 @@ export const BrowseSettings = ({
 					<Menu
 						Trigger={MediaTypeTrigger}
 						mediaType={mediaType as keyof typeof MediaTypeIcons}
-						focusable={focusable}
 						title={t("browse.mediatypelabel")}
 					>
 						{() => (
@@ -284,7 +290,6 @@ export const BrowseSettings = ({
 								label={t("show.genre")}
 								count={includedGenres.length + excludedGenres.length}
 								icon={TheaterComedy}
-								focusable={focusable}
 								{...props}
 							/>
 						)}
@@ -353,7 +358,6 @@ export const BrowseSettings = ({
 								label={t("show.studios")}
 								count={studioSlugs.length}
 								icon={TV}
-								focusable={focusable}
 								{...props}
 							/>
 						)}
@@ -381,7 +385,6 @@ export const BrowseSettings = ({
 								label={t("show.staff")}
 								count={staffSlugs.length}
 								icon={Person}
-								focusable={focusable}
 								{...props}
 							/>
 						)}
@@ -406,8 +409,7 @@ export const BrowseSettings = ({
 						Trigger={SortTrigger}
 						sortBy={sortBy}
 						sortOrd={sortOrd}
-						hasTVPreferredFocus={autoFocus}
-						focusable={focusable}
+						ref={sortRef}
 						title={t("browse.sortby-tt")}
 					>
 						{() => (
