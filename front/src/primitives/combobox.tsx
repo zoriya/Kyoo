@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
 	KeyboardAvoidingView,
+	Platform,
 	Pressable,
 	type PressableProps,
 	TextInput,
@@ -25,6 +26,7 @@ import { ComboBoxItems } from "./combobox-items";
 import { FocusTrap } from "./focus";
 import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
+import { MenuTitle } from "./menu";
 import { Skeleton } from "./skeleton";
 import { P } from "./text";
 
@@ -126,14 +128,16 @@ export const ComboBox = <Data,>({
 						className={cn(
 							"absolute bottom-0 w-full self-center bg-popover px-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0",
 							"mt-20 max-h-[80vh] rounded-t-4xl pt-8",
-							"xl:rounded-tr-0 xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:rounded-l-4xl xl:pt-safe-offset-10 xl:pr-safe",
+							"xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:rounded-l-4xl xl:rounded-tr-none xl:pt-safe-offset-10 xl:pr-safe",
 						)}
 					>
 						<FocusTrap onBack={close} className="flex-1">
+							{label && <MenuTitle text={label} />}
 							<View
 								className={cn(
 									"mx-4 mb-2 flex-row items-center rounded-xl border border-accent p-1",
 									"focus-within:border-2",
+									"tv:mx-8 tv:mb-3 tv:h-12 tv:rounded-full tv:border-0 tv:bg-slate-50/10 tv:px-2",
 								)}
 							>
 								<Icon icon={SearchIcon} className="mx-2" />
@@ -142,9 +146,10 @@ export const ComboBox = <Data,>({
 									value={search}
 									onChangeText={setSearch}
 									placeholder={searchPlaceholder}
-									autoFocus
+									// on tv, focusing an input opens a keyboard that hides the list
+									autoFocus={!Platform.isTV}
 									textAlignVertical="center"
-									className="h-full flex-1 font-sans text-base text-slate-600 outline-0 dark:text-slate-400"
+									className="h-full flex-1 py-0 font-sans text-base text-slate-600 outline-0 dark:text-slate-400"
 								/>
 							</View>
 							<ComboBoxItems
@@ -211,7 +216,10 @@ const ComboBoxItem = ({
 	return (
 		<PressableFeedback
 			onPress={onSelect}
-			className="group h-12 w-full flex-row items-center px-4 highlighted:bg-accent"
+			className={cn(
+				"group h-12 w-full flex-row items-center px-4 highlighted:bg-accent",
+				"tv:mx-4 tv:w-auto tv:overflow-hidden tv:rounded-full",
+			)}
 		>
 			{selected && (
 				<Icon icon={Check} className="mx-6 group-highlighted:fill-slate-200" />

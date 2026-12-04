@@ -21,7 +21,7 @@ import {
 } from "~/primitives";
 
 const AnimatedLegendList = createAnimatedComponent(
-	withUniwind(LegendList),
+	withUniwind(LegendList, { style: { fromClassName: "className" } }),
 ) as LegendListComponent;
 
 export type Layout = {
