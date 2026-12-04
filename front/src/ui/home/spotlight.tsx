@@ -77,6 +77,7 @@ export const Spotlight = ({
 						className="border-0 bg-slate-50/15 py-2 pr-5 pl-3 not-tv:bg-accent highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45"
 						textClassName="text-slate-200 dark:text-slate-200"
 						iconClassName="fill-slate-200 dark:fill-slate-200"
+						hasTVPreferredFocus
 						onFocus={() => setHero(item, { header: true })}
 					/>
 				)}
@@ -88,6 +89,7 @@ export const Spotlight = ({
 					className="border-0 bg-slate-50/15 py-2 pr-5 pl-3 highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45"
 					textClassName="text-slate-200 dark:text-slate-200"
 					iconClassName="fill-slate-200 dark:fill-slate-200"
+					hasTVPreferredFocus={!playHref}
 					onFocus={() => setHero(item, { header: true })}
 				/>
 			</View>

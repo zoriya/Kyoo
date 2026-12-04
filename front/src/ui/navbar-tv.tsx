@@ -35,17 +35,23 @@ import { useAccount } from "~/providers/account-context";
 import { cn } from "~/utils";
 import KyooLongLogo from "~public/icon-long.svg";
 
-const AnimatedGuide = Animated.createAnimatedComponent(FocusGroup);
-
 // `TabList asChild` spreads its child's style into a new object each render,
 // reanimated then loses track of the animated style and drops its values.
 const RailGuide = ({
 	animatedStyle,
 	style,
+	className,
+	children,
 	...props
-}: ComponentProps<typeof AnimatedGuide> & {
-	animatedStyle: ComponentProps<typeof AnimatedGuide>["style"];
-}) => <AnimatedGuide style={[style, animatedStyle]} {...props} />;
+}: ComponentProps<typeof FocusGroup> & {
+	animatedStyle: ComponentProps<typeof Animated.View>["style"];
+}) => (
+	<Animated.View style={[style, animatedStyle]} className={className}>
+		<FocusGroup className="flex-1 gap-0.5 p-2" {...props}>
+			{children}
+		</FocusGroup>
+	</Animated.View>
+);
 
 const collapsedWidth = rem(18);
 // rgb set by the home's hero (a dark shade of its backdrop), null elsewhere
@@ -84,24 +90,26 @@ export const TvTabs = () => {
 		<Tabs asChild>
 			<View className="flex-1 flex-row bg-background">
 				<View style={{ width: collapsedWidth }} />
-				<AnimatedGuide autoFocus style={[{ flex: 1 }, slide]}>
-					<TabSlot
-						style={{ flex: 1, marginLeft: -collapsedWidth }}
-						renderFn={(descriptor, options) =>
-							defaultTabsSlotRender(
-								{
-									...descriptor,
-									render: () => (
-										<View style={{ flex: 1, paddingLeft: collapsedWidth }}>
-											{descriptor.render()}
-										</View>
-									),
-								},
-								options,
-							)
-						}
-					/>
-				</AnimatedGuide>
+				<Animated.View style={[{ flex: 1 }, slide]}>
+					<FocusGroup autoFocus style={{ flex: 1 }}>
+						<TabSlot
+							style={{ flex: 1, marginLeft: -collapsedWidth }}
+							renderFn={(descriptor, options) =>
+								defaultTabsSlotRender(
+									{
+										...descriptor,
+										render: () => (
+											<View style={{ flex: 1, paddingLeft: collapsedWidth }}>
+												{descriptor.render()}
+											</View>
+										),
+									},
+									options,
+								)
+							}
+						/>
+					</FocusGroup>
+				</Animated.View>
 				<TabList asChild style={{ flexDirection: "column" }}>
 					<RailGuide
 						autoFocus
@@ -115,7 +123,7 @@ export const TvTabs = () => {
 							expanded.set(withTiming(0, { duration: 250 }));
 						}}
 						animatedStyle={grow}
-						className="absolute inset-y-0 left-0 z-10 gap-0.5 overflow-hidden p-2"
+						className="absolute inset-y-0 left-0 z-10 overflow-hidden"
 					>
 						<View className="mb-2 h-14 justify-center overflow-hidden pl-2">
 							<KyooLongLogo
