@@ -117,7 +117,7 @@ export const ItemGrid = ({
 							<ItemProgress watchPercent={watchPercent} />
 						)}
 					<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
-					{(highlighted || moreOpened) && (
+					{(moreOpened || (highlighted && Platform.OS === "web")) && (
 						<ShowContext
 							id={id}
 							kind={kind}
