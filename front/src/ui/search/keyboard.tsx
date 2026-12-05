@@ -1,7 +1,13 @@
 import Backspace from "@material-symbols/svg-400/rounded/backspace-fill.svg";
+import Mic from "@material-symbols/svg-400/rounded/mic-fill.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import SpaceBar from "@material-symbols/svg-400/rounded/space_bar-fill.svg";
-import type { ComponentProps } from "react";
+import { getLocales } from "expo-localization";
+import {
+	useSpeechRecognitionEvent,
+	ExpoSpeechRecognitionModule as Voice,
+} from "expo-speech-recognition";
+import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { FocusGroup, Icon, P, PressableFeedback } from "~/primitives";
@@ -21,8 +27,9 @@ const Key = ({
 	wide?: boolean;
 } & ComponentProps<typeof PressableFeedback>) => (
 	<PressableFeedback
+		role="button"
 		className={cn(
-			"group h-11 w-11 items-center justify-center rounded-xl bg-slate-50/8",
+			"group h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-slate-50/8",
 			"highlighted:scale-110 highlighted:bg-accent highlighted:shadow-lg highlighted:shadow-black/45",
 			wide && "w-23.5",
 			className,
@@ -56,11 +63,17 @@ export const SearchKeyboard = ({
 	onChange: (value: string) => void;
 	onFocus?: () => void;
 }) => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const [listening, setListening] = useState(false);
+	useSpeechRecognitionEvent("start", () => setListening(true));
+	useSpeechRecognitionEvent("end", () => setListening(false));
+	useSpeechRecognitionEvent("result", (e) => {
+		if (e.results[0]?.transcript) onChange(e.results[0].transcript);
+	});
 
 	return (
 		<FocusGroup autoFocus className="w-90 pt-12 pr-6 pl-10">
-			<View className="h-13 flex-row items-center gap-2.5 rounded-full bg-slate-50/12 px-4">
+			<View className="h-13 flex-row items-center gap-2.5 rounded-full bg-slate-50/12 pr-1 pl-4">
 				<Icon icon={Search} className="fill-slate-300 dark:fill-slate-300" />
 				<P
 					numberOfLines={1}
@@ -72,6 +85,25 @@ export const SearchKeyboard = ({
 				>
 					{value || t("navbar.search")}
 				</P>
+				{Voice.isRecognitionAvailable() && (
+					<Key
+						icon={Mic}
+						aria-label={t("search.voice")}
+						className={cn("rounded-full", listening && "bg-accent")}
+						onPress={async () => {
+							if (listening) return Voice.stop();
+							const { granted } = await Voice.requestPermissionsAsync();
+							if (!granted) return;
+							// on-device language packs are region qualified (`en-GB`), a bare `en` matches none
+							const lang = i18n.language.includes("-")
+								? i18n.language
+								: (getLocales().find((x) => x.languageCode === i18n.language)
+										?.languageTag ?? getLocales()[0]?.languageTag);
+							Voice.start({ lang, interimResults: true });
+						}}
+						onFocus={onFocus}
+					/>
+				)}
 			</View>
 			<View className="mt-5 flex-row flex-wrap gap-1.5">
 				{keys.map((key, i) => (
