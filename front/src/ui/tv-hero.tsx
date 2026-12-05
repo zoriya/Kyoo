@@ -4,6 +4,7 @@ import {
 	type ComponentProps,
 	type ComponentType,
 	createContext,
+	memo,
 	type ReactNode,
 	useCallback,
 	useContext,
@@ -69,6 +70,55 @@ const slide = LinearTransition.duration(380).easing(
 
 // rows vanish smoothly at the top of their window instead of being cut
 export const fadeHeight = rem(4);
+
+const HeroLayer = memo(
+	({ item }: { item: { id: string; thumbnail: KImage | null } }) => {
+		// rn has no mask-image: fade the backdrop into the base color
+		// with overlays of that color. many stops along a smoothstep so the
+		// fade has no visible start or end.
+		const [r, g, b] = tint(
+			item.thumbnail?.blurhash ?? placeholderBlurhash(item.id),
+		);
+		const fade = (from: number, to: number) =>
+			[...Array(11)]
+				.map((_, i) => {
+					const t = i / 10;
+					const alpha = 1 - t * t * (3 - 2 * t);
+					return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)}) ${from + (to - from) * t}%`;
+				})
+				.join(", ");
+		return (
+			<Animated.View
+				exiting={FadeOut.duration(300)}
+				className="absolute inset-0"
+				style={backdropIn}
+			>
+				<ImageBackground
+					src={item.thumbnail}
+					quality="high"
+					alt=""
+					contentPosition={{ left: "70%", top: "25%" }}
+					// a blurhash shows up as an extra, flat picture between the old and
+					// new. without a backdrop, the random field of missing images
+					placeholder={
+						item.thumbnail ? null : { blurhash: placeholderBlurhash(item.id) }
+					}
+					transition={{ duration: 500, effect: "cross-dissolve" }}
+					className="flex-1 bg-transparent"
+				>
+					{null}
+				</ImageBackground>
+				<View
+					className="absolute inset-0"
+					renderToHardwareTextureAndroid
+					style={{
+						backgroundImage: `linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
+					}}
+				/>
+			</Animated.View>
+		);
+	},
+);
 
 export const TvHero = <T extends { id: string; thumbnail: KImage | null }>({
 	children,
@@ -169,57 +219,10 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 							layers.current,
 						]
 					: [initial && { key: -1, item: initial }]
-				).map((layer) => {
-					if (!layer?.item) return null;
-					const { key, item } = layer;
-					// rn has no mask-image: fade the backdrop into the base color
-					// with overlays of that color. many stops along a smoothstep so the
-					// fade has no visible start or end.
-					const [r, g, b] = tint(
-						item.thumbnail?.blurhash ?? placeholderBlurhash(item.id),
-					);
-					const fade = (from: number, to: number) =>
-						[...Array(11)]
-							.map((_, i) => {
-								const t = i / 10;
-								const alpha = 1 - t * t * (3 - 2 * t);
-								return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)}) ${from + (to - from) * t}%`;
-							})
-							.join(", ");
-					return (
-						<Animated.View
-							key={key}
-							exiting={FadeOut.duration(300)}
-							className="absolute inset-0"
-							style={backdropIn}
-						>
-							<ImageBackground
-								src={item.thumbnail}
-								quality="high"
-								alt=""
-								contentPosition={{ left: "70%", top: "25%" }}
-								// a blurhash shows up as an extra, flat picture between the old and
-								// new. without a backdrop, the random field of missing images
-								placeholder={
-									item.thumbnail
-										? null
-										: { blurhash: placeholderBlurhash(item.id) }
-								}
-								transition={{ duration: 500, effect: "cross-dissolve" }}
-								className="flex-1 bg-transparent"
-							>
-								{null}
-							</ImageBackground>
-							<View
-								className="absolute inset-0"
-								renderToHardwareTextureAndroid
-								style={{
-									backgroundImage: `linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
-								}}
-							/>
-						</Animated.View>
-					);
-				})}
+				).map(
+					(layer) =>
+						layer?.item && <HeroLayer key={layer.key} item={layer.item} />,
+				)}
 				<View
 					className="absolute inset-0"
 					renderToHardwareTextureAndroid
