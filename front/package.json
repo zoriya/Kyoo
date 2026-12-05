@@ -117,5 +117,10 @@
 	"patchedDependencies": {
 		"@legendapp/list@3.9.2": "patches/@legendapp%2Flist@3.9.2.patch",
 		"uniwind@1.13.0": "patches/uniwind@1.13.0.patch"
+	},
+	"reanimated": {
+		"staticFeatureFlags": {
+			"ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+		}
 	}
 }

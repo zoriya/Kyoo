@@ -11,6 +11,7 @@ import {
 	rem,
 	Skeleton,
 	SubP,
+	useHighlighted,
 } from "~/primitives";
 import { DownloadedBadge } from "~/ui/downloads/button";
 import { cn } from "~/utils";
@@ -67,6 +68,7 @@ export const ItemGrid = ({
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
 	const [focused, setFocused] = useState(false);
+	const [highlighted, highlight] = useHighlighted();
 	// a recycled list keeps the focus on a card that now shows another item
 	useEffect(() => {
 		if (focused) onFocus?.();
@@ -76,8 +78,15 @@ export const ItemGrid = ({
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
-			onFocus={() => setFocused(true)}
-			onBlur={() => setFocused(false)}
+			{...highlight}
+			onFocus={() => {
+				setFocused(true);
+				highlight.onFocus();
+			}}
+			onBlur={(e) => {
+				setFocused(false);
+				highlight.onBlur(e);
+			}}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
 				"group items-center p-1 outline-0",
@@ -110,22 +119,24 @@ export const ItemGrid = ({
 							<ItemProgress watchPercent={watchPercent} />
 						)}
 					<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
-					<ShowContext
-						id={id}
-						kind={kind}
-						slug={slug}
-						name={name}
-						videoSlug={videoSlug}
-						status={watchStatus}
-						isOpen={moreOpened}
-						setOpen={setMoreOpened}
-						className={cn(
-							"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
-							"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-							moreOpened && "opacity-100",
-						)}
-						iconClassName="fill-slate-200 dark:fill-slate-200"
-					/>
+					{(highlighted || moreOpened) && (
+						<ShowContext
+							id={id}
+							kind={kind}
+							slug={slug}
+							name={name}
+							videoSlug={videoSlug}
+							status={watchStatus}
+							isOpen={moreOpened}
+							setOpen={setMoreOpened}
+							className={cn(
+								"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
+								"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+								moreOpened && "opacity-100",
+							)}
+							iconClassName="fill-slate-200 dark:fill-slate-200"
+						/>
+					)}
 				</PosterBackground>
 			</Animated.View>
 			{/* the caption makes room for the scaled up card */}

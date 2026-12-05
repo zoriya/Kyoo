@@ -25,6 +25,7 @@ import {
 	SubP,
 	ThumbnailBackground,
 	tooltip,
+	useHighlighted,
 } from "~/primitives";
 import { DownloadButton } from "~/ui/downloads/button";
 import { cn, displayRuntime } from "~/utils";
@@ -68,6 +69,7 @@ export const EntryLine = ({
 	videos: Entry["videos"];
 } & PressableProps) => {
 	const [moreOpened, setMoreOpened] = useState(false);
+	const [highlighted, highlight] = useHighlighted();
 	const { t } = useTranslation();
 	const [self, setSelf] = useState<ViewInstance | null>(null);
 	const [expand, setExpand] = useState<ViewInstance | null>(null);
@@ -78,6 +80,7 @@ export const EntryLine = ({
 			<Link
 				href={moreOpened ? undefined : href}
 				onLongPress={() => setMoreOpened(true)}
+				{...highlight}
 				disabled={Platform.isTV ? false : undefined}
 				ref={setSelf}
 				// @ts-expect-error tvos also accepts refs, not only node handles
@@ -175,19 +178,21 @@ export const EntryLine = ({
 								onSelectVideos={() => onSelectVideos?.(true)}
 								className="ml-2"
 							/>
-							<EntryContext
-								id={id}
-								kind={kind}
-								slug={slug}
-								serieSlug={serieSlug}
-								videoSlug={videos.length === 1 ? videos[0].slug : null}
-								isOpen={moreOpened}
-								setOpen={(v) => setMoreOpened(v)}
-								className={cn(
-									"ml-3 flex self-end focus-visible:opacity-100 native:hidden no-touch:opacity-0 group-highlighted:opacity-100",
-									moreOpened && "opacity-100",
-								)}
-							/>
+							{(highlighted || moreOpened) && (
+								<EntryContext
+									id={id}
+									kind={kind}
+									slug={slug}
+									serieSlug={serieSlug}
+									videoSlug={videos.length === 1 ? videos[0].slug : null}
+									isOpen={moreOpened}
+									setOpen={(v) => setMoreOpened(v)}
+									className={cn(
+										"ml-3 flex self-end opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+										moreOpened && "opacity-100",
+									)}
+								/>
+							)}
 						</View>
 					</View>
 					<CroppedText

@@ -11,6 +11,7 @@ import {
 	PosterBackground,
 	rem,
 	Skeleton,
+	useHighlighted,
 } from "~/primitives";
 import { DownloadedBadge } from "~/ui/downloads/button";
 import { cn } from "~/utils";
@@ -49,11 +50,13 @@ export const ItemList = ({
 	scrollSnapAlign?: "start" | "center" | "end";
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
+	const [highlighted, highlight] = useHighlighted();
 
 	return (
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
+			{...highlight}
 			className={cn(
 				"group m-1 mx-2 h-80 overflow-hidden rounded",
 				"ring-accent outline-0 focus-within:ring-3 highlighted:ring-3",
@@ -77,23 +80,25 @@ export const ItemList = ({
 						>
 							{name}
 						</Heading>
-						<ShowContext
-							id={id}
-							kind={kind}
-							slug={slug}
-							name={name}
-							videoSlug={videoSlug}
-							status={watchStatus}
-							isOpen={moreOpened}
-							setOpen={setMoreOpened}
-							className={cn(
-								"ml-4",
-								"bg-gray-800/70 highlighted:bg-gray-800",
-								"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-								moreOpened && "opacity-100",
-							)}
-							iconClassName="fill-slate-200 dark:fill-slate-200"
-						/>
+						{(highlighted || moreOpened) && (
+							<ShowContext
+								id={id}
+								kind={kind}
+								slug={slug}
+								name={name}
+								videoSlug={videoSlug}
+								status={watchStatus}
+								isOpen={moreOpened}
+								setOpen={setMoreOpened}
+								className={cn(
+									"ml-4",
+									"bg-gray-800/70 highlighted:bg-gray-800",
+									"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+									moreOpened && "opacity-100",
+								)}
+								iconClassName="fill-slate-200 dark:fill-slate-200"
+							/>
+						)}
 					</View>
 					{subtitle && (
 						<P className="mr-8 text-center text-slate-400">{subtitle}</P>
