@@ -158,6 +158,16 @@ export const showFilters: FilterDef = {
 		type: "int",
 	},
 	nextRefresh: { column: shows.nextRefresh, type: "date" },
+	externalId: {
+		// the provider is inlined (not a bind param) so postgres can use the `(external_id -> 'themoviedatabase' -> 0 ->> 'dataId')` indexes (show_tmdb_id...).
+		// the filter parser only allows letters in `externalId:xxx`, but we check anyways
+		column: (provider: string) => {
+			if (!/^[a-zA-Z]+$/.test(provider))
+				throw new KErrorT(`Invalid external id provider: '${provider}'.`);
+			return sql`(${shows.externalId} -> '${sql.raw(provider)}' -> 0 ->> 'dataId')`;
+		},
+		type: "string",
+	},
 	studios: {
 		column: db
 			.select({ slug: studios.slug })

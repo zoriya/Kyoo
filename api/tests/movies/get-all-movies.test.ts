@@ -46,6 +46,15 @@ describe("Get all movies", () => {
 			status: 422,
 		});
 	});
+	it("Filter by external id", async () => {
+		const [resp, body] = await getMovies({
+			filter: `externalId:themoviedatabase eq "${dune.externalId.themoviedatabase[0].dataId}" or externalId:tvdb eq "42"`,
+			langs: "en",
+		});
+
+		expectStatus(resp, body).toBe(200);
+		expect(body.items.map((x: Movie) => x.slug)).toEqual([dune.slug]);
+	});
 	it("Limit 2, default sort", async () => {
 		const [resp, body] = await getMovies({
 			limit: 2,
