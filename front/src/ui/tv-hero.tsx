@@ -203,6 +203,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 							)}
 							<View
 								className="absolute inset-0"
+								renderToHardwareTextureAndroid
 								style={{
 									backgroundImage: `linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
 								}}
@@ -212,6 +213,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 				})}
 				<View
 					className="absolute inset-0"
+					renderToHardwareTextureAndroid
 					style={{
 						backgroundImage:
 							"linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 80%)",
