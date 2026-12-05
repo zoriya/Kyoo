@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { type ComponentProps, useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated, {
 	css,
@@ -111,6 +111,7 @@ export const HeroTitle = ({
 	logoPosition = "left bottom",
 	nameClassName,
 	textClassName,
+	fill = false,
 }: {
 	name: string;
 	logo: KImage | null;
@@ -118,17 +119,19 @@ export const HeroTitle = ({
 	logoPosition?: ComponentProps<typeof Image>["contentPosition"];
 	nameClassName: string;
 	textClassName: string;
+	fill?: boolean;
 }) => {
 	const logoReady = useIsImageReady(logo);
 	const [status, setStatus] = useState<
 		"loading" | "late" | "loaded" | "failed"
 	>(logo ? "loading" : "failed");
+	const late = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => {
-		const timeout = setTimeout(
+		late.current = setTimeout(
 			() => setStatus((x) => (x === "loading" ? "late" : x)),
 			350,
 		);
-		return () => clearTimeout(timeout);
+		return () => clearTimeout(late.current);
 	}, []);
 	const [box, setBox] = useState<{ width: number; height: number }>();
 	const [ratio, setRatio] = useState<number>();
@@ -136,16 +139,21 @@ export const HeroTitle = ({
 
 	return (
 		<View
-			style={{
-				height:
-					status === "loaded" && box && ratio
-						? Math.min(box.height, box.width * ratio)
-						: nameHeight,
-			}}
+			className={cn(fill && "flex-1")}
+			style={
+				fill
+					? undefined
+					: {
+							height:
+								status === "loaded" && box && ratio
+									? Math.min(box.height, box.width * ratio)
+									: nameHeight,
+						}
+			}
 		>
 			{logo && logoReady && status !== "failed" && (
 				<Animated.View
-					onLayout={(e) => setBox(e.nativeEvent.layout)}
+					onLayout={fill ? undefined : (e) => setBox(e.nativeEvent.layout)}
 					className={logoClassName}
 					style={{
 						opacity: status === "loaded" ? 1 : 0,
@@ -161,16 +169,22 @@ export const HeroTitle = ({
 						contentPosition={logoPosition}
 						placeholder={null}
 						onLoad={(e) => {
-							setRatio(e.source.height / e.source.width);
+							clearTimeout(late.current);
+							if (!fill) setRatio(e.source.height / e.source.width);
 							setStatus("loaded");
 						}}
-						onError={() => setStatus("failed")}
+						onError={() => {
+							clearTimeout(late.current);
+							setStatus("failed");
+						}}
 						className="h-full w-full rounded-none bg-transparent"
 					/>
 				</Animated.View>
 			)}
 			<Animated.View
-				onLayout={(e) => setNameHeight(e.nativeEvent.layout.height)}
+				onLayout={
+					fill ? undefined : (e) => setNameHeight(e.nativeEvent.layout.height)
+				}
 				className={nameClassName}
 				style={{
 					opacity: status === "late" || status === "failed" ? 1 : 0,
@@ -207,6 +221,7 @@ export const HeroDetails = (item: HeroItem) => (
 				logoClassName="absolute bottom-0 left-0 h-26 w-95"
 				nameClassName="absolute inset-x-0 bottom-0"
 				textClassName="text-5xl"
+				fill
 			/>
 		</Animated.View>
 		{item.subtitle && (
