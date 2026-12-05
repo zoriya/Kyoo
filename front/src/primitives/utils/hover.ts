@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
 let preventHover = false;
@@ -35,4 +35,27 @@ export const isTouchDevice = () => {
 	if (Platform.OS !== "web") return true;
 	if (typeof window === "undefined") return false;
 	return document.body.classList.contains("noHover");
+};
+
+export const useHighlighted = () => {
+	const [hovered, setHovered] = useState(false);
+	const [focused, setFocused] = useState(false);
+	return [
+		hovered || focused,
+		{
+			// not onHoverIn/Out: nested pressables steal their parent's hover
+			onPointerEnter: () => setHovered(true),
+			onPointerLeave: () => setHovered(false),
+			onFocus: () => setFocused(true),
+			onBlur: (e: unknown) => {
+				// on web, focusing a child blurs its parent
+				const { currentTarget, relatedTarget } = e as {
+					currentTarget?: Element;
+					relatedTarget?: Node | null;
+				};
+				if (relatedTarget && currentTarget?.contains?.(relatedTarget)) return;
+				setFocused(false);
+			},
+		},
+	] as const;
 };

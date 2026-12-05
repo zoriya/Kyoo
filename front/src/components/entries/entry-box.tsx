@@ -20,6 +20,7 @@ import {
 	Skeleton,
 	SubP,
 	ThumbnailBackground,
+	useHighlighted,
 } from "~/primitives";
 import { DownloadedBadge } from "~/ui/downloads/button";
 import { cn } from "~/utils";
@@ -62,6 +63,7 @@ export const EntryBox = ({
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
 	const [focused, setFocused] = useState(false);
+	const [highlighted, highlight] = useHighlighted();
 	const { t } = useTranslation();
 
 	return (
@@ -71,11 +73,16 @@ export const EntryBox = ({
 			onLongPress={() => setMoreOpened(true)}
 			// android can't focus disabled views
 			disabled={false}
+			{...highlight}
 			onFocus={(e) => {
 				setFocused(true);
+				highlight.onFocus();
 				onFocus?.(e);
 			}}
-			onBlur={() => setFocused(false)}
+			onBlur={(e) => {
+				setFocused(false);
+				highlight.onBlur(e);
+			}}
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
 				"group w-87.5 items-center p-1 outline-0 tv:w-72",
@@ -127,21 +134,23 @@ export const EntryBox = ({
 						videoIds={videos.map((x) => x.id)}
 						className="top-0 left-0 m-1"
 					/>
-					<EntryContext
-						id={id}
-						kind={kind}
-						slug={slug}
-						serieSlug={serieSlug}
-						videoSlug={videos.length === 1 ? videos[0].slug : null}
-						isOpen={moreOpened}
-						setOpen={setMoreOpened}
-						className={cn(
-							"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
-							"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-							moreOpened && "opacity-100",
-						)}
-						iconClassName="fill-slate-200 dark:fill-slate-200"
-					/>
+					{(highlighted || moreOpened) && (
+						<EntryContext
+							id={id}
+							kind={kind}
+							slug={slug}
+							serieSlug={serieSlug}
+							videoSlug={videos.length === 1 ? videos[0].slug : null}
+							isOpen={moreOpened}
+							setOpen={setMoreOpened}
+							className={cn(
+								"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
+								"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+								moreOpened && "opacity-100",
+							)}
+							iconClassName="fill-slate-200 dark:fill-slate-200"
+						/>
+					)}
 				</ThumbnailBackground>
 			</Animated.View>
 			{/* the caption makes room for the scaled up card */}
