@@ -124,6 +124,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 							logoClassName="absolute bottom-0 left-0 h-26 w-95"
 							nameClassName="absolute inset-x-0 bottom-0"
 							textClassName="text-5xl"
+							fill
 						/>
 					)}
 				</Animated.View>
