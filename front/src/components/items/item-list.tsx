@@ -11,7 +11,6 @@ import {
 	PosterBackground,
 	rem,
 	Skeleton,
-	useHighlighted,
 } from "~/primitives";
 import { DownloadedBadge } from "~/ui/downloads/button";
 import { cn } from "~/utils";
@@ -48,13 +47,11 @@ export const ItemList = ({
 	scrollSnapAlign?: "start" | "center" | "end";
 }) => {
 	const [moreOpened, setMoreOpened] = useState(false);
-	const [highlighted, highlight] = useHighlighted();
 
 	return (
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
-			{...highlight}
 			className={cn(
 				"group m-1 mx-2 h-80 overflow-hidden rounded",
 				"ring-accent outline-0 focus-within:ring-3 highlighted:ring-3",
@@ -79,7 +76,7 @@ export const ItemList = ({
 							{name}
 						</Heading>
 						{/* the menu is in the layout flow, mounting it on hover shifts the text on web */}
-						{(Platform.OS === "web" || highlighted || moreOpened) && (
+						{(Platform.OS === "web" || moreOpened) && (
 							<ShowContext
 								id={id}
 								kind={kind}

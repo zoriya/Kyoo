@@ -25,7 +25,6 @@ import {
 	SubP,
 	ThumbnailBackground,
 	tooltip,
-	useHighlighted,
 } from "~/primitives";
 import { DownloadButton } from "~/ui/downloads/button";
 import { cn, displayRuntime } from "~/utils";
@@ -69,7 +68,6 @@ export const EntryLine = ({
 	videos: Entry["videos"];
 } & PressableProps) => {
 	const [moreOpened, setMoreOpened] = useState(false);
-	const [highlighted, highlight] = useHighlighted();
 	const { t } = useTranslation();
 	const [self, setSelf] = useState<ViewInstance | null>(null);
 	const [expand, setExpand] = useState<ViewInstance | null>(null);
@@ -80,7 +78,6 @@ export const EntryLine = ({
 			<Link
 				href={moreOpened ? undefined : href}
 				onLongPress={() => setMoreOpened(true)}
-				{...highlight}
 				disabled={Platform.isTV ? false : undefined}
 				ref={setSelf}
 				// @ts-expect-error tvos also accepts refs, not only node handles
@@ -179,7 +176,7 @@ export const EntryLine = ({
 								className="ml-2"
 							/>
 							{/* the menu is in the layout flow, mounting it on hover shifts the text on web */}
-							{(Platform.OS === "web" || highlighted || moreOpened) && (
+							{(Platform.OS === "web" || moreOpened) && (
 								<EntryContext
 									id={id}
 									kind={kind}

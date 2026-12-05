@@ -134,7 +134,7 @@ export const EntryBox = ({
 						videoIds={videos.map((x) => x.id)}
 						className="top-0 left-0 m-1"
 					/>
-					{(highlighted || moreOpened) && (
+					{(moreOpened || (highlighted && Platform.OS === "web")) && (
 						<EntryContext
 							id={id}
 							kind={kind}
