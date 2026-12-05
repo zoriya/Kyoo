@@ -6,7 +6,7 @@ import { rem, useBreakpointMap } from "~/primitives";
 export const CardRow = <Data,>(
 	props: ComponentProps<typeof InfiniteFetch<Data>>,
 ) => {
-	const { gap } = useBreakpointMap(props.layout);
+	const { gap, size } = useBreakpointMap(props.layout);
 
 	if (!Platform.isTV) return <InfiniteFetch {...props} />;
 
@@ -16,6 +16,7 @@ export const CardRow = <Data,>(
 		<InfiniteFetch
 			{...props}
 			snapToAlignment="item"
+			drawDistance={size / 2}
 			scrollAnimationDuration={300}
 			contentContainerStyle={{ paddingLeft: start }}
 			Render={(p) => (
