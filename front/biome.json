@@ -2,7 +2,7 @@
 	"root": false,
 	"extends": "//",
 	"files": {
-		"includes": ["**", "!public", "!.expo", "!dist"]
+		"includes": ["**", "!public", "!.expo", "!dist", "!uniwind-types.d.ts"]
 	},
 	"tailwind": {
 		"stylesheet": "./src/global.css"

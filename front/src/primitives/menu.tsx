@@ -11,7 +11,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Pressable, ScrollView } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView } from "react-native";
 import Animated from "react-native-reanimated";
 import type { SvgProps } from "react-native-svg";
 import { Portal } from "react-native-teleport";
@@ -42,11 +42,14 @@ const Menu = <AsProps,>({
 	isOpen: outerOpen,
 	setOpen: outerSetOpen,
 	title,
+	scroll,
 	...props
 }: {
 	Trigger: ComponentType<AsProps>;
 	children?: ReactNode | ReactNode[] | null | (() => ReactNode);
 	title?: string;
+	// `false` when the children bring their own list to fill the sheet
+	scroll?: boolean;
 	onMenuOpen?: () => void;
 	onMenuClose?: () => void;
 	isOpen?: boolean;
@@ -73,17 +76,14 @@ const Menu = <AsProps,>({
 	return (
 		<>
 			<Trigger
-				// need to use onPressIn due to:
-				//  https://github.com/react-navigation/react-navigation/issues/12274
-				//  https://github.com/react-navigation/react-navigation/issues/12667
-				onPressIn={() => {
+				onPress={() => {
 					setOpen(true);
 				}}
 				{...(props as AsProps)}
 			/>
 			{isOpen && (
 				<Portal hostName="root">
-					<MenuSheet close={() => setOpen(false)} title={title}>
+					<MenuSheet close={() => setOpen(false)} title={title} scroll={scroll}>
 						{children}
 					</MenuSheet>
 				</Portal>
@@ -95,10 +95,14 @@ const Menu = <AsProps,>({
 const MenuSheet = ({
 	close,
 	title,
+	nested,
+	scroll = true,
 	children,
 }: {
 	close: () => void;
 	title?: string;
+	nested?: boolean;
+	scroll?: boolean;
 	children?: ReactNode | ReactNode[] | null | (() => ReactNode);
 }) => {
 	const [sub, setSub] = useState<{
@@ -119,12 +123,16 @@ const MenuSheet = ({
 			<Pressable
 				onPress={close}
 				tabIndex={-1}
-				className="absolute inset-0 flex-1 bg-transparent"
+				className={cn(
+					"absolute inset-0 flex-1 bg-transparent",
+					!nested && "bg-black/50",
+				)}
 			/>
 			<Animated.View
 				className={cn(
-					"absolute bottom-0 w-full self-center bg-popover px-safe pb-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0",
-					"mt-20 max-h-[80vh] rounded-t-4xl pt-8",
+					"absolute bottom-0 w-full self-center bg-white px-safe pb-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0 dark:bg-background",
+					"mt-20 rounded-t-4xl pt-8",
+					scroll ? "max-h-[80vh]" : "h-[80vh] xl:h-auto",
 					"xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:max-w-xl xl:rounded-l-4xl xl:rounded-tr-none xl:pt-safe-offset-10 xl:pr-safe",
 				)}
 				style={{
@@ -138,14 +146,29 @@ const MenuSheet = ({
 					transitionTimingFunction: "ease-out",
 				}}
 			>
-				<FocusTrap onBack={close} className="shrink">
-					{title && <MenuTitle text={title} />}
-					<ScrollView snapToAlignment="item">
-						{typeof children === "function" ? children() : children}
-					</ScrollView>
-				</FocusTrap>
+				<KeyboardAvoidingView
+					behavior="padding"
+					className={scroll ? "shrink" : "flex-1"}
+				>
+					<FocusTrap onBack={close} className={scroll ? "shrink" : "flex-1"}>
+						{title && <MenuTitle text={title} />}
+						{scroll ? (
+							<ScrollView snapToAlignment="item">
+								{typeof children === "function" ? children() : children}
+							</ScrollView>
+						) : typeof children === "function" ? (
+							children()
+						) : (
+							children
+						)}
+					</FocusTrap>
+				</KeyboardAvoidingView>
 			</Animated.View>
-			{sub && <MenuSheet close={close}>{sub.children}</MenuSheet>}
+			{sub && (
+				<MenuSheet close={close} nested>
+					{sub.children}
+				</MenuSheet>
+			)}
 		</MenuContext.Provider>
 	);
 };
