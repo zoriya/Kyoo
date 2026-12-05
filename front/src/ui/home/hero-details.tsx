@@ -152,14 +152,9 @@ export const HeroTitle = ({
 			}
 		>
 			{logo && logoReady && status !== "failed" && (
-				<Animated.View
+				<View
 					onLayout={fill ? undefined : (e) => setBox(e.nativeEvent.layout)}
 					className={logoClassName}
-					style={{
-						opacity: status === "loaded" ? 1 : 0,
-						transitionProperty: "opacity",
-						transitionDuration: "240ms",
-					}}
 				>
 					<Image
 						src={logo}
@@ -168,8 +163,10 @@ export const HeroTitle = ({
 						contentFit="contain"
 						contentPosition={logoPosition}
 						placeholder={null}
+						transition={{ duration: 240, effect: "cross-dissolve" }}
 						onLoad={(e) => {
 							clearTimeout(late.current);
+							if (fill && status === "loading") return;
 							if (!fill) setRatio(e.source.height / e.source.width);
 							setStatus("loaded");
 						}}
@@ -179,7 +176,7 @@ export const HeroTitle = ({
 						}}
 						className="h-full w-full rounded-none bg-transparent"
 					/>
-				</Animated.View>
+				</View>
 			)}
 			<Animated.View
 				onLayout={
