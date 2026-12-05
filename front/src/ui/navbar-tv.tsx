@@ -218,7 +218,7 @@ const RailItem = ({
 				numberOfLines={1}
 				style={{ width: expandedWidth - collapsedWidth, flexShrink: 0 }}
 				className={cn(
-					"font-headers text-lg text-slate-200 dark:text-slate-200",
+					"pl-1 font-headers text-lg text-slate-200 dark:text-slate-200",
 					small && "text-sm",
 				)}
 			>
