@@ -134,6 +134,14 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('front/bun.lock') }}
           restore-keys: gradle-${{ runner.os }}-
 
+      - name: Raise Gradle memory
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError
+          kotlin.daemon.jvmargs=-Xmx2g
+          EOF
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 

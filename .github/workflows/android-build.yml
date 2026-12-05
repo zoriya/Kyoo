@@ -100,8 +100,17 @@ jobs:
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1
         with:
-          key: ccache-android-${{ matrix.variant }}
+          key: ccache-android-${{ matrix.variant }}${{ inputs.tv && '-tv' || '' }}
           max-size: 1G
+          evict-old-files: job
+
+      - name: Raise Gradle memory
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError
+          kotlin.daemon.jvmargs=-Xmx2g
+          EOF
 
       - name: Cache bun install
         uses: actions/cache@v6
@@ -149,9 +158,12 @@ jobs:
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          # the ndk gets installed during the build, so its mtime changes every run
+          CCACHE_COMPILERCHECK: content
         run: |
           if [ "${{ matrix.variant }}" = "development" ]; then
-            ./gradlew :app:assembleDebug --build-cache --stacktrace
+            ./gradlew :app:assembleDebug --build-cache --stacktrace \
+              -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
           else
             ./gradlew :app:assembleRelease --build-cache --stacktrace \
               -PreactNativeArchitectures=armeabi-v7a,arm64-v8a

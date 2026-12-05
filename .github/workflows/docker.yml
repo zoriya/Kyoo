@@ -107,8 +107,9 @@ jobs:
             VERSION=0.0.0
           push: ${{env.SHOULD_PUSH}}
           tags: ${{steps.meta.outputs.tags}}
-          cache-from: type=gha,scope=${{ matrix.label }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.label }}
+          # keep layers out of the gha cache: they evicted the android gradle/ccache caches
+          cache-from: type=registry,ref=ghcr.io/${{ matrix.image }}:buildcache
+          cache-to: ${{ env.SHOULD_PUSH == 'true' && format('type=registry,ref=ghcr.io/{0}:buildcache,mode=max', matrix.image) || '' }}
 
       - name: Sync README.MD
         if: env.SHOULD_PUSH == 'true' && env.DOCKERHUB_ENABLED == 'true'
