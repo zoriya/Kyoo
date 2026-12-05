@@ -89,7 +89,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 	<>
 		{item.brand && (
 			<Animated.View
-				entering={riseTitle}
+				style={riseTitle}
 				exiting={textOut}
 				className="absolute top-12 left-10 h-18 w-75"
 			>
@@ -108,12 +108,12 @@ const DetailsHeroItem = (item: DetailsItem) => (
 			className={cn("absolute left-10 w-150", item.brand ? "top-34" : "top-12")}
 		>
 			{item.chip && (
-				<Animated.View entering={riseTitle}>
+				<Animated.View style={riseTitle}>
 					<HeroChip text={item.chip} />
 				</Animated.View>
 			)}
 			{item.eyebrow && (
-				<Animated.View entering={riseTitle}>
+				<Animated.View style={riseTitle}>
 					<P className="font-headers text-xs font-semibold tracking-widest text-slate-300 uppercase dark:text-slate-300">
 						{item.eyebrow}
 					</P>
@@ -121,7 +121,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 			)}
 			{item.name && (
 				<Animated.View
-					entering={riseTitle}
+					style={riseTitle}
 					className={item.brand ? "mt-1" : "h-26 justify-end"}
 				>
 					{item.brand ? (
@@ -143,7 +143,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 				</Animated.View>
 			)}
 			{item.subtitle && (
-				<Animated.View entering={riseMeta}>
+				<Animated.View style={riseMeta}>
 					<P
 						numberOfLines={1}
 						className={cn(
@@ -156,7 +156,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 				</Animated.View>
 			)}
 			{item.tagline && (
-				<Animated.View entering={riseTagline}>
+				<Animated.View style={riseTagline}>
 					<P
 						numberOfLines={1}
 						className="mt-1.5 text-slate-300 italic dark:text-slate-300"
@@ -165,7 +165,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 					</P>
 				</Animated.View>
 			)}
-			<Animated.View entering={riseDescription}>
+			<Animated.View style={riseDescription}>
 				<P
 					numberOfLines={item.brand || item.chip ? 2 : 3}
 					className="mt-2 text-xl text-slate-300 dark:text-slate-300"

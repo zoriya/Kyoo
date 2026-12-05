@@ -13,9 +13,11 @@ import {
 } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import Animated, {
+	type CSSAnimationProperties,
+	css,
+	cubicBezier,
 	Easing,
 	FadeOut,
-	Keyframe,
 	LinearTransition,
 } from "react-native-reanimated";
 import type { KImage } from "~/models";
@@ -55,10 +57,11 @@ const tint = (hash: string | undefined, light = 0.15) => {
 	return [r, g, b].map((x) => Math.round(x * 255));
 };
 
-const backdropIn = new Keyframe({
-	0: { opacity: 0 },
-	100: { opacity: 1, easing: Easing.bezier(0.33, 0, 0.2, 1) },
-}).duration(520);
+const backdropIn = {
+	animationName: css.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } }),
+	animationDuration: 520,
+	animationTimingFunction: cubicBezier(0.33, 0, 0.2, 1),
+} satisfies CSSAnimationProperties;
 
 const slide = LinearTransition.duration(380).easing(
 	Easing.bezier(0.25, 0.8, 0.25, 1),
@@ -180,11 +183,12 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 					return (
 						<Animated.View
 							key={key}
-							entering={backdropIn}
 							exiting={FadeOut.duration(300)}
 							className="absolute inset-0"
 							style={
-								!item.thumbnail && { backgroundColor: `rgb(${r}, ${g}, ${b})` }
+								item.thumbnail
+									? backdropIn
+									: { ...backdropIn, backgroundColor: `rgb(${r}, ${g}, ${b})` }
 							}
 						>
 							{item.thumbnail && (

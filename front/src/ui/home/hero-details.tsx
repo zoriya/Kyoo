@@ -1,7 +1,13 @@
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import Animated, { Easing, Keyframe } from "react-native-reanimated";
+import Animated, {
+	type CSSAnimationProperties,
+	css,
+	cubicBezier,
+	Easing,
+	Keyframe,
+} from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
@@ -27,19 +33,23 @@ export const textOut = new Keyframe({
 		easing: Easing.bezier(0.42, 0, 1, 1),
 	},
 }).duration(140);
+// css animations instead of entering keyframes: their opacity/transform are
+// applied directly on the native view instead of committing the whole tree
+// on each frame
+const rise = css.keyframes({
+	from: { opacity: 0, transform: [{ translateY: 14 }] },
+	to: { opacity: 1, transform: [{ translateY: 0 }] },
+});
 export const [riseTitle, riseMeta, riseTagline, riseDescription] = [
 	80, 130, 180, 230,
-].map((delay) =>
-	new Keyframe({
-		0: { opacity: 0, transform: [{ translateY: 14 }] },
-		100: {
-			opacity: 1,
-			transform: [{ translateY: 0 }],
-			easing: Easing.bezier(0.16, 1, 0.3, 1),
-		},
-	})
-		.duration(380)
-		.delay(delay),
+].map(
+	(delay): CSSAnimationProperties => ({
+		animationName: rise,
+		animationDuration: 380,
+		animationDelay: delay,
+		animationTimingFunction: cubicBezier(0.16, 1, 0.3, 1),
+		animationFillMode: "backwards",
+	}),
 );
 
 export const HeroTitle = ({
@@ -134,7 +144,7 @@ export const HeroDetails = (item: HeroItem) => (
 		exiting={textOut}
 		className="absolute top-12 left-10 w-150"
 	>
-		<Animated.View entering={riseTitle} className="h-26 justify-end">
+		<Animated.View style={riseTitle} className="h-26 justify-end">
 			<HeroTitle
 				name={item.name}
 				logo={item.logo}
@@ -144,7 +154,7 @@ export const HeroDetails = (item: HeroItem) => (
 			/>
 		</Animated.View>
 		{item.subtitle && (
-			<Animated.View entering={riseMeta}>
+			<Animated.View style={riseMeta}>
 				<P
 					numberOfLines={1}
 					className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
@@ -154,7 +164,7 @@ export const HeroDetails = (item: HeroItem) => (
 			</Animated.View>
 		)}
 		{item.tagline && (
-			<Animated.View entering={riseTagline}>
+			<Animated.View style={riseTagline}>
 				<P
 					numberOfLines={1}
 					className="mt-1.5 text-slate-300 italic dark:text-slate-300"
@@ -163,7 +173,7 @@ export const HeroDetails = (item: HeroItem) => (
 				</P>
 			</Animated.View>
 		)}
-		<Animated.View entering={riseDescription}>
+		<Animated.View style={riseDescription}>
 			<P
 				numberOfLines={3}
 				className="mt-2 text-xl text-slate-300 dark:text-slate-300"
