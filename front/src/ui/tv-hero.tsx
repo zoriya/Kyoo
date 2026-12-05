@@ -153,6 +153,9 @@ const HeroLayer = memo(
 		return (
 			<Animated.View
 				className="absolute inset-0"
+				// faded as a whole, the image would show through its gradients otherwise
+				needsOffscreenAlphaCompositing
+				renderToHardwareTextureAndroid
 				// hidden until its image is there, it would fade in through a flat color
 				style={!loaded ? { opacity: 0 } : leaving ? backdropOut : backdropIn}
 			>
@@ -175,7 +178,6 @@ const HeroLayer = memo(
 				</ImageBackground>
 				<View
 					className="absolute inset-0"
-					renderToHardwareTextureAndroid
 					style={{
 						backgroundImage: `linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
 					}}

@@ -30,6 +30,7 @@ export const Image = ({
 	contentFit?: "cover" | "contain";
 	contentPosition?: ImageProps["contentPosition"];
 	placeholder?: ImageProps["placeholder"];
+	transition?: ImageProps["transition"];
 	onLoad?: ImageProps["onLoad"];
 	onError?: ImageProps["onError"];
 }) => {
