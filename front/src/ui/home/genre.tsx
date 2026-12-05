@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { ItemGrid, itemMap } from "~/components/items";
 import type { QueryIdentifier } from "~/data";
 import { type Genre, Show } from "~/models";
@@ -19,7 +19,11 @@ export const Header = ({
 	children?: ReactNode;
 }) => {
 	return (
-		<View scrollSnapOffset={fadeHeight}>
+		<View
+			scrollSnapOffset={fadeHeight}
+			// rows are mostly static, drawn from a texture they cost a single quad
+			renderToHardwareTextureAndroid={Platform.isTV}
+		>
 			<H3 className="m-2 flex-row justify-between px-1 tv:mb-0 tv:ml-9">
 				{title}
 			</H3>
