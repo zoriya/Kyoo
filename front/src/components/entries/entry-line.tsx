@@ -1,3 +1,4 @@
+import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
 import MultipleVideos from "@material-symbols/svg-400/rounded/subscriptions-fill.svg";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -99,8 +100,17 @@ export const EntryLine = ({
 						"ring-accent group-highlighted:ring-3",
 					)}
 				>
-					{(watchedPercent ?? 0) > 0 && (
-						<ItemProgress watchPercent={watchedPercent ?? 100} />
+					{(watchedPercent ?? 0) >= 100 ? (
+						<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
+							<Icon
+								icon={Check}
+								className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
+							/>
+						</View>
+					) : (
+						(watchedPercent ?? 0) > 0 && (
+							<ItemProgress watchPercent={watchedPercent ?? 0} />
+						)
 					)}
 				</ThumbnailBackground>
 				<View className="m-1 mx-2 flex-1">
