@@ -346,7 +346,6 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 					}}
 				/>
 				<Animated.View
-					layout={slide}
 					// the rail is drawn over the page, keep the content out of it
 					className={cn(showHeader ? headerClassName : "h-80", rail && "ml-18")}
 				>
