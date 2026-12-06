@@ -71,6 +71,13 @@ export const ItemGrid = ({
 	useEffect(() => {
 		if (focused) onFocus?.();
 	}, [focused, onFocus]);
+	// the focused card overflows its texture, wait for it to shrink back
+	const [layered, setLayered] = useState(true);
+	useEffect(() => {
+		if (focused) return;
+		const timeout = setTimeout(() => setLayered(true), 180);
+		return () => clearTimeout(timeout);
+	}, [focused]);
 
 	return (
 		<Link
@@ -79,6 +86,7 @@ export const ItemGrid = ({
 			{...highlight}
 			onFocus={() => {
 				setFocused(true);
+				setLayered(false);
 				highlight.onFocus();
 			}}
 			onBlur={(e) => {
@@ -86,6 +94,7 @@ export const ItemGrid = ({
 				highlight.onBlur(e);
 			}}
 			{...(Platform.isTV && { android_ripple: undefined })}
+			renderToHardwareTextureAndroid={Platform.isTV && layered}
 			className={cn(
 				"group items-center p-1 outline-0",
 				horizontal && "h-full w-50 tv:w-32",
