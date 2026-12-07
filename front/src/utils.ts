@@ -22,12 +22,14 @@ export function getServerData(key: string): any {
 	return key;
 }
 
-export const useQueryState = <S>(key: string, initial: S) => {
-	const params = useLocalSearchParams();
-	const global = useGlobalSearchParams();
+const useParamState = <S>(
+	params: Record<string, unknown>,
+	key: string,
+	initial: S,
+) => {
 	const router = useRouter();
 
-	const state = (params[key] as S) ?? (global[key] as S) ?? initial;
+	const state = (params[key] as S) ?? initial;
 	const update = useCallback(
 		(val: S | ((old: S) => S)) => {
 			router.setParams({ [key]: val } as any);
@@ -36,6 +38,12 @@ export const useQueryState = <S>(key: string, initial: S) => {
 	);
 	return [state, update] as const;
 };
+
+export const useQueryState = <S>(key: string, initial: S) =>
+	useParamState(useLocalSearchParams(), key, initial);
+
+export const useGlobalQueryState = <S>(key: string, initial: S) =>
+	useParamState(useGlobalSearchParams(), key, initial);
 
 export const getDisplayDate = ({
 	startAir,
