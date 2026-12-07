@@ -60,6 +60,6 @@ VerticalRecommended.query = (): QueryIdentifier<Show> => ({
 	path: ["api", "shows"],
 	params: {
 		sort: "random",
-		limit: Platform.isTV ? 10 : 3,
+		limit: Platform.isTV ? 20 : 3,
 	},
 });

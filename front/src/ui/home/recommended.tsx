@@ -129,7 +129,7 @@ Recommended.query = (): QueryIdentifier<Show> => ({
 	path: ["api", "shows"],
 	params: {
 		sort: "random",
-		limit: Platform.isTV ? 10 : itemCount,
+		limit: Platform.isTV ? 20 : itemCount,
 		with: ["firstEntry"],
 	},
 });
