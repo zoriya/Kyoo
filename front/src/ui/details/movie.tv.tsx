@@ -1,3 +1,4 @@
+import { Delayed } from "~/primitives";
 import { useQueryState } from "~/utils";
 import { TvDetails } from "./tv";
 import { AboutSection, CastSection, PartOfSection } from "./tv-sections";
@@ -10,8 +11,10 @@ export const MovieDetails = () => {
 				movie.kind === "movie" && (
 					<>
 						<CastSection kind="movie" show={movie} />
-						<PartOfSection show={movie} />
-						<AboutSection show={movie} />
+						<Delayed delay={600}>
+							<PartOfSection show={movie} />
+							<AboutSection show={movie} />
+						</Delayed>
 					</>
 				)
 			}

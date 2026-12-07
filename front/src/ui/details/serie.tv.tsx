@@ -1,3 +1,4 @@
+import { Delayed } from "~/primitives";
 import { useQueryState } from "~/utils";
 import { DetailsRow, TvDetails } from "./tv";
 import { SeasonsRow } from "./tv-seasons";
@@ -13,9 +14,11 @@ export const SerieDetails = () => {
 						<DetailsRow>
 							<SeasonsRow serie={serie} />
 						</DetailsRow>
-						<CastSection kind="serie" show={serie} />
-						<PartOfSection show={serie} />
-						<AboutSection show={serie} />
+						<Delayed delay={600}>
+							<CastSection kind="serie" show={serie} />
+							<PartOfSection show={serie} />
+							<AboutSection show={serie} />
+						</Delayed>
 					</>
 				)
 			}
