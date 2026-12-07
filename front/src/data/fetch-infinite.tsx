@@ -134,7 +134,9 @@ export const InfiniteView = <Data, Type extends string = string>({
 					? () => fetchNextPage()
 					: undefined
 			}
-			onEndReachedThreshold={0.5}
+			onEndReachedThreshold={
+				Platform.isTV && layout.layout !== "horizontal" ? 3 : 0.5
+			}
 			onRefresh={layout.layout !== "horizontal" ? refetch : undefined}
 			refreshing={isRefetching}
 			ListHeaderComponent={Header}
