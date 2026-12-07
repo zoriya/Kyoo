@@ -17,6 +17,7 @@ import {
 	many1,
 	map,
 	maybe,
+	not,
 	or,
 	qthen,
 	recover,
@@ -49,18 +50,6 @@ function t<T>(parser: Parjser<T>): Parjser<T> {
 	return parser.pipe(thenq(string(" ").pipe(many())));
 }
 
-const enumP = t(
-	charWhere(
-		(x) =>
-			isLetter(x) ||
-			x === "-" || {
-				reason: "Expected a letter or a `-`",
-			},
-	)
-		.pipe(many1(), stringify())
-		.expects("an enum value"),
-);
-
 const property = t(
 	letter().pipe(
 		many1(),
@@ -76,7 +65,17 @@ const property = t(
 	),
 ).expects("a property");
 
-const numberVal = t(
+// a value must end on a token boundary, else `a-1-pictures` would parse as the
+// enum `a-` and fail on `1-pictures` instead of falling back to a string.
+// the failure is soft so the `or` below backtracks to the next kind of value.
+function v<T>(parser: Parjser<T>): Parjser<T> {
+	return parser.pipe(
+		thenq(noCharOf(" )").pipe(not())),
+		recover(() => ({ kind: "Soft" })),
+	);
+}
+
+const numberVal = v(
 	float().pipe(
 		map((f) => ({
 			type: Number.isInteger(f) ? ("int" as const) : ("float" as const),
@@ -84,7 +83,7 @@ const numberVal = t(
 		})),
 	),
 );
-const dateVal = t(
+const dateVal = v(
 	digit(10).pipe(
 		exactly(4),
 		stringify(),
@@ -99,22 +98,35 @@ const dateVal = t(
 		})),
 	),
 ).expects("a date");
-const strVal = t(noCharOf('"').pipe(many1(), stringify(), between('"'))).pipe(
-	or(
-		noCharOf("'").pipe(many1(), stringify(), between("'")),
-		noCharOf(" ").pipe(many1(), stringify()),
+const enumVal = v(
+	charWhere(
+		(x) =>
+			isLetter(x) ||
+			x === "-" || {
+				reason: "Expected a letter or a `-`",
+			},
+	).pipe(
+		many1(),
+		stringify(),
+		map((e) => ({ type: "enum" as const, value: e })),
 	),
-	map((s) => ({ type: "string" as const, value: s })),
-);
-const enumVal = enumP.pipe(map((e) => ({ type: "enum" as const, value: e })));
-const value = dateVal
-
+).expects("an enum value");
+const strVal = noCharOf('"')
 	.pipe(
-		// until we get the `-` character, this could be an int or a float.
-		recover(() => ({ kind: "Soft" })),
-		or(numberVal, enumVal, strVal),
+		many1(),
+		stringify(),
+		between('"'),
+		or(
+			noCharOf("'").pipe(many1(), stringify(), between("'")),
+			noCharOf(" )").pipe(many1(), stringify()),
+		),
+		map((s) => ({ type: "string" as const, value: s })),
 	)
-	.expects("a valid value");
+	.expects("a string");
+const value = t(
+	// until we get the `-` character, this could be an int or a float.
+	dateVal.pipe(or(numberVal, enumVal, strVal)),
+).expects("a valid value");
 
 const operator = t(anyStringOf(...operators)).expects("an operator");
 
@@ -156,11 +168,11 @@ export const expression = expr.pipe(
 	),
 );
 
-const not = t(string("not")).pipe(
+const notExpr = t(string("not")).pipe(
 	qthen(expr),
 	map((expression) => ({ type: "not" as const, expression })),
 );
 
 const brackets = t(expression.pipe(between("(", ")")));
 
-expr.init(not.pipe(or(brackets, operation)));
+expr.init(notExpr.pipe(or(brackets, operation)));

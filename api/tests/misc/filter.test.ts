@@ -226,4 +226,32 @@ describe("Parse filter", () => {
 		const ret = parse("(rating lt 10) or (rating gt 20)");
 		expect(ret).toMatchObject({ ok: true, value: { type: "or" } });
 	});
+	it("Handle slugs with digits", () => {
+		const ret = parse(
+			"studios has a-1-pictures and studios has 1st-place and (staff has a-2)",
+		);
+		expect(ret).toMatchObject({
+			ok: true,
+			value: {
+				type: "and",
+				lhs: {
+					type: "and",
+					lhs: { value: { type: "string", value: "a-1-pictures" } },
+					rhs: { value: { type: "string", value: "1st-place" } },
+				},
+				rhs: { value: { type: "string", value: "a-2" } },
+			},
+		});
+	});
+	it("Handle unquoted strings before an operator", () => {
+		const ret = parse("name eq foo.bar and rating gt 10");
+		expect(ret).toMatchObject({
+			ok: true,
+			value: {
+				type: "and",
+				lhs: { value: { type: "string", value: "foo.bar" } },
+				rhs: { value: { type: "int", value: 10 } },
+			},
+		});
+	});
 });
