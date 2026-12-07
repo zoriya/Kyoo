@@ -17,9 +17,10 @@ import { Rating } from "~/components/rating";
 import { useDLE } from "~/data";
 import type { KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import { Button, FocusGroup, Icon, Link, P, rem } from "~/primitives";
+import { Button, FocusGroup, Link, P, rem } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import {
+	HeroChip,
 	type HeroItem,
 	HeroTitle,
 	riseDescription,
@@ -70,21 +71,6 @@ export const detailsHero = (
 	};
 };
 
-const HeroChip = ({ text }: { text: string }) => (
-	<View className="mb-2.5 flex-row items-center self-start rounded-full bg-slate-50/15 py-1 pr-3 pl-2">
-		<Icon
-			icon={VideoLibrary}
-			className="mr-1.5 h-4 w-4 fill-slate-50 dark:fill-slate-50"
-		/>
-		<P
-			numberOfLines={1}
-			className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50"
-		>
-			{text}
-		</P>
-	</View>
-);
-
 const DetailsHeroItem = (item: DetailsItem) => (
 	<>
 		{item.brand && (
@@ -109,7 +95,7 @@ const DetailsHeroItem = (item: DetailsItem) => (
 		>
 			{item.chip && (
 				<Animated.View style={riseTitle}>
-					<HeroChip text={item.chip} />
+					<HeroChip icon={VideoLibrary} text={item.chip} />
 				</Animated.View>
 			)}
 			{item.eyebrow && (
@@ -241,7 +227,9 @@ const DetailsHeader = ({
 
 	return (
 		<View>
-			{show.kind === "collection" && <HeroChip text={t("show.collection")} />}
+			{show.kind === "collection" && (
+				<HeroChip icon={VideoLibrary} text={t("show.collection")} />
+			)}
 			<HeroTitle
 				key={item.id}
 				name={item.name}

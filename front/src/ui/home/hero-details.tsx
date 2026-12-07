@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, {
 	type CSSAnimationProperties,
@@ -11,7 +11,7 @@ import Animated, {
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
-import { Image, P } from "~/primitives";
+import { Icon, Image, P } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
 import { cn, getDisplayDate } from "~/utils";
 
@@ -50,6 +50,59 @@ export const [riseTitle, riseMeta, riseTagline, riseDescription] = [
 		animationTimingFunction: cubicBezier(0.16, 1, 0.3, 1),
 		animationFillMode: "backwards",
 	}),
+);
+
+export const HeroChip = ({
+	text,
+	icon,
+	image,
+	className,
+	textClassName,
+	iconClassName,
+}: {
+	text: string;
+	icon?: ComponentProps<typeof Icon>["icon"];
+	image?: KImage | null;
+	className?: string;
+	textClassName?: string;
+	iconClassName?: string;
+}) => (
+	<View
+		className={cn(
+			"mb-2.5 flex-row items-center self-start rounded-full bg-slate-50/15 py-1 pr-3 pl-2",
+			!icon && !image && "pl-3",
+			className,
+		)}
+	>
+		{image ? (
+			<Image
+				src={image}
+				quality="low"
+				alt=""
+				contentPosition={{ top: "15%", left: "50%" }}
+				className="-my-0.5 mr-1.5 -ml-1 h-5 w-5 rounded-full"
+			/>
+		) : (
+			icon && (
+				<Icon
+					icon={icon}
+					className={cn(
+						"mr-1.5 h-4 w-4 fill-slate-50 dark:fill-slate-50",
+						iconClassName,
+					)}
+				/>
+			)
+		)}
+		<P
+			numberOfLines={1}
+			className={cn(
+				"shrink font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50",
+				textClassName,
+			)}
+		>
+			{text}
+		</P>
+	</View>
 );
 
 export const HeroTitle = ({
