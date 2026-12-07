@@ -52,7 +52,7 @@ import {
 import { useAccount, useAccounts } from "~/providers/account-context";
 import { useLogout } from "~/ui/login/logic";
 import { CastButton } from "~/ui/player/controls/misc";
-import { cn, useQueryState } from "~/utils";
+import { cn, useGlobalQueryState } from "~/utils";
 import KyooLongLogo from "~public/icon-long.svg";
 
 export const NavbarLeft = () => {
@@ -151,7 +151,7 @@ export const NavbarTitle = ({
 export const NavbarRight = () => {
 	const router = useRouter();
 	const path = usePathname();
-	const [q, setQuery] = useQueryState<string | undefined>("q", undefined);
+	const [q, setQuery] = useGlobalQueryState<string | undefined>("q", undefined);
 
 	return (
 		<View className="shrink flex-row items-center">

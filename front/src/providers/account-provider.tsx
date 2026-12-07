@@ -14,10 +14,13 @@ import { useStoreValue } from "./settings";
 
 export const defaultApiUrl = "";
 
+const Accounts = z.array(Account);
+const noAccounts: z.infer<typeof Accounts> = [];
+
 export const AccountProvider = ({ children }: { children: ReactNode }) => {
 	const router = useRouter();
 	const { t } = useTranslation();
-	const accounts = useStoreValue("accounts", z.array(Account)) ?? [];
+	const accounts = useStoreValue("accounts", Accounts) ?? noAccounts;
 
 	const accountsV = useMemo(
 		() => ({
