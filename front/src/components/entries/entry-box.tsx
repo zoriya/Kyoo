@@ -159,13 +159,10 @@ export const EntryBox = ({
 					)}
 				</ThumbnailBackground>
 			</Animated.View>
-			{/* the caption makes room for the scaled up card */}
-			<Animated.View
+			<View
 				className="w-full items-center tv:h-20"
 				style={{
 					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
-					transitionProperty: "transform",
-					transitionDuration: "160ms",
 				}}
 			>
 				<P
@@ -177,7 +174,7 @@ export const EntryBox = ({
 				<SubP numberOfLines={Platform.isTV ? 1 : 3} className="text-center">
 					{description}
 				</SubP>
-			</Animated.View>
+			</View>
 		</Link>
 	);
 };

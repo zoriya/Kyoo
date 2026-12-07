@@ -144,13 +144,10 @@ export const ItemGrid = ({
 					)}
 				</PosterBackground>
 			</Animated.View>
-			{/* the caption makes room for the scaled up card */}
-			<Animated.View
+			<View
 				className="w-full items-center"
 				style={{
 					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
-					transitionProperty: "transform",
-					transitionDuration: "160ms",
 				}}
 			>
 				<P
@@ -160,7 +157,7 @@ export const ItemGrid = ({
 					{name}
 				</P>
 				{subtitle && <SubP className="text-center">{subtitle}</SubP>}
-			</Animated.View>
+			</View>
 		</Link>
 	);
 };

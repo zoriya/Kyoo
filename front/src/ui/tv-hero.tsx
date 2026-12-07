@@ -303,6 +303,9 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 		? (item.thumbnail?.blurhash ?? placeholderBlurhash(item.id))
 		: undefined;
 	const [r, g, b] = tint(hash);
+	const opaque = backdrops.some(
+		(x) => !x.leaving && x.key === covered && x.item.thumbnail,
+	);
 	const focused = useIsFocused();
 	useEffect(() => {
 		if (!focused) {
@@ -325,7 +328,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 				style={{
 					backgroundColor: `rgb(${r}, ${g}, ${b})`,
 					transitionProperty: "backgroundColor",
-					transitionDuration: "600ms",
+					transitionDuration: opaque ? "0ms" : "600ms",
 				}}
 			>
 				{backdrops.map((layer) => (
