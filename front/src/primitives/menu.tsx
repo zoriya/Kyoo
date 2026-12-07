@@ -1,22 +1,36 @@
 import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
 import { useRouter } from "expo-router";
 import {
+	type ComponentProps,
 	type ComponentType,
 	createContext,
 	type ReactElement,
 	type ReactNode,
+	useCallback,
 	useContext,
 	useEffect,
 	useEffectEvent,
 	useRef,
 	useState,
 } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView } from "react-native";
-import Animated from "react-native-reanimated";
+import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import {
+	GestureDetector,
+	ScrollView as GHScrollView,
+	type PanGesture,
+	usePanGesture,
+} from "react-native-gesture-handler";
+import Animated, {
+	type SharedValue,
+	useSharedValue,
+	withTiming,
+} from "react-native-reanimated";
 import type { SvgProps } from "react-native-svg";
 import { Portal } from "react-native-teleport";
+import { scheduleOnRN } from "react-native-worklets";
 import { useResolveClassNames } from "uniwind";
 import { cn } from "~/utils";
+import { HRP } from "./divider";
 import { FocusTrap } from "./focus";
 import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
@@ -28,6 +42,9 @@ const MenuContext = createContext<
 			openSub: (
 				children?: ReactNode | ReactNode[] | null | (() => ReactNode),
 			) => void;
+			// inner lists scroll along the sheet's pan, it follows once they are at the top
+			pan: PanGesture;
+			scrollY: SharedValue<number>;
 	  }
 	| undefined
 >(undefined);
@@ -73,6 +90,11 @@ const Menu = <AsProps,>({
 		alreadyRendered.current = true;
 	}, [isOpen]);
 
+	// stays mounted while the sheet animates out
+	const [mounted, setMounted] = useState(isOpen);
+	if (isOpen && !mounted) setMounted(true);
+	const unmount = useCallback(() => setMounted(false), []);
+
 	return (
 		<>
 			<Trigger
@@ -81,9 +103,15 @@ const Menu = <AsProps,>({
 				}}
 				{...(props as AsProps)}
 			/>
-			{isOpen && (
+			{mounted && (
 				<Portal hostName="root">
-					<MenuSheet close={() => setOpen(false)} title={title} scroll={scroll}>
+					<MenuSheet
+						open={isOpen}
+						close={() => setOpen(false)}
+						onHidden={unmount}
+						title={title}
+						scroll={scroll}
+					>
 						{children}
 					</MenuSheet>
 				</Portal>
@@ -93,13 +121,17 @@ const Menu = <AsProps,>({
 };
 
 const MenuSheet = ({
+	open,
 	close,
+	onHidden,
 	title,
 	nested,
 	scroll = true,
 	children,
 }: {
+	open: boolean;
 	close: () => void;
+	onHidden?: () => void;
 	title?: string;
 	nested?: boolean;
 	scroll?: boolean;
@@ -116,56 +148,117 @@ const MenuSheet = ({
 		setShown(true);
 	}, []);
 
+	const visible = open && shown;
+	// unmount once the closing transition is over
+	useEffect(() => {
+		if (open) return;
+		const timeout = setTimeout(() => onHidden?.(), 200);
+		return () => clearTimeout(timeout);
+	}, [open, onHidden]);
+
+	const drag = useSharedValue(0);
+	const scrollY = useSharedValue(0);
+	// translation at which the sheet started to follow the finger
+	const base = useSharedValue<number | null>(null);
+	const pan = usePanGesture({
+		enabled: !isPanel && !Platform.isTV,
+		activeOffsetY: [-10, 10],
+		onActivate: () => {
+			"worklet";
+			base.value = null;
+		},
+		onUpdate: (e) => {
+			"worklet";
+			if (base.value === null) {
+				if (e.translationY <= 0 || scrollY.value > 0) return;
+				base.set(e.translationY);
+			}
+			drag.value = Math.max(0, e.translationY - base.value);
+		},
+		onDeactivate: (e) => {
+			"worklet";
+			if (base.value === null) return;
+			if (drag.value + e.velocityY * 0.1 > 80) {
+				scheduleOnRN(close);
+				return;
+			}
+			drag.value = withTiming(0, { duration: 200 });
+		},
+	});
+
 	return (
 		<MenuContext.Provider
-			value={{ close, openSub: (children) => setSub({ children }) }}
+			value={{
+				close,
+				openSub: (children) => setSub({ children }),
+				pan,
+				scrollY,
+			}}
 		>
-			<Pressable
-				onPress={close}
-				tabIndex={-1}
-				className={cn(
-					"absolute inset-0 flex-1 bg-transparent",
-					!nested && "bg-black/50",
-				)}
-			/>
 			<Animated.View
-				className={cn(
-					"absolute bottom-0 w-full self-center bg-white px-safe pb-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0 dark:bg-background",
-					"mt-20 rounded-t-4xl pt-8",
-					scroll ? "max-h-[80vh]" : "h-[80vh] xl:h-auto",
-					"xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:max-w-xl xl:rounded-l-4xl xl:rounded-tr-none xl:pt-safe-offset-10 xl:pr-safe",
-				)}
+				className="absolute inset-0"
 				style={{
-					transform: [
-						isPanel
-							? { translateX: shown ? "0%" : "100%" }
-							: { translateY: shown && !sub ? "0%" : "100%" },
-					],
-					transitionProperty: "transform",
+					opacity: visible ? 1 : 0,
+					transitionProperty: "opacity",
 					transitionDuration: "200ms",
-					transitionTimingFunction: "ease-out",
 				}}
 			>
-				<KeyboardAvoidingView
-					behavior="padding"
-					className={scroll ? "shrink" : "flex-1"}
-				>
-					<FocusTrap onBack={close} className={scroll ? "shrink" : "flex-1"}>
-						{title && <MenuTitle text={title} />}
-						{scroll ? (
-							<ScrollView snapToAlignment="item">
-								{typeof children === "function" ? children() : children}
-							</ScrollView>
-						) : typeof children === "function" ? (
-							children()
-						) : (
-							children
-						)}
-					</FocusTrap>
-				</KeyboardAvoidingView>
+				<Pressable
+					onPress={close}
+					tabIndex={-1}
+					className={cn("flex-1 bg-transparent", !nested && "bg-black/50")}
+				/>
 			</Animated.View>
+			<GestureDetector gesture={pan}>
+				<Animated.View
+					pointerEvents="box-none"
+					className="absolute inset-0"
+					style={{ transform: [{ translateY: drag }] }}
+				>
+					<Animated.View
+						className={cn(
+							"absolute bottom-0 w-full self-center bg-white px-safe pb-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0 dark:bg-background",
+							"mt-20 rounded-t-4xl pt-3 tv:pt-8",
+							scroll ? "max-h-[80vh]" : "h-[80vh] xl:h-auto",
+							"xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:max-w-xl xl:rounded-l-4xl xl:rounded-tr-none xl:pt-safe-offset-10 xl:pr-safe",
+						)}
+						style={{
+							transform: [
+								isPanel
+									? { translateX: visible ? "0%" : "100%" }
+									: { translateY: visible && !sub ? "0%" : "100%" },
+							],
+							transitionProperty: "transform",
+							transitionDuration: "200ms",
+							transitionTimingFunction: "ease-out",
+						}}
+					>
+						<View className="mb-5 h-1 w-10 self-center rounded-full bg-slate-400/60 tv:hidden xl:hidden" />
+						<KeyboardAvoidingView
+							behavior="padding"
+							className={scroll ? "shrink" : "flex-1"}
+						>
+							<FocusTrap
+								onBack={close}
+								className={scroll ? "shrink" : "flex-1"}
+							>
+								{title && <MenuTitle text={title} />}
+								{scroll ? (
+									<MenuScrollView snapToAlignment="item">
+										{typeof children === "function" ? children() : children}
+									</MenuScrollView>
+								) : typeof children === "function" ? (
+									children()
+								) : (
+									children
+								)}
+							</FocusTrap>
+						</KeyboardAvoidingView>
+					</Animated.View>
+				</Animated.View>
+			</GestureDetector>
 			{sub && (
-				<MenuSheet close={close} nested>
+				<MenuSheet open={open} close={close} nested>
 					{sub.children}
 				</MenuSheet>
 			)}
@@ -247,6 +340,40 @@ const MenuItem = ({
 	);
 };
 Menu.Item = MenuItem;
+
+const Hidden = ({
+	label,
+	children,
+}: {
+	label: string;
+	children?: ReactNode;
+}) => (
+	<>
+		<HRP text={label} />
+		{children}
+	</>
+);
+Menu.Hidden = Hidden;
+
+const MenuScrollView = ({
+	onScroll,
+	scrollEventThrottle = 16,
+	...props
+}: ComponentProps<typeof GHScrollView>) => {
+	const menu = useContext(MenuContext);
+	return (
+		<GHScrollView
+			simultaneousWith={menu?.pan}
+			scrollEventThrottle={scrollEventThrottle}
+			onScroll={(e) => {
+				menu?.scrollY.set(e.nativeEvent.contentOffset.y);
+				onScroll?.(e);
+			}}
+			{...props}
+		/>
+	);
+};
+Menu.ScrollView = MenuScrollView;
 
 const Sub = ({
 	children,

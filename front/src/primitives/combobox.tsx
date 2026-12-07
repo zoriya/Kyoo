@@ -139,6 +139,9 @@ export const ComboBox = <Data,>({
 								}
 								onEndReached={onEndReached}
 								onEndReachedThreshold={0.5}
+								renderScrollComponent={(props) => (
+									<Menu.ScrollView {...props} />
+								)}
 							/>
 						)}
 					</ComboBoxItems>

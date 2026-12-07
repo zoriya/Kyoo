@@ -10,6 +10,7 @@ import {
 import type { GestureResponderEvent, PressableProps } from "react-native";
 import type { SvgProps } from "react-native-svg";
 import { cn } from "~/utils";
+import { HRP } from "./divider";
 import { Icon } from "./icons";
 import { useLinkTo } from "./links";
 import { P } from "./text";
@@ -270,5 +271,18 @@ const Sub = <AsProps,>({
 	);
 };
 Menu.Sub = Sub;
+
+Menu.Hidden = ({
+	label,
+	children,
+}: {
+	label: string;
+	children?: ReactNode;
+}) => (
+	<>
+		<HRP text={label} />
+		{children}
+	</>
+);
 
 export { Menu };
