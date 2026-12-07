@@ -1,4 +1,6 @@
 import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
+import ExpandMore from "@material-symbols/svg-400/rounded/keyboard_arrow_down-fill.svg";
+import ExpandLess from "@material-symbols/svg-400/rounded/keyboard_arrow_up-fill.svg";
 import { useRouter } from "expo-router";
 import {
 	type ComponentProps,
@@ -13,7 +15,13 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import {
+	KeyboardAvoidingView,
+	Platform,
+	Pressable,
+	useWindowDimensions,
+	View,
+} from "react-native";
 import {
 	GestureDetector,
 	ScrollView as GHScrollView,
@@ -21,10 +29,12 @@ import {
 	usePanGesture,
 } from "react-native-gesture-handler";
 import Animated, {
+	Easing,
 	type SharedValue,
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SvgProps } from "react-native-svg";
 import { Portal } from "react-native-teleport";
 import { scheduleOnRN } from "react-native-worklets";
@@ -42,7 +52,11 @@ const MenuContext = createContext<
 			openSub: (
 				children?: ReactNode | ReactNode[] | null | (() => ReactNode),
 			) => void;
-			// inner lists scroll along the sheet's pan, it follows once they are at the top
+			hidden: {
+				revealed: boolean;
+				toggle: () => void;
+				setHeight: (height: number) => void;
+			} | null;
 			pan: PanGesture;
 			scrollY: SharedValue<number>;
 	  }
@@ -149,6 +163,13 @@ const MenuSheet = ({
 	}, []);
 
 	const visible = open && shown;
+	const { height } = useWindowDimensions();
+
+	const [hiddenHeight, setHiddenHeight] = useState(0);
+	const [revealed, setRevealed] = useState(false);
+	const canHide = scroll && !isPanel && !Platform.isTV;
+	const collapsed = canHide ? hiddenHeight : 0;
+	const rest = revealed ? 0 : collapsed;
 	// unmount once the closing transition is over
 	useEffect(() => {
 		if (open) return;
@@ -170,19 +191,27 @@ const MenuSheet = ({
 		onUpdate: (e) => {
 			"worklet";
 			if (base.value === null) {
-				if (e.translationY <= 0 || scrollY.value > 0) return;
+				const down = e.translationY > 0 && scrollY.value <= 0;
+				const up = e.translationY < 0 && rest > 0;
+				if (!down && !up) return;
 				base.set(e.translationY);
 			}
-			drag.value = Math.max(0, e.translationY - base.value);
+			drag.value = Math.max(-rest, e.translationY - base.value);
 		},
 		onDeactivate: (e) => {
 			"worklet";
 			if (base.value === null) return;
-			if (drag.value + e.velocityY * 0.1 > 80) {
+			const y = rest + drag.value + e.velocityY * 0.1;
+			if (y > collapsed + 80) {
 				scheduleOnRN(close);
 				return;
 			}
-			drag.value = withTiming(0, { duration: 200 });
+			// the css transition of the rest position runs along, with the same curve
+			scheduleOnRN(setRevealed, y < collapsed / 2);
+			drag.value = withTiming(0, {
+				duration: 200,
+				easing: Easing.bezier(0, 0, 0.58, 1),
+			});
 		},
 	});
 
@@ -191,6 +220,13 @@ const MenuSheet = ({
 			value={{
 				close,
 				openSub: (children) => setSub({ children }),
+				hidden: canHide
+					? {
+							revealed,
+							toggle: () => setRevealed(!revealed),
+							setHeight: setHiddenHeight,
+						}
+					: null,
 				pan,
 				scrollY,
 			}}
@@ -219,14 +255,17 @@ const MenuSheet = ({
 						className={cn(
 							"absolute bottom-0 w-full self-center bg-white px-safe pb-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0 dark:bg-background",
 							"mt-20 rounded-t-4xl pt-3 tv:pt-8",
-							scroll ? "max-h-[80vh]" : "h-[80vh] xl:h-auto",
+							scroll ? !collapsed && "max-h-[80vh]" : "h-[80vh] xl:h-auto",
 							"xl:top-0 xl:right-0 xl:mt-0 xl:mr-0 xl:max-h-screen xl:max-w-xl xl:rounded-l-4xl xl:rounded-tr-none xl:pt-safe-offset-10 xl:pr-safe",
 						)}
 						style={{
+							// the hidden part is below the screen, it doesn't count in the 80vh
+							maxHeight: collapsed ? height * 0.8 + collapsed : undefined,
 							transform: [
 								isPanel
 									? { translateX: visible ? "0%" : "100%" }
 									: { translateY: visible && !sub ? "0%" : "100%" },
+								{ translateY: rest },
 							],
 							transitionProperty: "transform",
 							transitionDuration: "200ms",
@@ -347,12 +386,39 @@ const Hidden = ({
 }: {
 	label: string;
 	children?: ReactNode;
-}) => (
-	<>
-		<HRP text={label} />
-		{children}
-	</>
-);
+}) => {
+	const hidden = useContext(MenuContext)?.hidden;
+	const insets = useSafeAreaInsets();
+
+	if (!hidden) {
+		return (
+			<>
+				<HRP text={label} />
+				{children}
+			</>
+		);
+	}
+	return (
+		<>
+			<PressableFeedback
+				onPress={hidden.toggle}
+				className="group mx-4 mt-2 h-12 flex-row items-center gap-2 border-t border-slate-400/25"
+			>
+				<P className="flex-1 font-headers text-sm font-semibold tracking-widest uppercase">
+					{label}
+				</P>
+				<Icon icon={hidden.revealed ? ExpandMore : ExpandLess} />
+			</PressableFeedback>
+			<View
+				onLayout={(e) => hidden.setHeight(e.nativeEvent.layout.height)}
+				// keeps the items out of the bottom inset when collapsed
+				style={{ paddingTop: insets.bottom }}
+			>
+				{children}
+			</View>
+		</>
+	);
+};
 Menu.Hidden = Hidden;
 
 const MenuScrollView = ({
