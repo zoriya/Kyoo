@@ -116,6 +116,7 @@
 	},
 	"patchedDependencies": {
 		"@legendapp/list@3.9.2": "patches/@legendapp%2Flist@3.9.2.patch",
+		"expo-router@58.0.24": "patches/expo-router@58.0.24.patch",
 		"uniwind@1.13.0": "patches/uniwind@1.13.0.patch"
 	},
 	"reanimated": {
