@@ -86,9 +86,18 @@ export const TvTabs = () => {
 		};
 	});
 
+	const uncovered = useAnimatedStyle(() => {
+		const c = railTint.value;
+		return {
+			backgroundColor: c
+				? `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`
+				: background,
+		};
+	});
+
 	return (
 		<Tabs asChild>
-			<View className="flex-1 flex-row bg-background">
+			<Animated.View className="flex-1 flex-row" style={uncovered}>
 				<View style={{ width: collapsedWidth }} />
 				<Animated.View style={[{ flex: 1 }, slide]}>
 					<FocusGroup autoFocus style={{ flex: 1 }}>
@@ -165,7 +174,7 @@ export const TvTabs = () => {
 						/>
 					</RailGuide>
 				</TabList>
-			</View>
+			</Animated.View>
 		</Tabs>
 	);
 };
