@@ -64,7 +64,7 @@ export const StaffPage = () => {
 							: t(`show.staff-kind.${item.kind}`)
 					}
 					image={showImages(item.show!, preferOriginal).poster}
-					characterImage={item.character?.image}
+					badge={item.character?.image ?? null}
 				/>
 			)}
 			Loader={() => <CharacterCard.Loader />}

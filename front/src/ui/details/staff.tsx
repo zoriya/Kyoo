@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { type GridLayout, InfiniteGrid, type QueryIdentifier } from "~/data";
 import { type KImage, Role } from "~/models";
-import { H2, Link, P, Poster, Skeleton, SubP } from "~/primitives";
+import { H2, Image, Link, P, PosterBackground, Skeleton } from "~/primitives";
 import { cn } from "~/utils";
 import { EmptyView } from "../empty-view";
 
@@ -11,49 +13,89 @@ export const CharacterCard = ({
 	name,
 	subtitle,
 	image,
-	characterImage,
+	badge,
+	horizontal = false,
+	onFocus,
 }: {
 	href: string;
 	name: string;
 	subtitle: string;
 	image: KImage | null;
-	characterImage?: KImage | null;
+	badge: KImage | null;
+	horizontal?: boolean;
+	onFocus?: () => void;
 }) => {
+	const [focused, setFocused] = useState(false);
+
 	return (
 		<Link
 			href={href}
-			className={cn(
-				"flex-row items-center overflow-hidden rounded-xl bg-card",
-				"group ring-accent highlighted:ring-3",
-			)}
+			onFocus={() => {
+				setFocused(true);
+				onFocus?.();
+			}}
+			onBlur={() => setFocused(false)}
+			{...(Platform.isTV && { android_ripple: undefined })}
+			className={cn("group p-1 outline-0", horizontal && "w-50 tv:w-37.5")}
 		>
-			<Poster src={image} quality="low" className="w-28" />
-			<View className="flex-1 items-center justify-center py-5">
-				<P
-					className="text-center font-semibold group-highlighted:underline"
-					numberOfLines={2}
+			<Animated.View
+				style={{
+					transform: [{ scale: Platform.isTV && focused ? 1.07 : 1 }],
+					transitionProperty: "transform",
+					transitionDuration: "160ms",
+				}}
+			>
+				<PosterBackground
+					src={image}
+					quality="low"
+					alt=""
+					contentPosition={{ top: "15%", left: "50%" }}
+					className="w-full rounded-lg ring-accent group-highlighted:ring-3"
 				>
-					{name}
-				</P>
-				<SubP className="mt-1 text-center" numberOfLines={2}>
-					{subtitle}
-				</SubP>
-			</View>
-			{characterImage && (
-				<Poster src={characterImage} quality="low" className="w-28" />
-			)}
+					<View className="absolute inset-x-0 bottom-0 flex-row items-end bg-linear-to-t from-slate-950/95 from-30% to-transparent px-2 pt-7 pb-2">
+						{badge && (
+							<Image
+								src={badge}
+								quality="low"
+								alt=""
+								contentPosition={{ top: "15%", left: "50%" }}
+								className="mr-2 h-14.5 w-11 rounded-sm border-2 border-slate-50/85"
+							/>
+						)}
+						<View className="min-w-0 flex-1">
+							<P
+								numberOfLines={2}
+								adjustsFontSizeToFit
+								minimumFontScale={0.75}
+								className="text-sm font-medium text-slate-200 dark:text-slate-200 group-highlighted:text-slate-50 not-tv:group-highlighted:underline"
+							>
+								{name}
+							</P>
+							<P
+								numberOfLines={2}
+								className="text-xs text-slate-400 dark:text-slate-400"
+							>
+								{subtitle}
+							</P>
+						</View>
+					</View>
+				</PosterBackground>
+			</Animated.View>
 		</Link>
 	);
 };
 
-CharacterCard.Loader = () => (
-	<View className="flex-row items-center overflow-hidden rounded-xl bg-card">
-		<Poster.Loader className="w-28" />
-		<View className="flex-1 items-center justify-center px-3">
-			<Skeleton className="h-5 w-4/5" />
-			<Skeleton className="mt-2 h-4 w-3/5" />
+CharacterCard.Loader = ({ horizontal = false }: { horizontal?: boolean }) => (
+	<View className={cn("p-1", horizontal && "w-50 tv:w-37.5")}>
+		<View className="aspect-2/3 w-full justify-end overflow-hidden rounded-lg bg-gray-500/20 px-2 pb-2 tv:bg-slate-50/10">
+			<View className="flex-row items-end">
+				<Skeleton variant="custom" className="mr-2 h-14.5 w-11 rounded-sm" />
+				<View className="flex-1">
+					<Skeleton className="w-full" />
+					<Skeleton className="h-3 w-3/5" />
+				</View>
+			</View>
 		</View>
-		<Poster.Loader className="w-28" />
 	</View>
 );
 
@@ -90,8 +132,8 @@ export const Staff = ({
 								})
 							: t(`show.staff-kind.${item.kind}`)
 					}
-					image={item.staff!.image}
-					characterImage={item.character?.image}
+					image={item.character?.image ?? item.staff!.image}
+					badge={item.character?.image ? item.staff!.image : null}
 				/>
 			)}
 			Loader={() => <CharacterCard.Loader />}
@@ -100,8 +142,8 @@ export const Staff = ({
 };
 
 Staff.layout = {
-	numColumns: { xs: 1, md: 2, xl: 3 },
-	numLines: 3,
+	numColumns: { xs: 2, sm: 3, md: 4, lg: 5, xl: 7 },
+	numLines: 2,
 	gap: { xs: 8, lg: 12 },
 } satisfies GridLayout;
 
