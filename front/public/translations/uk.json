@@ -55,12 +55,6 @@
 			"createdAt": "Дата додавання",
 			"rating": "Рейтинг"
 		},
-		"sortord": {
-			"asc": "за зростанням",
-			"desc": "за спаданням"
-		},
-		"switchToGrid": "Перейти в режим сітки",
-		"switchToList": "Перейти в режим списку",
 		"mediatype-tt": "Тип медіа",
 		"mediatypelabel": "Тип медіа",
 		"mediatypekey": {

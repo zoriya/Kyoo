@@ -61,13 +61,7 @@
 			"endAir": "Fin da emisión",
 			"createdAt": "Data de incorporación",
 			"rating": "Valoracións"
-		},
-		"sortord": {
-			"asc": "ascendente",
-			"desc": "descendente"
-		},
-		"switchToGrid": "",
-		"switchToList": ""
+		}
 	},
 	"genres": {
 		"action": "",

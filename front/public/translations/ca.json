@@ -91,12 +91,6 @@
 			"createdAt": "Data d'addició",
 			"rating": "Valoracions"
 		},
-		"sortord": {
-			"asc": "asc",
-			"desc": "desc"
-		},
-		"switchToGrid": "Canvia a la vista de graella",
-		"switchToList": "Canvia a la vista de llista",
 		"not": "No"
 	},
 	"profile": {

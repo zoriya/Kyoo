@@ -61,13 +61,7 @@
 			"endAir": "Finaliza emisión",
 			"createdAt": "Fecha de incorporación",
 			"rating": "Calificaciones"
-		},
-		"sortord": {
-			"asc": "ascendente",
-			"desc": "descendente"
-		},
-		"switchToGrid": "Cambiar a vista de cuadrícula",
-		"switchToList": "Cambiar a vista de lista"
+		}
 	},
 	"genres": {
 		"action": "Acción",

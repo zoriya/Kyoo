@@ -91,12 +91,6 @@
 			"createdAt": "追加日",
 			"rating": "評価"
 		},
-		"sortord": {
-			"asc": "昇順",
-			"desc": "降順"
-		},
-		"switchToGrid": "グリッドビューにする",
-		"switchToList": "リスト表示にする",
 		"not": ""
 	},
 	"profile": {

@@ -72,12 +72,6 @@
 			"createdAt": "Date d'ajout",
 			"rating": "Notes"
 		},
-		"sortord": {
-			"asc": "asc",
-			"desc": "decs"
-		},
-		"switchToGrid": "Passer en vue grille",
-		"switchToList": "Passer en vue liste",
 		"mediatypekey": {
 			"collection": "Collection",
 			"movie": "Films",

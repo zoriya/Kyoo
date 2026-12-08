@@ -61,13 +61,7 @@
 			"endAir": "Sfârșit aerul",
 			"createdAt": "Data adăugată",
 			"rating": "Evaluări"
-		},
-		"sortord": {
-			"asc": "urca",
-			"desc": "cob"
-		},
-		"switchToGrid": "Comutați la vizualizarea grilă",
-		"switchToList": "Comutați la vizualizarea listă"
+		}
 	},
 	"genres": {
 		"action": "Acţiune",

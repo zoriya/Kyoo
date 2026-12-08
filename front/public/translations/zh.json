@@ -72,12 +72,6 @@
 			"createdAt": "添加日期",
 			"rating": "评分"
 		},
-		"sortord": {
-			"asc": "升序",
-			"desc": "降序"
-		},
-		"switchToGrid": "切换到网格视图",
-		"switchToList": "切换到列表视图",
 		"mediatypekey": {
 			"all": "全部",
 			"movie": "电影",
