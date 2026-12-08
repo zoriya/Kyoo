@@ -175,12 +175,6 @@
 			"createdAt": "Data dodania",
 			"rating": "Ocena"
 		},
-		"sortord": {
-			"desc": "malejąco",
-			"asc": "rosnąco"
-		},
-		"switchToGrid": "Widok siatki",
-		"switchToList": "Widok listy",
 		"sortby-tt": "Sortuj",
 		"sortby": "Sortuj według {{key}}",
 		"mediatypekey": {

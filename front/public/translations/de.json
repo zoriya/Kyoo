@@ -72,12 +72,6 @@
 			"createdAt": "Hinzufügedatum",
 			"rating": "Bewertungen"
 		},
-		"sortord": {
-			"asc": "aufsteigend",
-			"desc": "absteigend"
-		},
-		"switchToGrid": "Zu Rasteransicht wechseln",
-		"switchToList": "Zu Listenansicht wechseln",
 		"mediatypekey": {
 			"all": "Alles",
 			"movie": "Filme",

@@ -80,12 +80,6 @@
 			"createdAt": "የታከለበት ቀን",
 			"rating": "ግምገማዎች"
 		},
-		"sortord": {
-			"asc": "እየጨመረ የሚሄድ",
-			"desc": "እየቀነሰ የሚሄድ"
-		},
-		"switchToGrid": "ወደ ግሪድ እይታ ይቀይሩ",
-		"switchToList": "ወደ ዝርዝር እይታ ይቀይሩ",
 		"not": "ያለ"
 	},
 	"genres": {

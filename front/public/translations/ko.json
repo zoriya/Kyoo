@@ -80,12 +80,6 @@
 			"createdAt": "추가된 날짜",
 			"rating": "평가"
 		},
-		"sortord": {
-			"asc": "오름차순",
-			"desc": "내림차순"
-		},
-		"switchToGrid": "그리드 보기로 전환",
-		"switchToList": "리스트 보기로 전환",
 		"not": "Not"
 	},
 	"genres": {

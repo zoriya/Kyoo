@@ -61,13 +61,7 @@
 			"endAir": "Einddatum",
 			"createdAt": "Datum toegevoegd",
 			"rating": "Beoordelingen"
-		},
-		"sortord": {
-			"asc": "oplopend",
-			"desc": "aflopend"
-		},
-		"switchToGrid": "Wissel naar tabelweergave",
-		"switchToList": "Wissel naar lijstweergave"
+		}
 	},
 	"genres": {
 		"action": "Actie",

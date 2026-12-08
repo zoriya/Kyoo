@@ -64,13 +64,7 @@
 			"endAir": "Data de finalização",
 			"createdAt": "Adicionado na data",
 			"rating": "Avaliações"
-		},
-		"sortord": {
-			"asc": "crescente",
-			"desc": "decrescente"
-		},
-		"switchToGrid": "Mudara para visualização em grade",
-		"switchToList": "Mudara para visualização de lista"
+		}
 	},
 	"genres": {
 		"action": "Ação",

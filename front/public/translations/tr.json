@@ -72,12 +72,6 @@
 			"createdAt": "Eklendiği tarih",
 			"rating": "Puanlama"
 		},
-		"sortord": {
-			"asc": "artan",
-			"desc": "azalan"
-		},
-		"switchToGrid": "Izgara görünümüne geç",
-		"switchToList": "Liste görünümüne geç",
 		"mediatypekey": {
 			"collection": "Koleksiyonlar",
 			"all": "Hepsi",

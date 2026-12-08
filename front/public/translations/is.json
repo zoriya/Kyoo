@@ -61,13 +61,7 @@
 			"endAir": "",
 			"createdAt": "",
 			"rating": ""
-		},
-		"sortord": {
-			"asc": "",
-			"desc": ""
-		},
-		"switchToGrid": "",
-		"switchToList": ""
+		}
 	},
 	"genres": {
 		"action": "",

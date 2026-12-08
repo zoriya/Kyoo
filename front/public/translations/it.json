@@ -54,12 +54,6 @@
 			"createdAt": "Data di aggiunta",
 			"rating": "Valutazioni"
 		},
-		"sortord": {
-			"asc": "ascendente",
-			"desc": "discendente"
-		},
-		"switchToGrid": "Passa a modalità griglia",
-		"switchToList": "Passa a modalità lista",
 		"mediatypekey": {
 			"all": "Tutti",
 			"movie": "Film",
