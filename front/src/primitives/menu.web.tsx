@@ -285,4 +285,8 @@ Menu.Hidden = ({
 	</>
 );
 
+// the dropdown already sits next to the item it was opened from
+Menu.Header = (_: { title: string; image?: ReactNode; children?: ReactNode }) =>
+	null;
+
 export { Menu };

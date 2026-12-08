@@ -1,23 +1,39 @@
 import { Invalidate } from "@data-client/rest";
 import Refresh from "@material-symbols/svg-400/rounded/autorenew.svg";
+import Check from "@material-symbols/svg-400/rounded/check.svg";
 import Delete from "@material-symbols/svg-400/rounded/delete.svg";
 import Download from "@material-symbols/svg-400/rounded/download.svg";
 import Info from "@material-symbols/svg-400/rounded/info.svg";
 import MoreHoriz from "@material-symbols/svg-400/rounded/more_horiz.svg";
 import MoreVert from "@material-symbols/svg-400/rounded/more_vert.svg";
 import MovieInfo from "@material-symbols/svg-400/rounded/movie_info.svg";
+import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import VideoLibrary from "@material-symbols/svg-400/rounded/video_library-fill.svg";
 import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, type PressableProps } from "react-native";
-import { useMutation } from "~/data";
-import { Entry, Show, WatchStatusV } from "~/models";
-import { HRP, IconButton, Menu, tooltip, useAlert } from "~/primitives";
+import { Platform, type PressableProps, View } from "react-native";
+import { entryDisplayNumber } from "~/components/entries";
+import { Rating } from "~/components/rating";
+import { useDLE, useMutation } from "~/data";
+import { Entry, type KImage, Show, WatchStatusV } from "~/models";
+import { showImages } from "~/models/utils/images";
+import {
+	IconButton,
+	Image,
+	Menu,
+	Poster,
+	Skeleton,
+	SubP,
+	tooltip,
+	useAlert,
+} from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { Header } from "~/ui/details/header";
 import { DownloadMenuItem } from "~/ui/downloads/button";
-import { cn } from "~/utils";
+import { useSetting } from "~/ui/settings/base";
+import { cn, getDisplayDate } from "~/utils";
 import { useWatchStatus, watchListIcon } from "./watchlist-info";
 
 export const EntryContext = ({
@@ -26,6 +42,11 @@ export const EntryContext = ({
 	slug,
 	serieSlug,
 	videoSlug,
+	name,
+	subtitle,
+	thumbnail,
+	href,
+	watchedPercent,
 	className,
 	...props
 }: {
@@ -34,6 +55,11 @@ export const EntryContext = ({
 	serieSlug: string | null;
 	slug: string;
 	videoSlug: string | null;
+	name: string;
+	subtitle: string | null;
+	thumbnail: KImage | null;
+	href: string | null;
+	watchedPercent: number;
 	className?: string;
 } & Partial<ComponentProps<typeof Menu>> &
 	Partial<ComponentProps<typeof IconButton>>) => {
@@ -76,17 +102,38 @@ export const EntryContext = ({
 		>
 			{() => (
 				<>
-					{serieSlug && (
+					<Menu.Header
+						title={name}
+						image={
+							<Image
+								src={thumbnail}
+								quality="low"
+								className="aspect-video w-28"
+							/>
+						}
+					>
+						{subtitle && (
+							<SubP numberOfLines={2} className="mt-1 text-base">
+								{subtitle}
+							</SubP>
+						)}
+					</Menu.Header>
+					{href && (
 						<Menu.Item
-							label={t("home.episodeMore.goToShow")}
-							icon={Info}
-							href={`/${kind === "movie" ? "movies" : "series"}/${serieSlug}`}
+							label={t(
+								watchedPercent > 0 && watchedPercent < 100
+									? "show.continue"
+									: "show.playEntry",
+								{ entry: name },
+							)}
+							icon={PlayArrow}
+							href={href}
 						/>
 					)}
-					{account && (
+					{account && watchedPercent < 100 && (
 						<Menu.Item
 							label={t("show.watchlistMark.completed")}
-							icon={watchListIcon("completed")}
+							icon={Check}
 							onSelect={() => markAsSeenMutation.mutate()}
 						/>
 					)}
@@ -109,6 +156,13 @@ export const EntryContext = ({
 							/>
 						</>
 					)}
+					{serieSlug && (
+						<Menu.Item
+							label={t("home.episodeMore.goToShow")}
+							icon={Info}
+							href={`/${kind}s/${serieSlug}`}
+						/>
+					)}
 				</>
 			)}
 		</Menu>
@@ -120,9 +174,8 @@ export const ShowContext = ({
 	kind,
 	slug,
 	name,
-	videoSlug,
-	status,
 	showWatchlist = true,
+	showDetails = true,
 	className,
 	horizontal = false,
 	...props
@@ -131,17 +184,59 @@ export const ShowContext = ({
 	kind: "movie" | "serie" | "collection";
 	slug: string;
 	name: string;
-	videoSlug: string | null;
-	status: WatchStatusV | null;
 	showWatchlist?: boolean;
+	showDetails?: boolean;
 	className?: string;
 	horizontal?: boolean;
 } & Partial<ComponentProps<typeof Menu>> &
 	Partial<ComponentProps<typeof IconButton<PressableProps>>>) => {
+	const { t } = useTranslation();
+
+	return (
+		<Menu
+			Trigger={IconButton}
+			icon={horizontal ? MoreHoriz : MoreVert}
+			className={cn("not:web:hidden", className)}
+			{...tooltip(t("misc.more"))}
+			{...(props as any)}
+		>
+			{() => (
+				<ShowMenu
+					id={id}
+					kind={kind}
+					slug={slug}
+					name={name}
+					showWatchlist={showWatchlist}
+					showDetails={showDetails}
+				/>
+			)}
+		</Menu>
+	);
+};
+
+const ShowMenu = ({
+	id,
+	kind,
+	slug,
+	name,
+	showWatchlist,
+	showDetails,
+}: {
+	id: string;
+	kind: "movie" | "serie" | "collection";
+	slug: string;
+	name: string;
+	showWatchlist: boolean;
+	showDetails: boolean;
+}) => {
 	const account = useAccount();
 	const router = useRouter();
 	const { t } = useTranslation();
 	const alert = useAlert();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const { data, loading } = useDLE(Header.query(kind, slug), {
+		returnError: true,
+	});
 
 	const mutation = useWatchStatus({ id, kind, slug });
 
@@ -157,23 +252,88 @@ export const ShowContext = ({
 		optimistic: () => ({ id }),
 	}));
 
+	const playShow = data?.kind === "collection" ? data.firstShow : data;
+	const playEntry =
+		playShow?.kind === "serie"
+			? (playShow.nextEntry ?? playShow.firstEntry)
+			: null;
+
 	return (
-		<Menu
-			Trigger={IconButton}
-			icon={horizontal ? MoreHoriz : MoreVert}
-			className={cn("not:web:hidden", className)}
-			{...tooltip(t("misc.more"))}
-			{...(props as any)}
-		>
-			{() => (
-				<>
-					{showWatchlist && kind !== "collection" && (
+		<>
+			<Menu.Header
+				title={name}
+				image={
+					data ? (
+						<Poster
+							src={showImages(data, preferOriginal).poster}
+							quality="low"
+							className="w-16"
+						/>
+					) : (
+						<Poster.Loader className="w-16" />
+					)
+				}
+			>
+				{data ? (
+					<View className="mt-1 flex-row items-center">
+						<SubP numberOfLines={1} className="text-base">
+							{getDisplayDate(data)}
+							{Object.keys(data.rating).length > 0 && " · "}
+						</SubP>
+						{Object.keys(data.rating).length > 0 && (
+							<Rating
+								rating={data.rating}
+								textClassName="text-base font-light opacity-80"
+								iconClassName="h-4 w-4"
+							/>
+						)}
+					</View>
+				) : (
+					loading && <Skeleton className="w-3/5" />
+				)}
+			</Menu.Header>
+			{(loading || data?.playHref) && (
+				<Menu.Item
+					label={
+						data
+							? t(
+									playShow?.watchStatus?.status.endsWith("watching")
+										? "show.continue"
+										: "show.playEntry",
+									{
+										entry: [
+											data.kind !== "serie" && playShow?.name,
+											playEntry && entryDisplayNumber(playEntry),
+										]
+											.filter((x) => x)
+											.join(" "),
+									},
+								)
+							: t("show.play")
+					}
+					icon={PlayArrow}
+					disabled={!data?.playHref}
+					href={data?.playHref ?? ""}
+				/>
+			)}
+			{showWatchlist &&
+				kind !== "collection" &&
+				data?.kind !== "collection" && (
+					<>
+						{account && !data?.watchStatus && (
+							<Menu.Item
+								label={t("show.watchlistMark.planned")}
+								icon={watchListIcon(null)}
+								disabled={!data}
+								onSelect={() => mutation.mutate("planned")}
+							/>
+						)}
 						<Menu.Sub
 							label={
 								account ? t("show.watchlistEdit") : t("show.watchlistLogin")
 							}
 							disabled={!account}
-							icon={watchListIcon(status)}
+							icon={watchListIcon(data?.watchStatus?.status ?? null)}
 						>
 							{Object.values(WatchStatusV).map((x) => (
 								<Menu.Item
@@ -182,85 +342,90 @@ export const ShowContext = ({
 										`show.watchlistMark.${x.toLowerCase() as Lowercase<WatchStatusV>}`,
 									)}
 									onSelect={() => mutation.mutate(x)}
-									selected={x === status}
+									selected={x === data?.watchStatus?.status}
 								/>
 							))}
-							{status !== null && (
+							{data?.watchStatus && (
 								<Menu.Item
 									label={t("show.watchlistMark.null")}
 									onSelect={() => mutation.mutate(null)}
 								/>
 							)}
 						</Menu.Sub>
+					</>
+				)}
+			{data?.kind === "movie" && data.videos?.length === 1 && (
+				<>
+					{Platform.OS === "web" ? (
+						<Menu.Item
+							label={t("home.episodeMore.download")}
+							icon={Download}
+							href={`/api/videos/${data.videos[0].slug}/direct`}
+							download
+						/>
+					) : (
+						<DownloadMenuItem slug={data.videos[0].slug} />
 					)}
-					{videoSlug && (
-						<>
-							{Platform.OS === "web" ? (
-								<Menu.Item
-									label={t("home.episodeMore.download")}
-									icon={Download}
-									href={`/api/videos/${videoSlug}/direct`}
-									download
-								/>
-							) : (
-								<DownloadMenuItem slug={videoSlug} />
-							)}
-							<Menu.Item
-								label={t("home.episodeMore.mediainfo")}
-								icon={MovieInfo}
-								href={`/info/${videoSlug}`}
-							/>
-						</>
-					)}
-					{account?.isAdmin === true && (
-						<>
-							<HRP text={t("navbar.admin")} />
-							{!Platform.isTV && (
-								<Menu.Item
-									label={t("show.videos-map")}
-									icon={VideoLibrary}
-									href={`/${kind === "movie" ? "movies" : "series"}/${slug}/videos`}
-								/>
-							)}
-							{!Platform.isTV && kind !== "collection" && (
-								<Menu.Item
-									label={t("show.remap")}
-									icon={Search}
-									href={`/${kind}s/${slug}/remap?q=${name}`}
-								/>
-							)}
-							{kind !== "collection" && (
-								<Menu.Item
-									label={t("home.refreshMetadata")}
-									icon={Refresh}
-									onSelect={() => metadataRefreshMutation.mutate()}
-								/>
-							)}
-							<Menu.Item
-								label={t("misc.delete")}
-								icon={Delete}
-								onSelect={() => {
-									alert({
-										title: t("misc.delete-name", { name }),
-										message: t("login.delete-confirmation"),
-										buttons: [
-											{ text: t("misc.cancel"), style: "cancel" },
-											{
-												text: t("misc.delete"),
-												style: "destructive",
-												onPress: async () => {
-													await deleteMutation.mutate();
-													router.back();
-												},
-											},
-										],
-									});
-								}}
-							/>
-						</>
-					)}
+					<Menu.Item
+						label={t("home.episodeMore.mediainfo")}
+						icon={MovieInfo}
+						href={`/info/${data.videos[0].slug}`}
+					/>
 				</>
 			)}
-		</Menu>
+			{showDetails && (
+				<Menu.Item
+					label={t("show.details")}
+					icon={Info}
+					href={`/${kind}s/${slug}`}
+				/>
+			)}
+			{account?.isAdmin === true && (
+				<Menu.Hidden label={t("navbar.admin")}>
+					{!Platform.isTV && (
+						<Menu.Item
+							label={t("show.videos-map")}
+							icon={VideoLibrary}
+							href={`/${kind === "movie" ? "movies" : "series"}/${slug}/videos`}
+						/>
+					)}
+					{!Platform.isTV && kind !== "collection" && (
+						<Menu.Item
+							label={t("show.remap")}
+							icon={Search}
+							href={`/${kind}s/${slug}/remap?q=${name}`}
+						/>
+					)}
+					{kind !== "collection" && (
+						<Menu.Item
+							label={t("home.refreshMetadata")}
+							icon={Refresh}
+							onSelect={() => metadataRefreshMutation.mutate()}
+						/>
+					)}
+					<Menu.Item
+						label={t("misc.delete")}
+						icon={Delete}
+						onSelect={() => {
+							alert({
+								title: t("misc.delete-name", { name }),
+								message: t("login.delete-confirmation"),
+								buttons: [
+									{ text: t("misc.cancel"), style: "cancel" },
+									{
+										text: t("misc.delete"),
+										style: "destructive",
+										onPress: async () => {
+											await deleteMutation.mutate();
+											router.back();
+										},
+									},
+								],
+							});
+						}}
+					/>
+				</Menu.Hidden>
+			)}
+		</>
 	);
 };

@@ -16,6 +16,7 @@
 	},
 	"show": {
 		"play": "Play",
+		"details": "Details",
 		"continue": "Continue {{entry}}",
 		"playEntry": "Play {{entry}}",
 		"episodeCount_one": "{{count}} episode",

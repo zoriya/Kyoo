@@ -44,7 +44,7 @@ import { HRP } from "./divider";
 import { FocusTrap } from "./focus";
 import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
-import { P } from "./text";
+import { Heading, P } from "./text";
 
 const MenuContext = createContext<
 	| {
@@ -310,6 +310,30 @@ export const MenuTitle = ({ text }: { text: string }) => (
 		{text}
 	</P>
 );
+
+const MenuHeader = ({
+	title,
+	image,
+	children,
+}: {
+	title: string;
+	image?: ReactNode;
+	children?: ReactNode;
+}) => (
+	<View className="mx-4 mb-3 flex-row items-center gap-4 tv:mx-8">
+		{image}
+		<View className="flex-1">
+			<Heading
+				numberOfLines={2}
+				className="text-xl font-semibold text-slate-900 dark:text-slate-100"
+			>
+				{title}
+			</Heading>
+			{children}
+		</View>
+	</View>
+);
+Menu.Header = MenuHeader;
 
 const MenuItem = ({
 	label,

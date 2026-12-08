@@ -30,7 +30,6 @@ export const ItemList = ({
 	watchStatus,
 	availableCount,
 	seenCount,
-	videoSlug,
 	className,
 	...props
 }: {
@@ -44,7 +43,6 @@ export const ItemList = ({
 	banner: KImage | null;
 	watchStatus: WatchStatusV | null;
 	availableCount?: number | null;
-	videoSlug: string | null;
 	seenCount?: number | null;
 	className?: string;
 	scrollSnapAlign?: "start" | "center" | "end";
@@ -86,8 +84,6 @@ export const ItemList = ({
 								kind={kind}
 								slug={slug}
 								name={name}
-								videoSlug={videoSlug}
-								status={watchStatus}
 								isOpen={moreOpened}
 								setOpen={setMoreOpened}
 								className={cn(

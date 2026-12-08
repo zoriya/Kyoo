@@ -310,13 +310,8 @@ const DetailsHeader = ({
 						kind={show.kind}
 						slug={show.slug}
 						name={show.name}
-						videoSlug={
-							show.kind === "movie" && show.videos?.length === 1
-								? show.videos[0].slug
-								: null
-						}
-						status={watchStatus?.status ?? null}
 						showWatchlist={false}
+						showDetails={false}
 						horizontal
 						onFocus={onFocus}
 						className="bg-slate-50/15 p-2.5 highlighted:scale-105 highlighted:bg-accent highlighted:shadow-lg highlighted:shadow-black/45"

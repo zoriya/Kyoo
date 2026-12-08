@@ -141,6 +141,11 @@ export const EntryBox = ({
 							slug={slug}
 							serieSlug={serieSlug}
 							videoSlug={videos.length === 1 ? videos[0].slug : null}
+							name={name ?? t("show.episodeNoMetadata")}
+							subtitle={description}
+							thumbnail={thumbnail}
+							href={href}
+							watchedPercent={watchedPercent}
 							isOpen={moreOpened}
 							setOpen={setMoreOpened}
 							className={cn(
