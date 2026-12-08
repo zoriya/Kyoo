@@ -65,7 +65,6 @@ const ButtonList = ({
 	trailerUrl,
 	watchStatus,
 	iconsClassName,
-	videoSlug,
 }: {
 	id: string;
 	kind: "movie" | "serie" | "collection";
@@ -77,7 +76,6 @@ const ButtonList = ({
 	trailerUrl: string | null;
 	watchStatus: WatchStatusV | null;
 	iconsClassName?: string;
-	videoSlug: string | null;
 }) => {
 	const { t } = useTranslation();
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
@@ -134,9 +132,8 @@ const ButtonList = ({
 				kind={kind}
 				slug={slug}
 				name={name}
-				videoSlug={videoSlug}
-				status={watchStatus}
 				showWatchlist={false}
+				showDetails={false}
 				iconClassName={iconsClassName}
 				horizontal
 			/>
@@ -214,7 +211,6 @@ export const TitleLine = ({
 						trailerUrl={trailerUrl}
 						watchStatus={watchStatus}
 						iconsClassName="sm:fill-slate-200 dark:fill-slate-200"
-						videoSlug={videos?.length === 1 ? videos[0].slug : null}
 					/>
 					{Object.keys(rating).length > 0 && (
 						<>

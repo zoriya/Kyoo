@@ -1,5 +1,5 @@
 import { useDeferredValue } from "react";
-import { ItemGrid, ItemList, itemMap } from "~/components/items";
+import { ItemGrid, itemMap } from "~/components/items";
 import { InfiniteFetch } from "~/data";
 import { useAccount } from "~/providers/account-context";
 import { useSetting } from "~/ui/settings/base";
@@ -22,12 +22,8 @@ export const BrowsePage = () => {
 	const listSortOrd = useDeferredValue(sortOrd);
 	const listSearch = useDeferredValue(search);
 
-	const [layout, setLayout] = useQueryState<"grid" | "list">("layout", "grid");
-	const LayoutComponent = layout === "grid" ? ItemGrid : ItemList;
-
 	return (
 		<InfiniteFetch
-			key={layout}
 			extraData={preferOriginal}
 			query={browseQuery({
 				filter: listFilter,
@@ -36,7 +32,7 @@ export const BrowsePage = () => {
 				search: listSearch,
 				showCollectionItems,
 			})}
-			layout={LayoutComponent.layout}
+			layout={ItemGrid.layout}
 			Header={
 				<BrowseSettings
 					sortBy={sortBy}
@@ -46,14 +42,10 @@ export const BrowsePage = () => {
 					}}
 					filter={filter}
 					setFilter={setFilter}
-					layout={layout}
-					setLayout={setLayout}
 				/>
 			}
-			Render={({ item }) => (
-				<LayoutComponent {...itemMap(item, preferOriginal)} />
-			)}
-			Loader={() => <LayoutComponent.Loader />}
+			Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
+			Loader={() => <ItemGrid.Loader />}
 		/>
 	);
 };

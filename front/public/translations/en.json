@@ -16,6 +16,7 @@
 	},
 	"show": {
 		"play": "Play",
+		"details": "Details",
 		"continue": "Continue {{entry}}",
 		"playEntry": "Play {{entry}}",
 		"episodeCount_one": "{{count}} episode",
@@ -117,12 +118,16 @@
 			"rating": "Ratings"
 		},
 		"sortord": {
-			"asc": "asc",
-			"desc": "decs"
+			"az": "A → Z",
+			"za": "Z → A",
+			"highest": "Highest",
+			"lowest": "Lowest",
+			"oldest": "Oldest",
+			"newest": "Newest"
 		},
-		"switchToGrid": "Switch to grid view",
-		"switchToList": "Switch to list view",
+		"order": "Order",
 		"not": "Not",
+		"clear-filters": "Clear filters",
 		"empty": "No show matches these filters."
 	},
 	"profile": {
@@ -174,6 +179,7 @@
 		"collapse": "Collapse",
 		"edit": "Edit",
 		"close": "Close",
+		"done": "Done",
 		"save": "Save",
 		"or": "OR",
 		"loading": "Loading",

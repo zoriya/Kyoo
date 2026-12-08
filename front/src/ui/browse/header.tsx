@@ -1,29 +1,27 @@
 import ArrowDownward from "@material-symbols/svg-400/rounded/arrow_downward.svg";
 import ArrowUpward from "@material-symbols/svg-400/rounded/arrow_upward.svg";
-import Check from "@material-symbols/svg-400/rounded/check.svg";
 import CloseIcon from "@material-symbols/svg-400/rounded/close.svg";
 import Collection from "@material-symbols/svg-400/rounded/collections_bookmark.svg";
 import FilterList from "@material-symbols/svg-400/rounded/filter_list.svg";
-import GridView from "@material-symbols/svg-400/rounded/grid_view.svg";
 import Movie from "@material-symbols/svg-400/rounded/movie.svg";
 import Person from "@material-symbols/svg-400/rounded/person.svg";
-import Remove from "@material-symbols/svg-400/rounded/remove.svg";
 import Sort from "@material-symbols/svg-400/rounded/sort.svg";
 import TheaterComedy from "@material-symbols/svg-400/rounded/theater_comedy.svg";
 import TV from "@material-symbols/svg-400/rounded/tv.svg";
 import All from "@material-symbols/svg-400/rounded/view_headline.svg";
-import ViewList from "@material-symbols/svg-400/rounded/view_list.svg";
 import type { ComponentType, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import {
-	Platform,
 	type PressableProps,
+	ScrollView,
 	View,
 	type ViewInstance,
 } from "react-native";
 import type { SvgProps } from "react-native-svg";
+import { type QuerySchema, useDLE } from "~/data";
 import { Genre, Staff, Studio } from "~/models";
 import {
+	Checkbox,
 	ComboBox,
 	HR,
 	Icon,
@@ -31,6 +29,7 @@ import {
 	Menu,
 	P,
 	PressableFeedback,
+	Radio,
 	tooltip,
 } from "~/primitives";
 import { cn } from "~/utils";
@@ -50,7 +49,7 @@ const Trigger = ({
 	return (
 		<PressableFeedback
 			className={cn(
-				"group flex-row items-center overflow-hidden rounded-full px-2 outline-0",
+				"group h-10 flex-row items-center overflow-hidden rounded-full px-3 outline-0",
 				"highlighted:bg-accent",
 				"tv:h-11 tv:bg-slate-50/12 tv:pr-4 tv:pl-2.5 tv:highlighted:scale-105 tv:highlighted:bg-accent",
 				className,
@@ -124,66 +123,55 @@ const MediaTypeTrigger = ({
 
 const FilterTrigger = ({
 	label,
+	values,
 	count,
 	icon,
 	...props
 }: {
 	label: string;
-	count: number;
+	values: string[];
+	count?: number;
 	icon?: ComponentType<SvgProps>;
 } & PressableProps) => {
+	const total = count ?? values.length;
+	const rest = values.length ? total - 1 : total;
 	return (
 		<Trigger
 			icon={icon ?? FilterList}
-			text={count > 0 ? `${label} (${count})` : label}
+			text={`${values[0] ?? label}${rest > 0 ? ` +${rest}` : ""}`}
 			{...props}
 		/>
 	);
 };
 
-const GenreBox = ({ state }: { state: "include" | "exclude" | null }) => (
-	<View
-		className={cn(
-			"h-6 w-6 items-center justify-center rounded-md border-2 border-slate-400",
-			"group-highlighted:border-slate-200",
-			state === "include" && "border-0 bg-accent group-highlighted:bg-slate-50",
-			state === "exclude" && "border-0 bg-orange-600",
-		)}
-	>
-		{state && (
-			<Icon
-				icon={state === "include" ? Check : Remove}
-				className={cn(
-					"h-4 w-4 fill-slate-50 dark:fill-slate-50",
-					state === "include" &&
-						"group-highlighted:fill-accent dark:group-highlighted:fill-accent",
-				)}
-			/>
-		)}
-	</View>
-);
-
-const FilterChip = ({
-	label,
-	onRemove,
+// filters only store slugs, fetch the first one to display its real name
+const ResourceTrigger = ({
+	path,
+	schema,
+	slugs,
+	...props
 }: {
+	path: string;
+	schema: QuerySchema<{ name: string }>;
+	slugs: string[];
 	label: string;
-	onRemove: () => void;
-}) => {
+	icon?: ComponentType<SvgProps>;
+} & PressableProps) => {
+	const { data } = useDLE(
+		{
+			path: ["api", path, slugs[0]],
+			schema,
+			enabled: slugs.length > 0,
+		},
+		{ returnError: true },
+	);
 	return (
-		<PressableFeedback
-			onPress={onRemove}
-			className={cn(
-				"flex-row items-center gap-1 rounded-4xl border border-accent px-2.5 py-1",
-				"bg-accent",
-			)}
-		>
-			<P className="text-sm text-slate-200 dark:text-slate-300">{label}</P>
-			<Icon
-				icon={CloseIcon}
-				className="h-4 w-4 fill-slate-200 dark:fill-slate-300"
-			/>
-		</PressableFeedback>
+		<FilterTrigger
+			values={
+				slugs.length ? [data?.name ?? slugs[0], ...slugs.slice(1)] : slugs
+			}
+			{...props}
+		/>
 	);
 };
 
@@ -210,8 +198,6 @@ export const BrowseSettings = ({
 	setSort,
 	filter,
 	setFilter,
-	layout,
-	setLayout,
 	sortRef,
 	className,
 }: {
@@ -220,8 +206,6 @@ export const BrowseSettings = ({
 	setSort: (sort: SortBy, ord: SortOrd) => void;
 	filter: string;
 	setFilter: (filter: string) => void;
-	layout?: "grid" | "list";
-	setLayout?: (layout: "grid" | "list") => void;
 	sortRef?: Ref<ViewInstance>;
 	className?: string;
 }) => {
@@ -261,8 +245,86 @@ export const BrowseSettings = ({
 
 	return (
 		<View className={className}>
-			<View className="my-2 flex-1 flex-row flex-wrap items-center justify-between tv:mx-10 not-tv:sm:mx-8">
-				<View className="flex-1 flex-row flex-wrap gap-3">
+			<ScrollView
+				horizontal
+				showsHorizontalScrollIndicator={false}
+				contentContainerClassName="items-center gap-2 p-2 tv:px-10"
+			>
+				{filter !== "" && (
+					<IconButton
+						icon={CloseIcon}
+						onPress={() => setFilter("")}
+						{...tooltip(t("browse.clear-filters"))}
+					/>
+				)}
+				<Menu
+					Trigger={SortTrigger}
+					sortBy={sortBy}
+					sortOrd={sortOrd}
+					ref={sortRef}
+					title={t("browse.sortby-tt")}
+				>
+					{() => (
+						<>
+							{availableSorts.map((x) => (
+								<Radio
+									key={x}
+									label={t(`browse.sortkey.${x}`)}
+									selected={sortBy === x}
+									onSelect={() =>
+										setSort(
+											x,
+											x === sortBy ? sortOrd : x === "name" ? "asc" : "desc",
+										)
+									}
+								/>
+							))}
+							<P className="mx-6 mt-4 mb-2 text-sm font-medium">
+								{t("browse.order")}
+							</P>
+							<View className="mx-6 mb-4 flex-row overflow-hidden rounded-full border border-slate-400/50">
+								{(sortBy === "name"
+									? ([
+											["asc", "az"],
+											["desc", "za"],
+										] as const)
+									: sortBy === "rating"
+										? ([
+												["desc", "highest"],
+												["asc", "lowest"],
+											] as const)
+										: ([
+												["asc", "oldest"],
+												["desc", "newest"],
+											] as const)
+								).map(([x, label], i) => (
+									<PressableFeedback
+										key={x}
+										role="radio"
+										aria-checked={sortOrd === x}
+										onPress={() => setSort(sortBy, x)}
+										className={cn(
+											"h-11 flex-1 items-center justify-center outline-0 highlighted:bg-slate-400/15",
+											i > 0 && "border-l border-slate-400/50",
+											sortOrd === x && "bg-accent/15 highlighted:bg-accent/25",
+										)}
+									>
+										<P
+											className={cn(
+												"text-sm",
+												sortOrd === x && "text-accent dark:text-purple-200",
+											)}
+										>
+											{t(`browse.sortord.${label}`)}
+										</P>
+									</PressableFeedback>
+								))}
+							</View>
+						</>
+					)}
+				</Menu>
+				<HR orientation="vertical" className="mx-1 my-0 h-6" />
+				<View className="flex-row gap-3">
 					<Menu
 						Trigger={MediaTypeTrigger}
 						mediaType={mediaType as keyof typeof MediaTypeIcons}
@@ -288,6 +350,7 @@ export const BrowseSettings = ({
 						Trigger={(props: PressableProps) => (
 							<FilterTrigger
 								label={t("show.genre")}
+								values={includedGenres.map((x) => t(`genres.${x}`))}
 								count={includedGenres.length + excludedGenres.length}
 								icon={TheaterComedy}
 								{...props}
@@ -303,20 +366,10 @@ export const BrowseSettings = ({
 									return (
 										<Menu.Item
 											key={genre}
-											label={
-												isExcluded
-													? `${t("browse.not")} ${t(`genres.${genre}`)}`
-													: t(`genres.${genre}`)
-											}
+											label={t(`genres.${genre}`)}
 											left={
-												<GenreBox
-													state={
-														isIncluded
-															? "include"
-															: isExcluded
-																? "exclude"
-																: null
-													}
+												<Checkbox
+													checked={isExcluded ? "excluded" : isIncluded}
 												/>
 											}
 											closeOnSelect={false}
@@ -354,9 +407,11 @@ export const BrowseSettings = ({
 						label={t("show.studios")}
 						searchPlaceholder={t("navbar.search")}
 						Trigger={(props) => (
-							<FilterTrigger
+							<ResourceTrigger
+								path="studios"
+								schema={Studio}
+								slugs={studioSlugs}
 								label={t("show.studios")}
-								count={studioSlugs.length}
 								icon={TV}
 								{...props}
 							/>
@@ -381,9 +436,11 @@ export const BrowseSettings = ({
 						label={t("show.staff")}
 						searchPlaceholder={t("navbar.search")}
 						Trigger={(props) => (
-							<FilterTrigger
+							<ResourceTrigger
+								path="staff"
+								schema={Staff}
+								slugs={staffSlugs}
 								label={t("show.staff")}
-								count={staffSlugs.length}
 								icon={Person}
 								{...props}
 							/>
@@ -404,123 +461,7 @@ export const BrowseSettings = ({
 						}
 					/>
 				</View>
-				<View className="flex-row">
-					<Menu
-						Trigger={SortTrigger}
-						sortBy={sortBy}
-						sortOrd={sortOrd}
-						ref={sortRef}
-						title={t("browse.sortby-tt")}
-					>
-						{() => (
-							<>
-								{availableSorts.map((x) => (
-									<Menu.Item
-										key={x}
-										label={t(`browse.sortkey.${x}`)}
-										selected={sortBy === x}
-										icon={sortOrd === "asc" ? ArrowUpward : ArrowDownward}
-										onSelect={() =>
-											setSort(
-												x,
-												sortBy === x && sortOrd === "asc" ? "desc" : "asc",
-											)
-										}
-									/>
-								))}
-							</>
-						)}
-					</Menu>
-					{setLayout && (
-						<>
-							<HR orientation="vertical" />
-							<IconButton
-								icon={GridView}
-								onPress={() => setLayout("grid")}
-								className="m-1"
-								iconClassName={cn(
-									layout === "grid" && "fill-accent dark:fill-accent",
-								)}
-								{...tooltip(t("browse.switchToGrid"))}
-							/>
-							<IconButton
-								icon={ViewList}
-								onPress={() => setLayout("list")}
-								className="m-1"
-								iconClassName={cn(
-									layout === "list" && "fill-accent dark:fill-accent",
-								)}
-								{...tooltip(t("browse.switchToList"))}
-							/>
-						</>
-					)}
-				</View>
-			</View>
-			{!Platform.isTV &&
-				(mediaType !== "all" ||
-					includedGenres.length > 0 ||
-					excludedGenres.length > 0 ||
-					studioSlugs.length > 0 ||
-					staffSlugs.length > 0) && (
-					<View className="mx-8 mb-2 flex-1 flex-row flex-wrap gap-2">
-						{mediaType !== "all" && (
-							<FilterChip
-								label={t(
-									`browse.mediatypekey.${mediaType as keyof typeof MediaTypeIcons}`,
-								)}
-								onRemove={() => applyFilters({ kind: "all" })}
-							/>
-						)}
-						{includedGenres.map((genre) => (
-							<FilterChip
-								key={`genre-inc-${genre}`}
-								label={t(`genres.${genre as Genre}`)}
-								onRemove={() =>
-									applyFilters({
-										nextIncludedGenres: includedGenres.filter(
-											(g) => g !== genre,
-										),
-									})
-								}
-							/>
-						))}
-						{excludedGenres.map((genre) => (
-							<FilterChip
-								key={`genre-exc-${genre}`}
-								label={`${t("browse.not")} ${t(`genres.${genre as Genre}`)}`}
-								onRemove={() =>
-									applyFilters({
-										nextExcludedGenres: excludedGenres.filter(
-											(g) => g !== genre,
-										),
-									})
-								}
-							/>
-						))}
-						{studioSlugs.map((studio) => (
-							<FilterChip
-								key={`studio-${studio}`}
-								label={studio}
-								onRemove={() =>
-									applyFilters({
-										nextStudios: studioSlugs.filter((s) => s !== studio),
-									})
-								}
-							/>
-						))}
-						{staffSlugs.map((staff) => (
-							<FilterChip
-								key={`staff-${staff}`}
-								label={staff}
-								onRemove={() =>
-									applyFilters({
-										nextStaff: staffSlugs.filter((s) => s !== staff),
-									})
-								}
-							/>
-						))}
-					</View>
-				)}
+			</ScrollView>
 		</View>
 	);
 };

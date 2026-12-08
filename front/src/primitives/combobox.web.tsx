@@ -6,11 +6,12 @@ import * as Popover from "@radix-ui/react-popover";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { cn } from "~/utils";
+import { Checkbox } from "./checkbox";
 import type { ComboBoxProps } from "./combobox";
 import { ComboBoxItems } from "./combobox-items";
 import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
-import { InternalTrigger } from "./menu.web";
+import { arrowProps, InternalTrigger } from "./menu.web";
 import { Skeleton } from "./skeleton";
 import { P } from "./text";
 
@@ -38,6 +39,7 @@ export const ComboBox = <Data,>({
 
 	return (
 		<Popover.Root
+			modal
 			open={isOpen}
 			onOpenChange={(open: boolean) => {
 				setOpen(open);
@@ -75,77 +77,82 @@ export const ComboBox = <Data,>({
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
-					sideOffset={4}
+					sideOffset={8}
 					onOpenAutoFocus={(e: Event) => e.preventDefault()}
-					className="z-10 flex min-w-3xs flex-col overflow-hidden rounded bg-popover shadow-xl"
-					style={{
-						maxHeight:
-							"calc(var(--radix-popover-content-available-height) * 0.8)",
-					}}
+					className="z-10 w-80 rounded-2xl border border-slate-400/25 bg-white shadow-xl dark:bg-background"
 				>
+					{/* clip in a child, the content's overflow would clip the arrow */}
 					<div
-						className={cn(
-							"flex flex-row items-center border-b border-accent px-2",
-						)}
+						className="flex flex-col overflow-hidden py-2"
+						style={{
+							maxHeight:
+								"calc(var(--radix-popover-content-available-height) * 0.8)",
+						}}
 					>
-						<Icon icon={SearchIcon} className="mx-1 shrink-0" />
-						<input
-							type="text"
-							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							placeholder={searchPlaceholder}
-							// biome-ignore lint/a11y/noAutofocus: combobox search should auto-focus on open
-							autoFocus
-							className={cn(
-								"w-full bg-transparent py-2 font-sans text-base outline-0",
-								"text-slate-600 placeholder:text-slate-600/50 dark:text-slate-400 dark:placeholder:text-slate-400/50",
-							)}
-						/>
-					</div>
-					<ComboBoxItems
-						query={query}
-						search={search}
-						placeholderCount={placeholderCount}
-					>
-						{(data, onEndReached) => (
-							<LegendList
-								data={data}
-								extraData={selectedKeys}
-								estimatedItemSize={40}
-								keyExtractor={(item: Data | null, index: number) =>
-									item ? getKey(item) : `placeholder-${index}`
-								}
-								renderItem={({ item }: { item: Data | null }) =>
-									item ? (
-										<ComboBoxItem
-											label={getLabel(item)}
-											selected={selectedKeys.has(getKey(item))}
-											onSelect={() => {
-												if (!multiple) {
-													onValueChange(item);
-													setOpen(false);
-													return;
-												}
-
-												if (!selectedKeys.has(getKey(item))) {
-													onValueChange([...values, item]);
-													return;
-												}
-												onValueChange(
-													values.filter((v) => getKey(v) !== getKey(item)),
-												);
-											}}
-										/>
-									) : (
-										<ComboBoxItemLoader />
-									)
-								}
-								onEndReached={onEndReached}
-								onEndReachedThreshold={0.5}
+						<P className="mx-6 mt-2 mb-3 font-headers text-lg font-semibold text-slate-900 dark:text-slate-100">
+							{label}
+						</P>
+						<div className="mx-5 mb-2 flex h-10 shrink-0 flex-row items-center gap-2 rounded-full bg-slate-400/15 px-3">
+							<Icon icon={SearchIcon} className="h-5 w-5 shrink-0" />
+							<input
+								type="text"
+								value={search}
+								onChange={(e) => setSearch(e.target.value)}
+								placeholder={searchPlaceholder}
+								// biome-ignore lint/a11y/noAutofocus: combobox search should auto-focus on open
+								autoFocus
+								className={cn(
+									"w-full bg-transparent font-sans text-base outline-0",
+									"text-slate-600 placeholder:text-slate-600/50 dark:text-slate-400 dark:placeholder:text-slate-400/50",
+								)}
 							/>
-						)}
-					</ComboBoxItems>
-					<Popover.Arrow className="fill-popover" />
+						</div>
+						<ComboBoxItems
+							query={query}
+							search={search}
+							placeholderCount={placeholderCount}
+						>
+							{(data, onEndReached) => (
+								<LegendList
+									data={data}
+									extraData={selectedKeys}
+									estimatedItemSize={40}
+									keyExtractor={(item: Data | null, index: number) =>
+										item ? getKey(item) : `placeholder-${index}`
+									}
+									renderItem={({ item }: { item: Data | null }) =>
+										item ? (
+											<ComboBoxItem
+												label={getLabel(item)}
+												multiple={multiple}
+												selected={selectedKeys.has(getKey(item))}
+												onSelect={() => {
+													if (!multiple) {
+														onValueChange(item);
+														setOpen(false);
+														return;
+													}
+
+													if (!selectedKeys.has(getKey(item))) {
+														onValueChange([...values, item]);
+														return;
+													}
+													onValueChange(
+														values.filter((v) => getKey(v) !== getKey(item)),
+													);
+												}}
+											/>
+										) : (
+											<ComboBoxItemLoader />
+										)
+									}
+									onEndReached={onEndReached}
+									onEndReachedThreshold={0.5}
+								/>
+							)}
+						</ComboBoxItems>
+					</div>
+					<Popover.Arrow {...arrowProps} />
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover.Root>
@@ -155,39 +162,38 @@ export const ComboBox = <Data,>({
 const ComboBoxItem = ({
 	label,
 	selected,
+	multiple,
 	onSelect,
 }: {
 	label: string;
 	selected: boolean;
+	multiple?: boolean;
 	onSelect: () => void;
 }) => {
 	return (
 		<Pressable
 			onPress={onSelect}
 			className={cn(
-				"flex w-full rounded py-2 pr-6 pl-8 outline-0 select-none",
-				"group focus-within:bg-accent hover:bg-accent",
+				"h-11 w-full flex-row items-center gap-3 px-6 outline-0 select-none",
+				"hover:bg-slate-400/15 focus-visible:bg-slate-400/15",
 			)}
 		>
-			{selected && (
+			{multiple ? (
+				<Checkbox checked={selected} />
+			) : (
 				<Icon
 					icon={Check}
-					className={cn(
-						"absolute left-0 w-6 items-center justify-center",
-						"group-hover:fill-slate-200",
-					)}
+					className={cn("h-5 w-5", !selected && "opacity-0")}
 				/>
 			)}
-			<P className="group-focus-within:text-slate-200 group-hover:text-slate-200">
-				{label}
-			</P>
+			<P className="text-slate-800 dark:text-slate-200">{label}</P>
 		</Pressable>
 	);
 };
 
 const ComboBoxItemLoader = () => {
 	return (
-		<View className="flex h-10 w-full flex-row items-center py-2 pr-6 pl-8">
+		<View className="h-11 w-full flex-row items-center pr-6 pl-14">
 			<Skeleton className="h-4 w-3/5" />
 		</View>
 	);

@@ -44,7 +44,6 @@ export const ItemGrid = ({
 	watchPercent,
 	availableCount,
 	seenCount,
-	videoSlug,
 	horizontal = false,
 	onFocus,
 	className,
@@ -61,7 +60,6 @@ export const ItemGrid = ({
 	kind: "movie" | "serie" | "collection";
 	availableCount?: number | null;
 	seenCount?: number | null;
-	videoSlug: string | null;
 	horizontal?: boolean;
 	onFocus?: () => void;
 	className?: string;
@@ -125,8 +123,6 @@ export const ItemGrid = ({
 							kind={kind}
 							slug={slug}
 							name={name}
-							videoSlug={videoSlug}
-							status={watchStatus}
 							isOpen={moreOpened}
 							setOpen={setMoreOpened}
 							className={cn(

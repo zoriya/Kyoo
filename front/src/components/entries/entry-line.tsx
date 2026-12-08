@@ -185,6 +185,21 @@ export const EntryLine = ({
 									slug={slug}
 									serieSlug={serieSlug}
 									videoSlug={videos.length === 1 ? videos[0].slug : null}
+									name={[displayNumber, name ?? t("show.episodeNoMetadata")]
+										.filter((x) => x)
+										.join(" · ")}
+									subtitle={[
+										airDate
+											? // @ts-expect-error Source https://www.i18next.com/translation-function/formatting#datetime
+												t("{{val, datetime}}", { val: airDate })
+											: null,
+										displayRuntime(runtime),
+									]
+										.filter((item) => item != null)
+										.join(" · ")}
+									thumbnail={thumbnail}
+									href={href}
+									watchedPercent={watchedPercent ?? 0}
 									isOpen={moreOpened}
 									setOpen={(v) => setMoreOpened(v)}
 									className={cn(
