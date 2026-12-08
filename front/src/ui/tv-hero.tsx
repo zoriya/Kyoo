@@ -24,7 +24,7 @@ import Animated, {
 import type { KImage } from "~/models";
 import { ImageBackground, placeholderBlurhash, rem } from "~/primitives";
 import { cn } from "~/utils";
-import { railTint } from "./navbar-tv";
+import { setHeroTint } from "./navbar-tv";
 
 const HeroContext = createContext<
 	(item: any, opts?: { header?: boolean }) => void
@@ -309,14 +309,14 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	const focused = useIsFocused();
 	useEffect(() => {
 		if (!focused) {
-			railTint.value = null;
+			setHeroTint(null);
 			return;
 		}
-		railTint.value = tint(hash, 0.1);
+		setHeroTint(tint(hash, 0.1));
 	}, [focused, hash]);
 	useEffect(
 		() => () => {
-			railTint.value = null;
+			setHeroTint(null);
 		},
 		[],
 	);

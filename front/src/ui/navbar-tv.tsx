@@ -54,8 +54,15 @@ const RailGuide = ({
 );
 
 const collapsedWidth = rem(18);
-// rgb set by the home's hero (a dark shade of its backdrop), null elsewhere
-export const railTint = makeMutable<number[] | null>(null);
+// rgb set by the hero (a dark shade of its backdrop), null elsewhere. the rail
+// only follows it while open, it would render again on every hero change otherwise
+let heroTint: number[] | null = null;
+const railTint = makeMutable<number[] | null>(null);
+let railOpened = false;
+export const setHeroTint = (value: number[] | null) => {
+	heroTint = value;
+	if (railOpened) railTint.set(value);
+};
 const expandedWidth = rem(65);
 
 export const TvTabs = () => {
@@ -126,9 +133,12 @@ export const TvTabs = () => {
 						trapFocusUp
 						trapFocusDown
 						onFocus={() => {
+							railOpened = true;
+							railTint.set(heroTint);
 							expanded.set(withTiming(1, { duration: 250 }));
 						}}
 						onBlur={() => {
+							railOpened = false;
 							expanded.set(withTiming(0, { duration: 250 }));
 						}}
 						animatedStyle={grow}
