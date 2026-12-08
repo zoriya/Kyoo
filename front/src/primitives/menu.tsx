@@ -8,7 +8,6 @@ import {
 	createContext,
 	type ReactElement,
 	type ReactNode,
-	useCallback,
 	useContext,
 	useEffect,
 	useEffectEvent,
@@ -29,12 +28,13 @@ import {
 	usePanGesture,
 } from "react-native-gesture-handler";
 import Animated, {
+	type DerivedValue,
 	Easing,
 	type SharedValue,
+	useDerivedValue,
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SvgProps } from "react-native-svg";
 import { Portal } from "react-native-teleport";
 import { scheduleOnRN } from "react-native-worklets";
@@ -54,6 +54,8 @@ const MenuContext = createContext<
 			) => void;
 			hidden: {
 				revealed: boolean;
+				// the items only show once pulled, they would peek in the bottom inset
+				opacity: DerivedValue<number>;
 				toggle: () => void;
 				setHeight: (height: number) => void;
 			} | null;
@@ -104,15 +106,22 @@ const Menu = <AsProps,>({
 		alreadyRendered.current = true;
 	}, [isOpen]);
 
-	// stays mounted while the sheet animates out
+	// stays mounted while the sheet animates out. the owner only hears about the
+	// close once it's over: cards unmount their menu as soon as it's closed
 	const [mounted, setMounted] = useState(isOpen);
 	if (isOpen && !mounted) setMounted(true);
-	const unmount = useCallback(() => setMounted(false), []);
+	const [closing, setClosing] = useState(false);
+	const hidden = () => {
+		setMounted(false);
+		setClosing(false);
+		if (isOpen) setOpen(false);
+	};
 
 	return (
 		<>
 			<Trigger
 				onPress={() => {
+					setClosing(false);
 					setOpen(true);
 				}}
 				{...(props as AsProps)}
@@ -120,9 +129,9 @@ const Menu = <AsProps,>({
 			{mounted && (
 				<Portal hostName="root">
 					<MenuSheet
-						open={isOpen}
-						close={() => setOpen(false)}
-						onHidden={unmount}
+						open={isOpen && !closing}
+						close={() => setClosing(true)}
+						onHidden={hidden}
 						title={title}
 						scroll={scroll}
 					>
@@ -157,10 +166,8 @@ const MenuSheet = ({
 
 	// above xl the menu is a full height side panel that slides from the right,
 	const isPanel = useResolveClassNames("xl:top-0").top !== undefined;
+	// slides in after its first layout, once the hidden part is measured
 	const [shown, setShown] = useState(false);
-	useEffect(() => {
-		setShown(true);
-	}, []);
 
 	const visible = open && shown;
 	const { height } = useWindowDimensions();
@@ -171,14 +178,29 @@ const MenuSheet = ({
 	const collapsed = canHide ? hiddenHeight : 0;
 	const rest = revealed ? 0 : collapsed;
 	// unmount once the closing transition is over
+	const hide = useEffectEvent(() => onHidden?.());
 	useEffect(() => {
 		if (open) return;
-		const timeout = setTimeout(() => onHidden?.(), 200);
+		const timeout = setTimeout(hide, 200);
 		return () => clearTimeout(timeout);
-	}, [open, onHidden]);
+	}, [open]);
 
-	const drag = useSharedValue(0);
+	// the rest position and the finger share a single animated value, a css
+	// transition and a worklet animation would never move in sync
+	const offset = useSharedValue(0);
+	useEffect(() => {
+		offset.set(
+			withTiming(rest, {
+				duration: 200,
+				easing: Easing.out(Easing.quad),
+			}),
+		);
+	}, [offset, rest]);
+	const hiddenOpacity = useDerivedValue<number>(() =>
+		offset.get() < collapsed ? 1 : 0,
+	);
 	const scrollY = useSharedValue(0);
+	const start = useSharedValue(0);
 	// translation at which the sheet started to follow the finger
 	const base = useSharedValue<number | null>(null);
 	const pan = usePanGesture({
@@ -186,32 +208,37 @@ const MenuSheet = ({
 		activeOffsetY: [-10, 10],
 		onActivate: () => {
 			"worklet";
-			base.value = null;
+			start.set(offset.get());
+			base.set(null);
 		},
 		onUpdate: (e) => {
 			"worklet";
-			if (base.value === null) {
-				const down = e.translationY > 0 && scrollY.value <= 0;
-				const up = e.translationY < 0 && rest > 0;
+			if (base.get() === null) {
+				const down = e.translationY > 0 && scrollY.get() <= 0;
+				const up = e.translationY < 0 && start.get() > 0;
 				if (!down && !up) return;
 				base.set(e.translationY);
 			}
-			drag.value = Math.max(-rest, e.translationY - base.value);
+			offset.set(Math.max(0, start.get() + e.translationY - (base.get() ?? 0)));
 		},
 		onDeactivate: (e) => {
 			"worklet";
-			if (base.value === null) return;
-			const y = rest + drag.value + e.velocityY * 0.1;
+			if (base.get() === null) return;
+			const y = offset.get() + e.velocityY * 0.1;
 			if (y > collapsed + 80) {
+				// keep going down while the close goes through js
+				offset.set(withTiming(height, { duration: 200 }));
 				scheduleOnRN(close);
 				return;
 			}
-			// the css transition of the rest position runs along, with the same curve
-			scheduleOnRN(setRevealed, y < collapsed / 2);
-			drag.value = withTiming(0, {
-				duration: 200,
-				easing: Easing.bezier(0, 0, 0.58, 1),
-			});
+			const reveal = y < collapsed / 2;
+			offset.set(
+				withTiming(reveal ? 0 : collapsed, {
+					duration: 200,
+					easing: Easing.out(Easing.quad),
+				}),
+			);
+			scheduleOnRN(setRevealed, reveal);
 		},
 	});
 
@@ -223,6 +250,7 @@ const MenuSheet = ({
 				hidden: canHide
 					? {
 							revealed,
+							opacity: hiddenOpacity,
 							toggle: () => setRevealed(!revealed),
 							setHeight: setHiddenHeight,
 						}
@@ -249,9 +277,10 @@ const MenuSheet = ({
 				<Animated.View
 					pointerEvents="box-none"
 					className="absolute inset-0"
-					style={{ transform: [{ translateY: drag }] }}
+					style={{ transform: [{ translateY: offset }] }}
 				>
 					<Animated.View
+						onLayout={() => setShown(true)}
 						className={cn(
 							"absolute bottom-0 w-full self-center bg-white px-safe pb-safe sm:mx-safe-or-12 sm:max-w-2xl sm:px-0 dark:bg-background",
 							"mt-20 rounded-t-4xl pt-3 tv:pt-8",
@@ -260,12 +289,11 @@ const MenuSheet = ({
 						)}
 						style={{
 							// the hidden part is below the screen, it doesn't count in the 80vh
-							maxHeight: collapsed ? height * 0.8 + collapsed : undefined,
+							...(collapsed ? { maxHeight: height * 0.8 + collapsed } : {}),
 							transform: [
 								isPanel
 									? { translateX: visible ? "0%" : "100%" }
 									: { translateY: visible && !sub ? "0%" : "100%" },
-								{ translateY: rest },
 							],
 							transitionProperty: "transform",
 							transitionDuration: "200ms",
@@ -412,7 +440,6 @@ const Hidden = ({
 	children?: ReactNode;
 }) => {
 	const hidden = useContext(MenuContext)?.hidden;
-	const insets = useSafeAreaInsets();
 
 	if (!hidden) {
 		return (
@@ -433,13 +460,14 @@ const Hidden = ({
 				</P>
 				<Icon icon={hidden.revealed ? ExpandMore : ExpandLess} />
 			</PressableFeedback>
-			<View
+			<Animated.View
 				onLayout={(e) => hidden.setHeight(e.nativeEvent.layout.height)}
-				// keeps the items out of the bottom inset when collapsed
-				style={{ paddingTop: insets.bottom }}
+				style={{
+					opacity: hidden.opacity,
+				}}
 			>
 				{children}
-			</View>
+			</Animated.View>
 		</>
 	);
 };
