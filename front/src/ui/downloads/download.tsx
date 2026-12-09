@@ -114,6 +114,9 @@ const native = requireOptionalNativeModule<KyooDownloads>("KyooDownloads");
 
 const storage = createMMKV({ id: "kyoo-downloads" });
 const progress = createMMKV({ id: "kyoo-downloads-progress" });
+// playback progress by `${id}.${owner}`, saved every few seconds. kept out of
+// `storage` so it doesn't rerender every download.
+const resume = createMMKV({ id: "kyoo-downloads-resume" });
 
 const readDownload = (id: string) => {
 	const raw = storage.getBuffer(id);
@@ -356,6 +359,7 @@ export const useDownloadVideo = () => {
 export const deleteDownload = (
 	download: Pick<Download, "id" | "file" | "owner">,
 ) => {
+	resume.remove(`${download.id}.${download.owner}`);
 	const { [download.owner]: _, ...owners } =
 		readDownload(download.id)?.owners ?? {};
 	// still used by another account
@@ -366,6 +370,16 @@ export const deleteDownload = (
 	native!.remove(download.id, download.file);
 	const extras = extrasDir(download.file);
 	if (extras.exists) extras.delete();
+};
+
+// the store can be reset while offline, `Prefill` then resumes from it
+export const saveDownloadProgress = (
+	id: string,
+	owner: string,
+	progress: Video["progress"],
+) => {
+	if (!storage.contains(id)) return;
+	resume.set(`${id}.${owner}`, encode(progress).slice().buffer);
 };
 
 export const pauseDownload = (download: Download) => native!.pause(download.id);
@@ -406,7 +420,13 @@ const Prefill = ({ downloads }: { downloads: Download[] }) => {
 	const prefill = usePrefill();
 	const run = useEffectEvent(() => {
 		for (const x of downloads) {
-			prefill(Player.query(x.slug), x.video);
+			const saved = resume.getBuffer(`${x.id}.${x.owner}`);
+			prefill(
+				Player.query(x.slug),
+				saved
+					? { ...x.video, progress: decode(saved) as Video["progress"] }
+					: x.video,
+			);
 			prefill(Info.infoQuery(x.slug), x.info);
 			if (x.show) prefill(Header.query(x.show.kind, x.show.slug), x.show);
 		}
