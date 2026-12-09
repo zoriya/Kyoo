@@ -214,7 +214,7 @@ services:
       - /dev/dri:/dev/dri
     environment:
       - GOCODER_HWACCEL=qsv
-      - GOCODER_VAAPI_RENDERER=${GOCODER_VAAPI_RENDERER:-/dev/dri/renderD128}
+      - GOCODER_QSV_RENDERER=${GOCODER_QSV_RENDERER:-/dev/dri/renderD128}
     profiles: ['qsv']
 
   traefik:
