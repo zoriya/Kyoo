@@ -26,6 +26,7 @@ export const CharacterCard = ({
 	subtitle,
 	image,
 	badge,
+	badgeClassName,
 	horizontal = false,
 	onFocus,
 }: {
@@ -34,6 +35,7 @@ export const CharacterCard = ({
 	subtitle: string;
 	image: KImage | null;
 	badge: KImage | null;
+	badgeClassName?: string;
 	horizontal?: boolean;
 	onFocus?: () => void;
 }) => {
@@ -71,7 +73,10 @@ export const CharacterCard = ({
 								quality="low"
 								alt=""
 								contentPosition={{ top: "15%", left: "50%" }}
-								className="mr-2 h-14.5 w-11 rounded-sm border-2 border-slate-50/85"
+								className={cn(
+									"mr-2 h-14.5 w-11 rounded-sm border-2 border-slate-50/85",
+									badgeClassName,
+								)}
 							/>
 						)}
 						<View className="min-w-0 flex-1">

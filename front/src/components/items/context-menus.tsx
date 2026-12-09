@@ -160,7 +160,7 @@ export const EntryContext = ({
 						<Menu.Item
 							label={t("home.episodeMore.goToShow")}
 							icon={Info}
-							href={`/${kind}s/${serieSlug}`}
+							href={`/${kind === "movie" ? "movies" : "series"}/${serieSlug}`}
 						/>
 					)}
 				</>

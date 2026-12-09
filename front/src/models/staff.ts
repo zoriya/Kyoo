@@ -12,6 +12,16 @@ const character = z.object({
 });
 export type Character = z.infer<typeof character>;
 
+const occupation = z.enum([
+	"actor",
+	"director",
+	"writter",
+	"producer",
+	"music",
+	"crew",
+	"other",
+]);
+
 const staff = z.object({
 	id: z.string(),
 	slug: z.string(),
@@ -19,6 +29,7 @@ const staff = z.object({
 	latinName: z.string().nullable(),
 	image: KImage.nullable(),
 	externalId: Metadata,
+	occupations: z.array(occupation).optional().default([]),
 	createdAt: zdate(),
 	updatedAt: zdate(),
 });
@@ -31,15 +42,7 @@ export class Staff extends EntityMixin(typed<z.infer<typeof staff>>(class {}), {
 
 const role = z.object({
 	id: z.string(),
-	kind: z.enum([
-		"actor",
-		"director",
-		"writter",
-		"producer",
-		"music",
-		"crew",
-		"other",
-	]),
+	kind: occupation,
 	character: character.nullable(),
 	staff: Staff.parser.optional(),
 	show: Show.parser.optional(),

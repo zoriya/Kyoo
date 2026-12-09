@@ -21,7 +21,13 @@ import {
 } from "~/primitives";
 
 const AnimatedLegendList = createAnimatedComponent(
-	withUniwind(LegendList, { style: { fromClassName: "className" } }),
+	withUniwind(LegendList, {
+		style: { fromClassName: "className" },
+		// legend-list handles contentContainerClassName itself on web
+		...(Platform.OS !== "web" && {
+			contentContainerStyle: { fromClassName: "contentContainerClassName" },
+		}),
+	}),
 ) as LegendListComponent;
 
 export type Layout = {
@@ -90,6 +96,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	rememberFocus?: boolean;
 	className?: string;
 	style?: LegendListProps["style"];
+	contentContainerClassName?: string;
 	contentContainerStyle?: ViewStyle;
 	onScroll?: LegendListProps["onScroll"];
 	scrollEventThrottle?: LegendListProps["scrollEventThrottle"];
