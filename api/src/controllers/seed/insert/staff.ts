@@ -21,6 +21,13 @@ export const insertStaff = record(
 						url: x.staff.image,
 						column: staff.image,
 					}),
+					occupations: [
+						...new Set(
+							seed
+								.filter((y) => y.staff.slug === x.staff.slug)
+								.map((y) => y.kind),
+						),
+					],
 				})),
 				(x) => x.slug,
 			);
@@ -29,12 +36,19 @@ export const insertStaff = record(
 				.select(unnestValues(people, staff))
 				.onConflictDoUpdate({
 					target: staff.slug,
-					set: conflictUpdateAllExcept(staff, [
-						"pk",
-						"id",
-						"slug",
-						"createdAt",
-					]),
+					set: {
+						...conflictUpdateAllExcept(staff, [
+							"pk",
+							"id",
+							"slug",
+							"occupations",
+							"createdAt",
+						]),
+						occupations: sql`array(
+							select distinct o from unnest(${staff.occupations} || excluded.occupations) as o
+							order by o
+						)`,
+					},
 				})
 				.returning({ pk: staff.pk, id: staff.id, slug: staff.slug });
 

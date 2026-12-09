@@ -30,7 +30,16 @@ const StaffData = t.Object({
 	image: t.Nullable(Image),
 	externalId: ExternalId(),
 });
-export const Staff = t.Composite([Resource(), StaffData, DbMetadata]);
+export const Staff = t.Composite([
+	Resource(),
+	StaffData,
+	t.Object({
+		occupations: t.Array(Role.properties.kind, {
+			description: "Every kind of role this staff member had, deduplicated.",
+		}),
+	}),
+	DbMetadata,
+]);
 export type Staff = typeof Staff.static;
 
 export const SeedStaff = t.Composite([
@@ -64,6 +73,7 @@ registerExamples(Staff, {
 		source: role.staff.image,
 		blurhash: bubbleImages.poster.blurhash,
 	},
+	occupations: [role.kind],
 });
 registerExamples(Role, {
 	...role,

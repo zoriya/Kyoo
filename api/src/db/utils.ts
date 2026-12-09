@@ -16,11 +16,12 @@ import {
 } from "drizzle-orm";
 import type { CasingCache } from "drizzle-orm/casing";
 import type { AnyMySqlSelect } from "drizzle-orm/mysql-core";
-import type {
-	AnyPgSelect,
-	PgTable,
-	PgTableWithColumns,
-	SelectedFieldsFlat,
+import {
+	type AnyPgSelect,
+	PgArray,
+	type PgTable,
+	type PgTableWithColumns,
+	type SelectedFieldsFlat,
 } from "drizzle-orm/pg-core";
 import type { AnySQLiteSelect } from "drizzle-orm/sqlite-core";
 import type { WithSubquery } from "drizzle-orm/subquery";
@@ -162,7 +163,12 @@ export const unnestValues = <
 	return db
 		.select(
 			Object.fromEntries([
-				...keys.map((x) => [x, sql.raw(`"${dbNames[x]}"`)]),
+				...keys.map((x) => [
+					x,
+					is(columns[x], PgArray)
+						? sql.raw(`"${dbNames[x]}"::${columns[x].getSQLType()}`)
+						: sql.raw(`"${dbNames[x]}"`),
+				]),
 				...computed.map((x) => {
 					let def = columns[x].defaultFn?.() ?? columns[x].onUpdateFn!();
 					if (!isSQLWrapper(def)) def = sql`${def}`;
@@ -176,9 +182,11 @@ export const unnestValues = <
 		)
 		.from(
 			sql`unnest(${sql.join(
-				keys.map(
-					(k) =>
-						sql`${sqlarr(vals[k])}${sql.raw(`::${columns[k].getSQLType()}[]`)}`,
+				keys.map((k) =>
+					// unnest flattens nested arrays, so array columns go through text
+					is(columns[k], PgArray)
+						? sql`${sqlarr(vals[k].map((x) => (x ? sqlarr(x as unknown[]) : null)))}::text[]`
+						: sql`${sqlarr(vals[k])}${sql.raw(`::${columns[k].getSQLType()}[]`)}`,
 				),
 				sql.raw(", "),
 			)}) as v(${sql.raw(keys.map((x) => `"${dbNames[x]}"`).join(", "))})`,

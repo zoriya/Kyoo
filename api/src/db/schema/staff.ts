@@ -12,7 +12,7 @@ import type { Character } from "~/models/staff";
 import { shows } from "./shows";
 import { externalid, image, schema } from "./utils";
 
-export const roleKind = schema.enum("role_kind", [
+export const occupation = schema.enum("occupation", [
 	"actor",
 	"director",
 	"writter",
@@ -32,6 +32,7 @@ export const staff = schema.table(
 		latinName: text(),
 		image: image(),
 		externalId: externalid(),
+		occupations: occupation().array().notNull().default([]),
 
 		createdAt: timestamp({ withTimezone: true, precision: 3 })
 			.notNull()
@@ -54,7 +55,7 @@ export const roles = schema.table(
 		staffPk: integer()
 			.notNull()
 			.references(() => staff.pk, { onDelete: "cascade" }),
-		kind: roleKind().notNull(),
+		kind: occupation().notNull(),
 		order: integer().notNull(),
 		character: jsonb().$type<Character>(),
 	},

@@ -32,6 +32,7 @@ describe("Get a staff member", () => {
 		expectStatus(resp, body).toBe(200);
 		expect(body.slug).toBe(member.slug);
 		expect(body.latinName).toBe(member.latinName);
+		expect(body.occupations).toEqual([madeInAbyss.staff[0].kind]);
 	});
 	it("Get staff's roles", async () => {
 		const role = madeInAbyss.staff[0];
@@ -53,5 +54,20 @@ describe("Get a staff member", () => {
 		expect(body.items[0].character.name).toBe(role.character.name);
 		expect(body.items[0].staff.slug).toBe(role.staff.slug);
 		expect(body.items[0].staff.name).toBe(role.staff.name);
+	});
+	it("Append staff's occupations on reseed", async () => {
+		const role = madeInAbyss.staff[0];
+		const [seedResp, seedBody] = await createSerie({
+			...madeInAbyss,
+			staff: [
+				{ ...role, kind: "director" },
+				{ ...role, kind: "music", character: null },
+			],
+		});
+		expectStatus(seedResp, seedBody).toBe(200);
+
+		const [resp, body] = await getStaff(role.staff.slug, {});
+		expectStatus(resp, body).toBe(200);
+		expect(body.occupations).toEqual([role.kind, "director", "music"]);
 	});
 });
