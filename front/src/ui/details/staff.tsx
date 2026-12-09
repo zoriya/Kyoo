@@ -1,10 +1,22 @@
-import { useState } from "react";
+import type { LegendListRef } from "@legendapp/list/react-native";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { type GridLayout, InfiniteGrid, type QueryIdentifier } from "~/data";
+import { ItemGrid } from "~/components/items";
+import { InfiniteFetch, type QueryIdentifier } from "~/data";
 import { type KImage, Role } from "~/models";
-import { H2, Image, Link, P, PosterBackground, Skeleton } from "~/primitives";
+import {
+	Container,
+	H2,
+	Image,
+	Link,
+	P,
+	PosterBackground,
+	rem,
+	Skeleton,
+	useBreakpointMap,
+} from "~/primitives";
 import { cn } from "~/utils";
 import { EmptyView } from "../empty-view";
 
@@ -102,50 +114,65 @@ CharacterCard.Loader = ({ horizontal = false }: { horizontal?: boolean }) => (
 export const Staff = ({
 	kind,
 	slug,
-	layout,
 }: {
 	kind: "serie" | "movie";
 	slug: string;
-	layout: GridLayout;
 }) => {
 	const { t } = useTranslation();
+	const [start, setStart] = useState(rem(4));
+	const { gap } = useBreakpointMap(ItemGrid.layout);
+	const ref = useRef<LegendListRef>(null);
 
 	return (
-		<InfiniteGrid
-			query={Staff.query(kind, slug)}
-			layout={layout}
-			Header={({ controls }) => (
-				<View className="mb-3 flex-row items-center justify-between">
-					<H2>{t("show.staff")}</H2>
-					{controls}
-				</View>
+		<View
+			style={{ "--row-inset": `${start}px` } as any}
+			className={cn(
+				"mb-4",
+				// on chrome, the track only spans the cards. this needs the
+				// ::-webkit-scrollbar rules, which the standard ones would override
+				"**:scrollbar-auto! **:[scrollbar-color:auto]!",
+				"[&_*::-webkit-scrollbar]:h-1.5",
+				"[&_*::-webkit-scrollbar-track]:mx-(--row-inset)",
+				"[&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-transparent",
+				"[&_*:hover::-webkit-scrollbar-thumb]:bg-[#999]",
 			)}
-			Empty={<EmptyView message={t("show.staff-none")} />}
-			Render={({ item }) => (
-				<CharacterCard
-					href={`/staff/${item.staff!.slug}`}
-					name={item.staff!.name}
-					subtitle={
-						item.character
-							? t("show.staff-as", {
-									character: item.character.name,
-								})
-							: t(`show.staff-kind.${item.kind}`)
-					}
-					image={item.character?.image ?? item.staff!.image}
-					badge={item.character?.image ? item.staff!.image : null}
-				/>
-			)}
-			Loader={() => <CharacterCard.Loader />}
-		/>
+		>
+			<Container
+				onLayout={(e) => setStart(e.nativeEvent.layout.x + rem(4))}
+				className="mb-2 flex-row items-center justify-between"
+			>
+				<H2>{t("show.staff")}</H2>
+			</Container>
+			<InfiniteFetch
+				ref={ref}
+				query={Staff.query(kind, slug)}
+				layout={{ ...ItemGrid.layout, layout: "horizontal" }}
+				Empty={<EmptyView message={t("show.staff-none")} className="py-6" />}
+				Render={({ item }) => (
+					<CharacterCard
+						href={`/staff/${item.staff!.slug}`}
+						name={item.staff!.name}
+						subtitle={
+							item.character
+								? t("show.staff-as", { character: item.character.name })
+								: t(`show.staff-kind.${item.kind}`)
+						}
+						image={item.character?.image ?? item.staff!.image}
+						badge={item.character?.image ? item.staff!.image : null}
+						horizontal
+					/>
+				)}
+				Loader={() => <CharacterCard.Loader horizontal />}
+				// web drops the end padding of overflowing content, a spacer keeps it
+				Footer={<View style={{ width: start - rem(1) - gap }} />}
+				contentContainerStyle={{
+					paddingLeft: start - rem(1),
+					paddingBottom: rem(4),
+				}}
+			/>
+		</View>
 	);
 };
-
-Staff.layout = {
-	numColumns: { xs: 2, sm: 3, md: 4, lg: 5, xl: 7 },
-	numLines: 2,
-	gap: { xs: 8, lg: 12 },
-} satisfies GridLayout;
 
 Staff.query = (
 	kind: "serie" | "movie",

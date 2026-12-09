@@ -12,6 +12,7 @@ import All from "@material-symbols/svg-400/rounded/view_headline.svg";
 import type { ComponentType, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import {
+	Platform,
 	type PressableProps,
 	ScrollView,
 	View,
@@ -247,7 +248,7 @@ export const BrowseSettings = ({
 		<View className={className}>
 			<ScrollView
 				horizontal
-				showsHorizontalScrollIndicator={false}
+				showsHorizontalScrollIndicator={Platform.OS === "web"}
 				contentContainerClassName="items-center gap-2 p-2 tv:px-10"
 			>
 				{filter !== "" && (

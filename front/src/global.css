@@ -76,19 +76,13 @@
 	}
 }
 
-*::-webkit-scrollbar {
-	height: 6px;
-	width: 6px;
-	background: transparent;
+* {
+	scrollbar-width: thin;
+	scrollbar-color: transparent transparent;
 }
 
-*::-webkit-scrollbar-thumb {
-	background-color: #999;
-	border-radius: 90px;
-}
-
-*:hover::-webkit-scrollbar-thumb {
-	background-color: rgb(134, 127, 127);
+*:hover {
+	scrollbar-color: #999 transparent;
 }
 
 ::cue {

@@ -1,5 +1,4 @@
 export * from "./fetch";
-export * from "./fetch-grid";
 export * from "./fetch-infinite";
 export * from "./offline";
 export * from "./provider";

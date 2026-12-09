@@ -105,9 +105,7 @@ const SerieHeader = ({
 						}}
 						Loader={NextUp.Loader}
 					/>
-					<Container className="mb-4">
-						<Staff kind="serie" slug={slug} layout={Staff.layout} />
-					</Container>
+					<Staff kind="serie" slug={slug} />
 				</>
 			)}
 			<SvgWave className="flex-1 shrink-0 fill-card" />

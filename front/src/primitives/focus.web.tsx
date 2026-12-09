@@ -10,6 +10,8 @@ export const FocusGroup = ({
 	trapFocusDown: _down,
 	trapFocusLeft: _left,
 	trapFocusRight: _right,
+	// a group is a tv focus unit, on web only its children take focus
+	focusable: _focusable,
 	...props
 }: FocusGroupProps) => {
 	return <View {...(props as ViewProps)} />;

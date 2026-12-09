@@ -10,7 +10,7 @@ import {
 	type Ref,
 	useMemo,
 } from "react";
-import type { ViewStyle } from "react-native";
+import { Platform, type ViewStyle } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
 import { withUniwind } from "uniwind";
 import {
@@ -141,8 +141,12 @@ export const InfiniteView = <Data, Type extends string = string>({
 			ItemSeparatorComponent={
 				Divider === true ? HR : (Divider as any) || undefined
 			}
-			showsHorizontalScrollIndicator={false}
-			showsVerticalScrollIndicator={false}
+			showsHorizontalScrollIndicator={
+				Platform.OS === "web" && layout.layout === "horizontal"
+			}
+			showsVerticalScrollIndicator={
+				Platform.OS === "web" && layout.layout !== "horizontal"
+			}
 			contentContainerStyle={{
 				// Outer margin lives here (columnWrapperStyle only forwards gap/rowGap/
 				// columnGap to LegendList, so margins set there are dropped)
