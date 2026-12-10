@@ -28,6 +28,7 @@
 		"staff": "Staff",
 		"cast": "Cast",
 		"staff-none": "The staff is unknown",
+		"roles": "Roles",
 		"noOverview": "No overview available",
 		"episode-none": "There is no episodes in this season",
 		"episodeNoMetadata": "No metadata available",

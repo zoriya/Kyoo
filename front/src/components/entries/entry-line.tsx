@@ -178,7 +178,8 @@ export const EntryLine = ({
 								onSelectVideos={() => onSelectVideos?.(true)}
 								className="ml-2"
 							/>
-							{(highlighted || moreOpened) && (
+							{/* the menu is in the layout flow, mounting it on hover shifts the text on web */}
+							{(Platform.OS === "web" || highlighted || moreOpened) && (
 								<EntryContext
 									id={id}
 									kind={kind}

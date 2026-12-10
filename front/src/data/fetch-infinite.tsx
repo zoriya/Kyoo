@@ -10,7 +10,7 @@ import {
 	type Ref,
 	useMemo,
 } from "react";
-import type { ViewStyle } from "react-native";
+import { Platform, type ViewStyle } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
 import { withUniwind } from "uniwind";
 import {
@@ -21,7 +21,13 @@ import {
 } from "~/primitives";
 
 const AnimatedLegendList = createAnimatedComponent(
-	withUniwind(LegendList, { style: { fromClassName: "className" } }),
+	withUniwind(LegendList, {
+		style: { fromClassName: "className" },
+		// legend-list handles contentContainerClassName itself on web
+		...(Platform.OS !== "web" && {
+			contentContainerStyle: { fromClassName: "contentContainerClassName" },
+		}),
+	}),
 ) as LegendListComponent;
 
 export type Layout = {
@@ -90,6 +96,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	rememberFocus?: boolean;
 	className?: string;
 	style?: LegendListProps["style"];
+	contentContainerClassName?: string;
 	contentContainerStyle?: ViewStyle;
 	onScroll?: LegendListProps["onScroll"];
 	scrollEventThrottle?: LegendListProps["scrollEventThrottle"];
@@ -141,8 +148,12 @@ export const InfiniteView = <Data, Type extends string = string>({
 			ItemSeparatorComponent={
 				Divider === true ? HR : (Divider as any) || undefined
 			}
-			showsHorizontalScrollIndicator={false}
-			showsVerticalScrollIndicator={false}
+			showsHorizontalScrollIndicator={
+				Platform.OS === "web" && layout.layout === "horizontal"
+			}
+			showsVerticalScrollIndicator={
+				Platform.OS === "web" && layout.layout !== "horizontal"
+			}
 			contentContainerStyle={{
 				// Outer margin lives here (columnWrapperStyle only forwards gap/rowGap/
 				// columnGap to LegendList, so margins set there are dropped)

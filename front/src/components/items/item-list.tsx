@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import type { Layout } from "~/data";
 import type { KImage, WatchStatusV } from "~/models";
 import {
@@ -78,7 +78,8 @@ export const ItemList = ({
 						>
 							{name}
 						</Heading>
-						{(highlighted || moreOpened) && (
+						{/* the menu is in the layout flow, mounting it on hover shifts the text on web */}
+						{(Platform.OS === "web" || highlighted || moreOpened) && (
 							<ShowContext
 								id={id}
 								kind={kind}

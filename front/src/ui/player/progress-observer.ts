@@ -4,9 +4,10 @@ import { createMMKV } from "react-native-mmkv";
 import { usePlayer, usePlayerState } from "react-native-omni";
 import { ReadyState } from "react-use-websocket";
 import { useMutation, useWebsockets } from "~/data";
-import { Entry } from "~/models";
+import { Entry, Video } from "~/models";
 import { RetryableError } from "~/models/retryable-error";
 import { useAccount } from "~/providers/account-context";
+import { saveDownloadProgress } from "~/ui/downloads/download";
 
 // progress that couldn't be sent, by `${accountId}.${entryId}`
 const pending = createMMKV({ id: "kyoo-pending-progress" });
@@ -48,15 +49,15 @@ export const useProgressObserver = (
 				}),
 			);
 		}
+		const saved = { ...progress, playedDate: new Date() };
 		ctrl.set(
 			Entry,
 			{ id: ids.entryId, kind: ids.kind },
-			{
-				id: ids.entryId,
-				kind: ids.kind,
-				progress: { ...progress, playedDate: new Date() },
-			},
+			{ id: ids.entryId, kind: ids.kind, progress: saved },
 		);
+		// the player resumes from it, it can't be refetched offline
+		ctrl.set(Video, { id: ids.videoId }, { id: ids.videoId, progress: saved });
+		saveDownloadProgress(ids.videoId, account?.id ?? "guest", saved);
 	});
 
 	useEffect(() => {

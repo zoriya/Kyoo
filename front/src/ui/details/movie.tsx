@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Container } from "~/primitives";
 import { useQueryState } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
@@ -26,9 +25,7 @@ export const MovieDetails = () => {
 					contentContainerStyle={{ paddingBottom: insets.bottom }}
 				>
 					<Header kind="movie" slug={slug} />
-					<Container className="mb-4">
-						<Staff kind="movie" slug={slug} layout={Staff.layout} />
-					</Container>
+					<Staff kind="movie" slug={slug} />
 				</Animated.ScrollView>
 			</View>
 		</>
