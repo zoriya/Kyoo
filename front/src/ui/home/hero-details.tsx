@@ -2,7 +2,6 @@ import type { TFunction } from "i18next";
 import { type ComponentProps, useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, {
-	type CSSAnimationProperties,
 	css,
 	cubicBezier,
 	Easing,
@@ -42,15 +41,15 @@ const rise = css.keyframes({
 });
 export const [riseTitle, riseMeta, riseTagline, riseDescription] = [
 	80, 130, 180, 230,
-].map(
-	(delay): CSSAnimationProperties => ({
-		animationName: rise,
-		animationDuration: 380,
-		animationDelay: delay,
-		animationTimingFunction: cubicBezier(0.16, 1, 0.3, 1),
-		animationFillMode: "backwards",
-	}),
-);
+].map((delay) => ({
+	// the animation only starts on the next frame, hide the first one
+	opacity: 0,
+	animationName: rise,
+	animationDuration: 380,
+	animationDelay: delay,
+	animationTimingFunction: cubicBezier(0.16, 1, 0.3, 1),
+	animationFillMode: "both" as const,
+}));
 
 export const HeroChip = ({
 	text,
