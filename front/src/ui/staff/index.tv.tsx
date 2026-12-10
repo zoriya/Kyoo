@@ -208,9 +208,7 @@ export const StaffPage = () => {
 	const [slug] = useQueryState<string>("slug", undefined!);
 	const { data: staff } = useDLE(StaffHeader.query(slug));
 	const person = { name: staff?.name ?? "", image: staff?.image ?? null };
-	const item = staff
-		? { id: staff.id, thumbnail: null, person, role: null }
-		: null;
+	const item = staff ? { id: slug, thumbnail: null, person, role: null } : null;
 
 	return (
 		<TvHero

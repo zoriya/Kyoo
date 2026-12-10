@@ -21,7 +21,7 @@ import Animated, {
 	LinearTransition,
 } from "react-native-reanimated";
 import type { KImage } from "~/models";
-import { ImageBackground, rem } from "~/primitives";
+import { ImageBackground, placeholderBlurhash, rem } from "~/primitives";
 import { cn } from "~/utils";
 import { railTint } from "./navbar-tv";
 
@@ -132,15 +132,19 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
-	const [r, g, b] = tint(item?.thumbnail?.blurhash);
+	// without a backdrop, the same random hue as the image placeholders
+	const hash = item
+		? (item.thumbnail?.blurhash ?? placeholderBlurhash(item.id))
+		: undefined;
+	const [r, g, b] = tint(hash);
 	const focused = useIsFocused();
 	useEffect(() => {
 		if (!focused) {
 			railTint.value = null;
 			return;
 		}
-		railTint.value = tint(item?.thumbnail?.blurhash, 0.1);
-	}, [focused, item?.thumbnail?.blurhash]);
+		railTint.value = tint(hash, 0.1);
+	}, [focused, hash]);
 	useEffect(
 		() => () => {
 			railTint.value = null;
@@ -171,7 +175,9 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 					// rn has no mask-image: fade the backdrop into the base color
 					// with overlays of that color. many stops along a smoothstep so the
 					// fade has no visible start or end.
-					const [r, g, b] = tint(item.thumbnail?.blurhash);
+					const [r, g, b] = tint(
+						item.thumbnail?.blurhash ?? placeholderBlurhash(item.id),
+					);
 					const fade = (from: number, to: number) =>
 						[...Array(11)]
 							.map((_, i) => {
@@ -185,26 +191,25 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 							key={key}
 							exiting={FadeOut.duration(300)}
 							className="absolute inset-0"
-							style={
-								item.thumbnail
-									? backdropIn
-									: { ...backdropIn, backgroundColor: `rgb(${r}, ${g}, ${b})` }
-							}
+							style={backdropIn}
 						>
-							{item.thumbnail && (
-								<ImageBackground
-									src={item.thumbnail}
-									quality="high"
-									alt=""
-									contentPosition={{ left: "70%", top: "25%" }}
-									// a blurhash shows up as an extra, flat picture between the old and new
-									placeholder={null}
-									transition={{ duration: 500, effect: "cross-dissolve" }}
-									className="flex-1 bg-transparent"
-								>
-									{null}
-								</ImageBackground>
-							)}
+							<ImageBackground
+								src={item.thumbnail}
+								quality="high"
+								alt=""
+								contentPosition={{ left: "70%", top: "25%" }}
+								// a blurhash shows up as an extra, flat picture between the old and
+								// new. without a backdrop, the random field of missing images
+								placeholder={
+									item.thumbnail
+										? null
+										: { blurhash: placeholderBlurhash(item.id) }
+								}
+								transition={{ duration: 500, effect: "cross-dissolve" }}
+								className="flex-1 bg-transparent"
+							>
+								{null}
+							</ImageBackground>
 							<View
 								className="absolute inset-0"
 								renderToHardwareTextureAndroid

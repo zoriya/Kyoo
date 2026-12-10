@@ -14,15 +14,18 @@ import { useIsImageReady } from "./ready";
 
 const ImgBg = withUniwind(EImageBackground);
 
-// muted pastel gradients shown when a background is missing or not downloaded yet
+// gradients shown when a background is missing or not downloaded yet
 const placeholderBlurhashes = [
-	"L9F}{l2wjug4{{NOjba$n%a#fRfQ",
-	"L7ED9[8Mf$o}Msssa|jcaijvfRfR",
-	"LHID%*xKjus;}hWFa}jtsmayfQfQ",
-	"L5F$YTLbbatl4M$@j?k8bYbEfRfP",
-	"LLHBJow[jts:}PkQfQj?smfjfQfQ",
+	"LOG|^c2gsWj_$TN{o0a}jta}jua}",
+	"LH97N7Cfs*bx%7OSo0bHj]bFj[bH",
+	"LMIe|qECS#sp|tNxbHjuo1WpjtfQ",
+	"LQ33rVlsf%kpk?f|f8fjfRfifkfj",
+	"LHL.zVl|S{$P~6RAbZjaodazj@ja",
+	"LHAcBf{9s*sGxzrrfijbj]jZj[ju",
+	"LQ35Y#kJe[kplQe@f8fkfkf8fkfR",
+	"LHDi{62?$2W[,}J$sTWqo3Wojua}",
 ];
-const placeholderBlurhash = (seed = "") => {
+export const placeholderBlurhash = (seed = "") => {
 	let hash = 0;
 	for (let i = 0; i < seed.length; i++)
 		hash = (hash * 31 + seed.charCodeAt(i)) | 0;
