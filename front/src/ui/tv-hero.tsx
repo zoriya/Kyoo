@@ -18,7 +18,6 @@ import Animated, {
 	css,
 	cubicBezier,
 	Easing,
-	FadeOut,
 	LinearTransition,
 } from "react-native-reanimated";
 import type { KImage } from "~/models";
@@ -64,6 +63,50 @@ const backdropIn = {
 	animationTimingFunction: cubicBezier(0.33, 0, 0.2, 1),
 } satisfies CSSAnimationProperties;
 
+const backdropOut = {
+	animationName: css.keyframes({ from: { opacity: 1 }, to: { opacity: 0 } }),
+	animationDuration: 300,
+	animationTimingFunction: "ease-in-out",
+	animationFillMode: "forwards",
+} satisfies CSSAnimationProperties;
+
+// keeps what was removed for `duration`, exiting animations commit on every frame
+export const useLeaving = <T extends { key: string | number }>(
+	shown: T[],
+	duration: number,
+) => {
+	const [state, setState] = useState({
+		shown,
+		leaving: [] as (T & { until: number })[],
+	});
+	if (shown.map((x) => x.key).join() !== state.shown.map((x) => x.key).join()) {
+		const until = Date.now() + duration;
+		setState({
+			shown,
+			leaving: [
+				...state.leaving,
+				...state.shown.map((x) => ({ ...x, until })),
+			].filter((x) => !shown.some((y) => y.key === x.key)),
+		});
+	}
+	useEffect(() => {
+		if (!state.leaving.length) return;
+		const timeout = setTimeout(
+			() =>
+				setState((s) => ({
+					...s,
+					leaving: s.leaving.filter((x) => x.until > Date.now()),
+				})),
+			Math.min(...state.leaving.map((x) => x.until)) - Date.now(),
+		);
+		return () => clearTimeout(timeout);
+	}, [state.leaving]);
+	return [
+		...state.leaving.map((x) => ({ ...x, leaving: true })),
+		...shown.map((x) => ({ ...x, leaving: false })),
+	];
+};
+
 const slide = LinearTransition.duration(380).easing(
 	Easing.bezier(0.25, 0.8, 0.25, 1),
 );
@@ -72,7 +115,13 @@ const slide = LinearTransition.duration(380).easing(
 export const fadeHeight = rem(4);
 
 const HeroLayer = memo(
-	({ item }: { item: { id: string; thumbnail: KImage | null } }) => {
+	({
+		item,
+		leaving,
+	}: {
+		item: { id: string; thumbnail: KImage | null };
+		leaving: boolean;
+	}) => {
 		// rn has no mask-image: fade the backdrop into the base color
 		// with overlays of that color. many stops along a smoothstep so the
 		// fade has no visible start or end.
@@ -89,9 +138,8 @@ const HeroLayer = memo(
 				.join(", ");
 		return (
 			<Animated.View
-				exiting={FadeOut.duration(300)}
 				className="absolute inset-0"
-				style={backdropIn}
+				style={leaving ? backdropOut : backdropIn}
 			>
 				<ImageBackground
 					src={item.thumbnail}
@@ -182,6 +230,14 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
+	const backdrops = useLeaving(
+		(layers.current
+			? [layers.prev ?? (initial && { key: -1, item: initial }), layers.current]
+			: [initial && { key: -1, item: initial }]
+		).filter((x): x is { key: number; item: T } => !!x?.item),
+		300,
+	);
+
 	// without a backdrop, the same random hue as the image placeholders
 	const hash = item
 		? (item.thumbnail?.blurhash ?? placeholderBlurhash(item.id))
@@ -212,17 +268,13 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 					transitionDuration: "600ms",
 				}}
 			>
-				{/* the initial item stands in until two items were shown */}
-				{(layers.current
-					? [
-							layers.prev ?? (initial && { key: -1, item: initial }),
-							layers.current,
-						]
-					: [initial && { key: -1, item: initial }]
-				).map(
-					(layer) =>
-						layer?.item && <HeroLayer key={layer.key} item={layer.item} />,
-				)}
+				{backdrops.map((layer) => (
+					<HeroLayer
+						key={layer.key}
+						item={layer.item}
+						leaving={layer.leaving}
+					/>
+				))}
 				<View
 					className="absolute inset-0"
 					renderToHardwareTextureAndroid
