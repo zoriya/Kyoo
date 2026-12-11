@@ -9,6 +9,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useEffectEvent,
 	useRef,
 	useState,
 } from "react";
@@ -58,10 +59,12 @@ const tint = (hash: string | undefined, light = 0.15) => {
 };
 
 const backdropIn = {
+	opacity: 0,
 	animationName: css.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } }),
 	animationDuration: 520,
 	animationTimingFunction: cubicBezier(0.33, 0, 0.2, 1),
-} satisfies CSSAnimationProperties;
+	animationFillMode: "both" as const,
+};
 
 const backdropOut = {
 	animationName: css.keyframes({ from: { opacity: 1 }, to: { opacity: 0 } }),
@@ -85,7 +88,7 @@ export const useLeaving = <T extends { key: string | number }>(
 			shown,
 			leaving: [
 				...state.leaving,
-				...state.shown.map((x) => ({ ...x, until })),
+				...(duration ? state.shown.map((x) => ({ ...x, until })) : []),
 			].filter((x) => !shown.some((y) => y.key === x.key)),
 		});
 	}
@@ -116,12 +119,23 @@ export const fadeHeight = rem(4);
 
 const HeroLayer = memo(
 	({
+		id,
 		item,
 		leaving,
+		onCover,
 	}: {
+		id: number;
 		item: { id: string; thumbnail: KImage | null };
 		leaving: boolean;
+		onCover: (id: number) => void;
 	}) => {
+		const [loaded, setLoaded] = useState(!item.thumbnail);
+		const cover = useEffectEvent(() => onCover(id));
+		useEffect(() => {
+			if (!loaded) return;
+			const timeout = setTimeout(cover, backdropIn.animationDuration);
+			return () => clearTimeout(timeout);
+		}, [loaded]);
 		// rn has no mask-image: fade the backdrop into the base color
 		// with overlays of that color. many stops along a smoothstep so the
 		// fade has no visible start or end.
@@ -139,7 +153,8 @@ const HeroLayer = memo(
 		return (
 			<Animated.View
 				className="absolute inset-0"
-				style={leaving ? backdropOut : backdropIn}
+				// hidden until its image is there, it would fade in through a flat color
+				style={!loaded ? { opacity: 0 } : leaving ? backdropOut : backdropIn}
 			>
 				<ImageBackground
 					src={item.thumbnail}
@@ -151,7 +166,9 @@ const HeroLayer = memo(
 					placeholder={
 						item.thumbnail ? null : { blurhash: placeholderBlurhash(item.id) }
 					}
-					transition={{ duration: 500, effect: "cross-dissolve" }}
+					onLoad={() => {
+						if (!leaving) setLoaded(true);
+					}}
 					className="flex-1 bg-transparent"
 				>
 					{null}
@@ -230,12 +247,20 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
+	// the backdrops under one that covers the screen aren't drawn
+	const [covered, setCovered] = useState<number>();
+	const isCovered = !!layers.current && covered === layers.current.key;
 	const backdrops = useLeaving(
-		(layers.current
-			? [layers.prev ?? (initial && { key: -1, item: initial }), layers.current]
-			: [initial && { key: -1, item: initial }]
+		(isCovered
+			? [layers.current]
+			: layers.current
+				? [
+						layers.prev ?? (initial && { key: -1, item: initial }),
+						layers.current,
+					]
+				: [initial && { key: -1, item: initial }]
 		).filter((x): x is { key: number; item: T } => !!x?.item),
-		300,
+		isCovered ? 0 : 300,
 	);
 
 	// without a backdrop, the same random hue as the image placeholders
@@ -271,8 +296,10 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 				{backdrops.map((layer) => (
 					<HeroLayer
 						key={layer.key}
+						id={layer.key}
 						item={layer.item}
 						leaving={layer.leaving}
+						onCover={setCovered}
 					/>
 				))}
 				<View
