@@ -1,18 +1,14 @@
 import type { TFunction } from "i18next";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import Animated, {
-	css,
-	cubicBezier,
-	Easing,
-	Keyframe,
-} from "react-native-reanimated";
+import Animated, { css, cubicBezier } from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { Icon, Image, P } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
 import { cn, getDisplayDate } from "~/utils";
+import { Leaving } from "../tv-hero";
 
 export type HeroItem = {
 	id: string;
@@ -24,14 +20,6 @@ export type HeroItem = {
 	description: string | null;
 };
 
-export const textOut = new Keyframe({
-	0: { opacity: 1, transform: [{ translateY: 0 }] },
-	100: {
-		opacity: 0,
-		transform: [{ translateY: -6 }],
-		easing: Easing.bezier(0.42, 0, 1, 1),
-	},
-}).duration(140);
 // css animations instead of entering keyframes: their opacity/transform are
 // applied directly on the native view instead of committing the whole tree
 // on each frame
@@ -205,52 +193,57 @@ export const HeroTitle = ({
 	);
 };
 
-export const HeroDetails = (item: HeroItem) => (
-	<Animated.View
-		key={item.id}
-		exiting={textOut}
-		className="absolute top-12 left-10 w-150"
-	>
-		<Animated.View style={riseTitle} className="h-26 justify-end">
-			<HeroTitle
-				name={item.name}
-				logo={item.logo}
-				logoClassName="absolute bottom-0 left-0 h-26 w-95"
-				nameClassName="absolute inset-x-0 bottom-0"
-				textClassName="text-5xl"
-				fill
-			/>
-		</Animated.View>
-		{item.subtitle && (
-			<Animated.View style={riseMeta}>
-				<P
-					numberOfLines={1}
-					className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
-				>
-					{item.subtitle}
-				</P>
-			</Animated.View>
-		)}
-		{item.tagline && (
-			<Animated.View style={riseTagline}>
-				<P
-					numberOfLines={1}
-					className="mt-1.5 text-slate-300 italic dark:text-slate-300"
-				>
-					{item.tagline}
-				</P>
-			</Animated.View>
-		)}
-		<Animated.View style={riseDescription}>
-			<P
-				numberOfLines={3}
-				className="mt-2 text-xl text-slate-300 dark:text-slate-300"
-			>
-				{item.description}
-			</P>
-		</Animated.View>
-	</Animated.View>
-);
+export const HeroDetails = (current: HeroItem) => {
+	return (
+		<Leaving
+			items={[{ key: current.id, item: current }]}
+			className="absolute top-12 left-10 w-150"
+		>
+			{(item) => (
+				<>
+					<Animated.View style={riseTitle} className="h-26 justify-end">
+						<HeroTitle
+							name={item.name}
+							logo={item.logo}
+							logoClassName="absolute bottom-0 left-0 h-26 w-95"
+							nameClassName="absolute inset-x-0 bottom-0"
+							textClassName="text-5xl"
+							fill
+						/>
+					</Animated.View>
+					{item.subtitle && (
+						<Animated.View style={riseMeta}>
+							<P
+								numberOfLines={1}
+								className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
+							>
+								{item.subtitle}
+							</P>
+						</Animated.View>
+					)}
+					{item.tagline && (
+						<Animated.View style={riseTagline}>
+							<P
+								numberOfLines={1}
+								className="mt-1.5 text-slate-300 italic dark:text-slate-300"
+							>
+								{item.tagline}
+							</P>
+						</Animated.View>
+					)}
+					<Animated.View style={riseDescription}>
+						<P
+							numberOfLines={3}
+							className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+						>
+							{item.description}
+						</P>
+					</Animated.View>
+				</>
+			)}
+		</Leaving>
+	);
+};
 
 export const showHero = (
 	show: Show,

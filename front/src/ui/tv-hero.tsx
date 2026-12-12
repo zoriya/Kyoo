@@ -74,7 +74,7 @@ const backdropOut = {
 } satisfies CSSAnimationProperties;
 
 // keeps what was removed for `duration`, exiting animations commit on every frame
-export const useLeaving = <T extends { key: string | number }>(
+const useLeaving = <T extends { key: string | number }>(
 	shown: T[],
 	duration: number,
 ) => {
@@ -108,6 +108,39 @@ export const useLeaving = <T extends { key: string | number }>(
 		...state.leaving.map((x) => ({ ...x, leaving: true })),
 		...shown.map((x) => ({ ...x, leaving: false })),
 	];
+};
+
+export const textOut = {
+	animationName: css.keyframes({
+		from: { opacity: 1, transform: [{ translateY: 0 }] },
+		to: { opacity: 0, transform: [{ translateY: -6 }] },
+	}),
+	animationDuration: 140,
+	animationTimingFunction: cubicBezier(0.42, 0, 1, 1),
+	animationFillMode: "forwards",
+} satisfies CSSAnimationProperties;
+
+export const Leaving = <T,>({
+	items,
+	className,
+	style,
+	children,
+}: {
+	items: { key: string; item: T }[];
+	className?: string | ((item: T) => string);
+	style?: CSSAnimationProperties;
+	children: (item: T) => ReactNode;
+}) => {
+	const all = useLeaving(items, textOut.animationDuration);
+	return all.map(({ key, item, leaving }) => (
+		<Animated.View
+			key={key}
+			className={typeof className === "function" ? className(item) : className}
+			style={leaving ? textOut : style}
+		>
+			{children(item)}
+		</Animated.View>
+	));
 };
 
 const slide = LinearTransition.duration(380).easing(
@@ -317,7 +350,12 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 					// the rail is drawn over the page, keep the content out of it
 					className={cn(showHeader ? headerClassName : "h-80", rail && "ml-18")}
 				>
-					{!showHeader && item && <Item {...item} />}
+					<Leaving
+						items={!showHeader && item ? [{ key: "item", item }] : []}
+						className="absolute inset-0"
+					>
+						{(item) => <Item {...item} />}
+					</Leaving>
 					{header && (
 						<Animated.View
 							layout={slide}
