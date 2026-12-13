@@ -179,7 +179,7 @@ export const NavbarRight = () => {
 	);
 };
 
-export const SearchBar = ({
+const SearchBar = ({
 	value,
 	onChangeText,
 	onSubmitEditing,

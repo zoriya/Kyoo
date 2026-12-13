@@ -9,7 +9,8 @@ import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
-import { Header, SvgWave } from "./header";
+import { Header } from "./hero";
+import { SvgWave } from "./wave";
 
 const sidePadding = rem(4);
 

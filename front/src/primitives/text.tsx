@@ -1,5 +1,5 @@
 import { useRecyclingState } from "@legendapp/list/react-native";
-import { type ComponentProps, type Ref, useLayoutEffect, useRef } from "react";
+import { type Ref, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	Platform,
@@ -68,23 +68,6 @@ export const P = (props: StyledTextProps) => (
 export const SubP = (props: StyledTextProps) => (
 	<StyledText type="sub" {...props} />
 );
-
-export const LI = ({
-	children,
-	className,
-	...props
-}: ComponentProps<typeof P>) => {
-	return (
-		<P
-			role="listitem"
-			className={cn("flex items-center", className)}
-			{...props}
-		>
-			<Text className="h-full px-1">{String.fromCharCode(0x2022)}</Text>
-			{children}
-		</P>
-	);
-};
 
 const visibleWeb = (node: HTMLElement) => {
 	const text = node.firstChild!;

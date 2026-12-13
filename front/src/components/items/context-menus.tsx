@@ -30,7 +30,7 @@ import {
 	useAlert,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import { Header } from "~/ui/details/header";
+import { Header } from "~/ui/details/hero";
 import { DownloadMenuItem } from "~/ui/downloads/button";
 import { canDownload } from "~/ui/downloads/download";
 import { useSetting } from "~/ui/settings/base";

@@ -121,7 +121,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 			estimatedItemSize={size}
 			stickyHeaderIndices={getStickyIndices?.(items ?? [])}
 			renderItem={({ item, index }) =>
-				item ? <Render index={index} item={item} /> : <Loader index={index} />
+				item ? Render({ index, item }) : Loader({ index })
 			}
 			keyExtractor={(item: any, index) => {
 				if (!item) return index + 1;

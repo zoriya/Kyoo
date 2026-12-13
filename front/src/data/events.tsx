@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Event, Show } from "~/models";
 import { setImagesReady } from "~/primitives/image/ready";
 import { useToken } from "~/providers/account-context";
-import { Header } from "~/ui/details/header";
+import { Header } from "~/ui/details/hero";
 import { type QueryIdentifier, useInvalidate, useMutation } from "./query";
 import { useWebsockets } from "./websockets";
 

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryState } from "~/utils";
 import { useHeroHeight } from "../hero";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
-import { Header } from "./header";
+import { Header } from "./hero";
 import { Staff } from "./staff";
 
 export const MovieDetails = () => {

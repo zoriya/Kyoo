@@ -48,7 +48,7 @@ export const Button = <AsProps = PressableProps>({
 			className={cn(
 				"group flex-row items-center justify-center overflow-hidden",
 				"rounded-full bg-accent py-2.5 pr-6 pl-4 outline-0",
-				"ring-white/80 highlighted:bg-[#7a10cc] highlighted:ring-2",
+				"ring-white/80 highlighted:bg-accent-highlight highlighted:ring-2",
 				disabled && "bg-slate-500/60",
 				className,
 			)}

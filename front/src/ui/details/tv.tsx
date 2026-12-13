@@ -32,7 +32,7 @@ import {
 import { useSetting } from "~/ui/settings/base";
 import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
-import { Header } from "./header";
+import { Header } from "./hero";
 
 const metaLine = (show: Show, t: TFunction) =>
 	[

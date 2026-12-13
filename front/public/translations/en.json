@@ -24,7 +24,6 @@
 		"trailer": "Play Trailer",
 		"studios": "Studios",
 		"genre": "Genres",
-		"genre-none": "No genres",
 		"staff": "Staff",
 		"cast": "Cast",
 		"staff-none": "The staff is unknown",
@@ -33,7 +32,7 @@
 		"episode-none": "There is no episodes in this season",
 		"episodeNoMetadata": "No metadata available",
 		"tags": "Tags",
-		"tags-none": "No tags available",
+		"none-available": "None available",
 		"links": "Links",
 		"about": "About",
 		"jumpToSeason": "Jump to season",
@@ -86,8 +85,25 @@
 			"crew": "Crew",
 			"other": "Other"
 		},
+		"rewatch": "Rewatch",
+		"rewatchEntry": "Rewatch {{entry}}",
 		"minLeft": "{{count}} min left",
+		"released": "Released",
+		"aired": "Aired",
+		"runtime": "Runtime",
+		"status": "Status",
+		"statusKind": {
+			"unknown": "Unknown",
+			"finished": "Ended",
+			"airing": "Airing",
+			"planned": "Planned"
+		},
 		"notAvailable": "Not available",
+		"specials": "Specials",
+		"searchIn": "Search in {{name}}",
+		"searchResults": "Results for “{{query}}” across all seasons",
+		"searchNone": "No episode matches “{{query}}”",
+		"next": "Next",
 		"chooseVersion": "Choose a version",
 		"downloadWhich": "Download which version?",
 		"lastPlayed": "Last played",
@@ -191,7 +207,8 @@
 		"save": "Save",
 		"or": "OR",
 		"loading": "Loading",
-		"offline": "You're offline"
+		"offline": "You're offline",
+		"andMore": "+{{count}} more"
 	},
 	"navbar": {
 		"home": "Home",
