@@ -36,7 +36,7 @@ import { Header } from "./header";
 
 const metaLine = (show: Show, t: TFunction) =>
 	[
-		getDisplayDate(show)?.replace(" - ", " – "),
+		getDisplayDate(show),
 		show.kind === "movie" && displayRuntime(show.runtime),
 		show.kind !== "collection" &&
 			show.genres
