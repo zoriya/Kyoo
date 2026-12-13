@@ -1,4 +1,5 @@
-import { View } from "react-native";
+import type { ReactNode } from "react";
+import { type PressableProps, View } from "react-native";
 import { cn } from "~/utils";
 import { PressableFeedback } from "./links";
 import { P } from "./text";
@@ -8,12 +9,15 @@ export const Radio = ({
 	selected,
 	onSelect,
 	className,
+	children,
+	...props
 }: {
-	label: string;
+	label?: string;
 	selected: boolean;
 	onSelect: () => void;
 	className?: string;
-}) => (
+	children?: ReactNode;
+} & Omit<PressableProps, "children">) => (
 	<PressableFeedback
 		role="radio"
 		aria-checked={selected}
@@ -22,6 +26,7 @@ export const Radio = ({
 			"h-13 flex-row items-center gap-4 px-6 outline-0 highlighted:bg-slate-400/15",
 			className,
 		)}
+		{...props}
 	>
 		<View
 			className={cn(
@@ -33,6 +38,7 @@ export const Radio = ({
 				<View className="h-2.5 w-2.5 rounded-full bg-accent dark:bg-purple-300" />
 			)}
 		</View>
-		<P className="text-slate-800 dark:text-slate-200">{label}</P>
+		{label && <P className="text-slate-800 dark:text-slate-200">{label}</P>}
+		{children}
 	</PressableFeedback>
 );

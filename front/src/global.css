@@ -52,6 +52,10 @@
 	--color-background: #f0f2f5;
 	--color-card: #e3e4e5;
 	--color-popover: #c6c6c6;
+	--color-outline: #e2e8f0;
+	--color-accent-bright: #6b00b8;
+	--color-selected: #f0e6f8;
+	--color-selected-highlight: #e9d9f4;
 
 	--color-light: #f0f2f5;
 	--color-dark: #1f1f2e;
@@ -66,12 +70,20 @@
 			--color-background: #f0f2f5;
 			--color-card: #e3e4e5;
 			--color-popover: #c6c6c6;
+			--color-outline: #e2e8f0;
+			--color-accent-bright: #6b00b8;
+			--color-selected: #f0e6f8;
+			--color-selected-highlight: #e9d9f4;
 		}
 
 		@variant dark {
 			--color-background: #1f1f2e;
-			--color-card: #1e1e2e;
+			--color-card: #26263a;
 			--color-popover: #14141e;
+			--color-outline: #33334a;
+			--color-accent-bright: #b066ff;
+			--color-selected: #2f2547;
+			--color-selected-highlight: #382c55;
 		}
 	}
 }

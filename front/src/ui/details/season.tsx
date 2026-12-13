@@ -185,7 +185,7 @@ export const EntryList = ({
 	onSelectVideos?: (entry: {
 		displayNumber: string;
 		name: string | null;
-		videos: Entry["videos"];
+		videos: NonNullable<Entry["videos"]>;
 		download?: boolean;
 	}) => void;
 	search?: string;
@@ -230,7 +230,7 @@ export const EntryList = ({
 							videos={item.videos}
 							className={
 								item.slug === currentEntrySlug
-									? "rounded-md bg-accent/10"
+									? "rounded-md bg-selected"
 									: undefined
 							}
 							hasTVPreferredFocus={item.slug === currentEntrySlug}
@@ -250,7 +250,7 @@ export const EntryList = ({
 								onSelectVideos?.({
 									displayNumber: entryDisplayNumber(item),
 									name: item.name,
-									videos: item.videos,
+									videos: item.videos!,
 									download,
 								})
 							}

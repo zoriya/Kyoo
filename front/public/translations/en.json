@@ -85,7 +85,11 @@
 			"music": "Music",
 			"crew": "Crew",
 			"other": "Other"
-		}
+		},
+		"chooseVersion": "Choose a version",
+		"downloadWhich": "Download which version?",
+		"lastPlayed": "Last played",
+		"versions": "Versions"
 	},
 	"videos-map": {
 		"none": "NONE",
@@ -474,6 +478,8 @@
 		"video": "Video",
 		"audio": "Audio",
 		"subtitles": "Subtitles",
+		"subtitleCount_one": "{{count}} subtitle",
+		"subtitleCount_other": "{{count}} subtitles",
 		"channels": "{{channels}} Channels",
 		"forced": "Forced",
 		"hearing-impaired": "CC",

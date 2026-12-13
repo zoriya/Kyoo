@@ -186,6 +186,9 @@ export const EntryLine = ({
 									slug={slug}
 									serieSlug={serieSlug}
 									videoSlug={videos.length === 1 ? videos[0].slug : null}
+									onSelectVideos={
+										videos.length > 1 ? onSelectVideos : undefined
+									}
 									name={[displayNumber, name ?? t("show.episodeNoMetadata")]
 										.filter((x) => x)
 										.join(" · ")}

@@ -222,11 +222,12 @@ const EntriesRow = ({
 										marker?.kind === "season" ? marker.seasonNumber : undefined,
 									);
 								}}
-								onSelectVideos={() =>
+								onSelectVideos={(download) =>
 									setPicking({
 										displayNumber: "",
 										name: item.name,
-										videos: item.videos,
+										videos: item.videos!,
+										download,
 									})
 								}
 							/>

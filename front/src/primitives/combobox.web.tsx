@@ -79,7 +79,7 @@ export const ComboBox = <Data,>({
 				<Popover.Content
 					sideOffset={8}
 					onOpenAutoFocus={(e: Event) => e.preventDefault()}
-					className="z-10 w-80 rounded-2xl border border-slate-400/25 bg-white shadow-xl dark:bg-background"
+					className="z-10 w-80 rounded-2xl border border-outline bg-white shadow-xl dark:bg-background"
 				>
 					{/* clip in a child, the content's overflow would clip the arrow */}
 					<div
@@ -92,7 +92,7 @@ export const ComboBox = <Data,>({
 						<P className="mx-6 mt-2 mb-3 font-headers text-lg font-semibold text-slate-900 dark:text-slate-100">
 							{label}
 						</P>
-						<div className="mx-5 mb-2 flex h-10 shrink-0 flex-row items-center gap-2 rounded-full bg-slate-400/15 px-3">
+						<div className="mx-5 mb-2 flex h-10 shrink-0 flex-row items-center gap-2 rounded-full bg-card px-3">
 							<Icon icon={SearchIcon} className="h-5 w-5 shrink-0" />
 							<input
 								type="text"

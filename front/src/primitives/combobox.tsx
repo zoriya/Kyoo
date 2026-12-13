@@ -88,7 +88,7 @@ export const ComboBox = <Data,>({
 		>
 			{() => (
 				<>
-					<View className="mx-4 mb-2 h-10 flex-row items-center gap-2 rounded-full bg-slate-400/15 px-3 tv:mx-8 tv:mb-3 tv:h-12">
+					<View className="mx-4 mb-2 h-10 flex-row items-center gap-2 rounded-full bg-card px-3 tv:mx-8 tv:mb-3 tv:h-12">
 						<Icon icon={SearchIcon} className="h-5 w-5" />
 						<TextInput
 							value={search}
