@@ -1,5 +1,6 @@
 import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
-import MultipleVideos from "@material-symbols/svg-400/rounded/subscriptions-fill.svg";
+import FilterNone from "@material-symbols/svg-400/rounded/filter_none.svg";
+import CloudOff from "@material-symbols/svg-400/rounded/videocam_off.svg";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -15,19 +16,15 @@ import type { Entry, KImage } from "~/models";
 import {
 	CroppedText,
 	FocusGroup,
-	Heading,
 	Icon,
 	Image,
 	Link,
+	P,
 	PressableFeedback,
 	rem,
 	Skeleton,
-	SubP,
 	ThumbnailBackground,
-	tooltip,
-	useHighlighted,
 } from "~/primitives";
-import { DownloadButton } from "~/ui/downloads/button";
 import { cn, displayRuntime } from "~/utils";
 
 export const EntryLine = ({
@@ -36,15 +33,14 @@ export const EntryLine = ({
 	slug,
 	serieSlug,
 	name,
-	tagline,
 	thumbnail,
-	poster,
 	description,
 	displayNumber,
 	airDate,
 	runtime,
 	watchedPercent,
 	href,
+	upNext = false,
 	className,
 	onSelectVideos,
 	videos = [],
@@ -57,172 +53,181 @@ export const EntryLine = ({
 	serieSlug: string | null;
 	displayNumber: string;
 	name: string | null;
-	tagline?: string | null;
 	description: string | null;
 	thumbnail: KImage | null;
-	poster?: KImage | null;
 	airDate: Date | null;
 	runtime: number | null;
 	watchedPercent: number | null;
 	href: string | null;
+	upNext?: boolean;
 	onSelectVideos?: (download?: boolean) => void;
 	videos: Entry["videos"];
+	className?: string;
 } & PressableProps) => {
-	const [moreOpened, setMoreOpened] = useState(false);
-	const [highlighted, highlight] = useHighlighted();
 	const { t } = useTranslation();
+	const [moreOpened, setMoreOpened] = useState(false);
 	const [self, setSelf] = useState<ViewInstance | null>(null);
-	const [expand, setExpand] = useState<ViewInstance | null>(null);
 	const [videosButton, setVideosButton] = useState<ViewInstance | null>(null);
+	const multi = (videos?.length ?? 0) > 1;
+	const meta = [
+		airDate
+			? // @ts-expect-error Source https://www.i18next.com/translation-function/formatting#datetime
+				t("{{val, datetime}}", { val: airDate })
+			: null,
+		displayRuntime(runtime),
+	]
+		.filter((x) => x)
+		.join(" · ");
 
 	return (
 		<FocusGroup autoFocus focusable trapFocusLeft trapFocusRight>
 			<Link
-				href={moreOpened ? undefined : href}
+				href={moreOpened || multi || !videos?.length ? null : href}
+				onPress={multi ? () => onSelectVideos?.() : undefined}
 				onLongPress={() => setMoreOpened(true)}
-				{...highlight}
-				disabled={Platform.isTV ? false : undefined}
 				ref={setSelf}
 				// @ts-expect-error tvos also accepts refs, not only node handles
-				nextFocusRight={videosButton ?? expand}
+				nextFocusRight={videosButton}
 				scrollSnapAlign="center"
+				aria-label={t("show.playEntry", { entry: displayNumber })}
 				className={cn(
-					"group flex-row items-center p-1",
-					href === null && "opacity-50",
+					"group rounded-xl p-3 outline-0 hover:bg-card",
+					upNext &&
+						"bg-selected ring-1 ring-accent-bright/40 hover:bg-selected",
 					className,
 				)}
 				{...props}
 			>
-				<ThumbnailBackground
-					src={poster ?? thumbnail}
-					quality="low"
-					alt=""
-					className={cn(
-						"mr-1 w-1/5 shrink-0 rounded",
-						poster ? "aspect-2/3" : "aspect-video",
-						"ring-accent group-highlighted:ring-3",
-					)}
-				>
-					{(watchedPercent ?? 0) >= 100 ? (
-						<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
-							<Icon
-								icon={Check}
-								className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
-							/>
-						</View>
-					) : (
-						(watchedPercent ?? 0) > 0 && (
-							<ItemProgress watchPercent={watchedPercent ?? 0} />
-						)
-					)}
-				</ThumbnailBackground>
-				<View className="m-1 mx-2 flex-1">
-					<View className="mb-5 md:flex-row">
-						<View className="shrink">
-							<Heading
-								className={cn(
-									"shrink text-lg font-medium",
-									"group-highlighted:underline",
+				<View className="flex-row flex-wrap items-start gap-x-4 md:relative md:min-h-31.5 md:pl-60">
+					<View className="w-32 shrink-0 overflow-hidden rounded-lg ring-accent md:absolute md:top-0 md:left-0 md:w-56 group-highlighted:ring-3">
+						<ThumbnailBackground
+							src={thumbnail}
+							quality="low"
+							alt=""
+							className={cn(
+								"aspect-video w-full",
+								!videos?.length && "grayscale",
+							)}
+						>
+							{kind === "movie" && (
+								<View className="absolute top-0 left-0 m-1.5 rounded-full bg-accent px-2 py-0.5">
+									<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
+										{t("show.badge.movie")}
+									</P>
+								</View>
+							)}
+							{(watchedPercent ?? 0) >= 100 && (
+								<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
+									<Icon
+										icon={Check}
+										className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
+									/>
+								</View>
+							)}
+							{!videos?.length && (
+								<View className="absolute bottom-0 left-0 m-1.5 flex-row items-center gap-1 rounded-full bg-gray-950/70 px-2 py-0.5">
+									<Icon
+										icon={CloudOff}
+										className="h-3 w-3 fill-slate-50 dark:fill-slate-50"
+									/>
+									<P className="text-xs font-semibold text-slate-50 dark:text-slate-50">
+										{t("show.notAvailable")}
+									</P>
+								</View>
+							)}
+							{(watchedPercent ?? 0) < 100 && (
+								<ItemProgress watchPercent={watchedPercent ?? 0} />
+							)}
+						</ThumbnailBackground>
+					</View>
+					<View className="min-w-0 flex-1 gap-1">
+						{(upNext || multi) && (
+							<View className="flex-row flex-wrap gap-1.5">
+								{upNext && (
+									<View className="rounded-md bg-accent px-2 py-0.5">
+										<P className="text-xs font-semibold tracking-wider text-white uppercase dark:text-white">
+											{[
+												t("show.nextUp"),
+												(watchedPercent ?? 0) > 0 &&
+													(watchedPercent ?? 0) < 100 &&
+													runtime &&
+													t("show.minLeft", {
+														count: Math.round(
+															(runtime * (100 - watchedPercent!)) / 100,
+														),
+													}),
+											]
+												.filter((x) => x)
+												.join(" · ")}
+										</P>
+									</View>
 								)}
-							>
-								{[displayNumber, name ?? t("show.episodeNoMetadata")]
-									.filter((x) => x)
-									.join(" · ")}
-							</Heading>
-							{tagline && <Heading>{tagline}</Heading>}
-						</View>
-						<View className="flex-row justify-between md:ml-auto">
-							<View className="flex-row justify-between max-sm:flex-col sm:grow md:grow-0 md:flex-row-reverse md:items-center md:justify-end">
-								<SubP>
-									{[
-										airDate
-											? // @ts-expect-error Source https://www.i18next.com/translation-function/formatting#datetime
-												t("{{val, datetime}}", { val: airDate })
-											: null,
-										displayRuntime(runtime),
-									]
-										.filter((item) => item != null)
-										.join(" · ")}
-								</SubP>
-								{videos.length > 1 && (
+								{multi && (
 									<PressableFeedback
 										ref={setVideosButton}
 										// @ts-expect-error tvos also accepts refs, not only node handles
 										nextFocusLeft={self}
-										// @ts-expect-error tvos also accepts refs, not only node handles
-										nextFocusRight={expand}
 										onFocus={(e) => e.stopPropagation()}
 										onBlur={(e) => e.stopPropagation()}
 										onPress={(e) => {
 											e.preventDefault();
 											onSelectVideos?.();
 										}}
-										className={cn(
-											"shrink grow-0 flex-row items-center overflow-hidden rounded-2xl bg-popover p-2 md:mx-4",
-											"outline-0 outline-accent highlighted:outline-3",
-										)}
-										{...tooltip(t("show.multiVideos"))}
+										aria-label={t("show.multiVideos")}
+										className="flex-row items-center gap-1 rounded-md bg-outline px-2 py-0.5 ring-accent outline-0 highlighted:ring-2"
 									>
 										<Icon
-											icon={MultipleVideos}
-											className="fill-accent dark:fill-slate-400"
+											icon={FilterNone}
+											className="h-3 w-3 fill-slate-700 dark:fill-slate-200"
 										/>
-										<SubP className="ml-2">
-											{t("show.videosCount", { number: videos.length })}
-										</SubP>
+										<P className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+											{t("show.videosCount", { number: videos!.length })}
+										</P>
 									</PressableFeedback>
 								)}
 							</View>
-							<DownloadButton
-								videos={videos}
-								onSelectVideos={() => onSelectVideos?.(true)}
-								className="ml-2"
-							/>
-							{/* the menu is in the layout flow, mounting it on hover shifts the text on web */}
-							{(Platform.OS === "web" || highlighted || moreOpened) && (
-								<EntryContext
-									id={id}
-									kind={kind}
-									slug={slug}
-									serieSlug={serieSlug}
-									videoSlug={videos.length === 1 ? videos[0].slug : null}
-									onSelectVideos={
-										videos.length > 1 ? onSelectVideos : undefined
-									}
-									name={[displayNumber, name ?? t("show.episodeNoMetadata")]
-										.filter((x) => x)
-										.join(" · ")}
-									subtitle={[
-										airDate
-											? // @ts-expect-error Source https://www.i18next.com/translation-function/formatting#datetime
-												t("{{val, datetime}}", { val: airDate })
-											: null,
-										displayRuntime(runtime),
-									]
-										.filter((item) => item != null)
-										.join(" · ")}
-									thumbnail={thumbnail}
-									href={href}
-									watchedPercent={watchedPercent ?? 0}
-									isOpen={moreOpened}
-									setOpen={(v) => setMoreOpened(v)}
-									className={cn(
-										"ml-3 flex self-end opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-										moreOpened && "opacity-100",
-									)}
-								/>
+						)}
+						<P
+							numberOfLines={2}
+							className={cn(
+								"font-semibold text-slate-900 dark:text-white",
+								"group-highlighted:underline",
+								!videos?.length && "text-slate-600 dark:text-slate-300",
 							)}
-						</View>
+						>
+							{displayNumber ? (
+								<P className="font-medium text-slate-500 dark:text-slate-400">
+									{`${displayNumber} `}
+								</P>
+							) : null}
+							{name ?? t("show.episodeNoMetadata")}
+						</P>
+						<P className="text-xs text-slate-500 dark:text-slate-400">{meta}</P>
 					</View>
+					{(Platform.OS === "web" || moreOpened) && (
+						<EntryContext
+							id={id}
+							kind={kind}
+							slug={slug}
+							serieSlug={serieSlug}
+							videoSlug={videos?.length === 1 ? videos[0].slug : null}
+							onSelectVideos={multi ? onSelectVideos : undefined}
+							name={[displayNumber, name ?? t("show.episodeNoMetadata")]
+								.filter((x) => x)
+								.join(" ")}
+							subtitle={meta}
+							thumbnail={thumbnail}
+							href={href}
+							watchedPercent={watchedPercent ?? 0}
+							isOpen={moreOpened}
+							setOpen={(v) => setMoreOpened(v)}
+							className="-mr-2 self-start native:hidden"
+						/>
+					)}
 					<CroppedText
-						numberOfLines={3}
-						iconProps={{
-							ref: setExpand,
-							// @ts-expect-error tvos also accepts refs, not only node handles
-							nextFocusLeft: videosButton ?? self,
-							onFocus: (e) => e.stopPropagation(),
-							onBlur: (e) => e.stopPropagation(),
-						}}
+						numberOfLines={2}
+						labelClassName="font-semibold text-accent dark:text-purple-300"
+						className="mt-2 w-full text-sm text-slate-600 dark:text-slate-300"
 					>
 						{description}
 					</CroppedText>
@@ -232,24 +237,23 @@ export const EntryLine = ({
 	);
 };
 
-EntryLine.Loader = ({ className, ...props }: { className?: string }) => {
-	return (
-		<View className={cn("flex-row items-center", className)} {...props}>
-			<Image.Loader className="shring-0 m-1 aspect-video w-1/5" />
-			<View className="m-1 flex-1">
-				<View className="flex-1 flex-row justify-between">
-					<Skeleton className="w-2/5" />
-					<Skeleton className="w-1/10" />
-				</View>
-				<Skeleton />
+EntryLine.Loader = ({ className }: { className?: string }) => (
+	<View className={cn("p-3", className)}>
+		<View className="flex-row items-start gap-4">
+			<Image.Loader className="aspect-video w-32 shrink-0 rounded-lg md:w-56" />
+			<View className="flex-1 gap-2 pt-1">
+				<Skeleton className="w-2/5" />
+				<Skeleton className="h-3 w-1/5" />
+				<Skeleton lines={2} className="max-md:hidden" />
 			</View>
 		</View>
-	);
-};
+		<Skeleton lines={2} className="mt-2 md:hidden" />
+	</View>
+);
 
 EntryLine.layout = {
 	numColumns: 1,
-	size: rem(42.5),
+	size: rem(36),
 	layout: "vertical",
-	gap: rem(1),
+	gap: 0,
 } satisfies Layout;

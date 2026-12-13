@@ -1,27 +1,13 @@
 import { useRecyclingState } from "@legendapp/list/react-native";
-import ExpandMore from "@material-symbols/svg-400/rounded/keyboard_arrow_down-fill.svg";
-import ExpandLess from "@material-symbols/svg-400/rounded/keyboard_arrow_up-fill.svg";
-import {
-	type ComponentProps,
-	type Ref,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { type ComponentProps, type Ref, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	Platform,
-	type PressableProps,
 	Text,
 	type TextInstance,
 	type TextProps,
-	View,
-	type ViewInstance,
-	type ViewProps,
 } from "react-native";
 import { cn } from "~/utils";
-import { IconButton } from "./icons";
-import { tooltip } from "./tooltip";
 
 type StyledTextProps = { ref?: Ref<TextInstance> } & TextProps;
 
@@ -100,65 +86,72 @@ export const LI = ({
 	);
 };
 
+const visibleWeb = (node: HTMLElement) => {
+	const text = node.firstChild!;
+	const bottom = node.getBoundingClientRect().top + node.clientHeight + 1;
+	const range = document.createRange();
+	let [lo, hi] = [0, text.textContent!.length];
+	while (lo < hi) {
+		const mid = Math.ceil((lo + hi) / 2);
+		range.setStart(text, mid - 1);
+		range.setEnd(text, mid);
+		if (range.getBoundingClientRect().bottom <= bottom) lo = mid;
+		else hi = mid - 1;
+	}
+	return lo;
+};
+
 export const CroppedText = ({
-	className,
-	numberOfLines,
-	onTextLayout,
-	ref,
-	iconProps,
-	containerProps,
 	children,
+	numberOfLines,
+	labelClassName,
 	...props
 }: {
-	containerProps?: ViewProps;
-	iconProps?: Partial<
-		ComponentProps<typeof IconButton<PressableProps>> & {
-			ref?: Ref<ViewInstance>;
-		}
-	>;
-} & ComponentProps<typeof P>) => {
-	const desc = useRef<HTMLElement>(null);
-	const [expended, setExpanded] = useRecyclingState(false);
-	const [needExpand, setNeedExpand] = useState(false);
+	children: string | null;
+	numberOfLines: number;
+	labelClassName: string;
+} & Omit<TextProps, "children">) => {
 	const { t } = useTranslation();
+	const ref = useRef<HTMLElement>(null);
+	const [expanded, setExpanded] = useRecyclingState(false);
+	const [visible, setVisible] = useRecyclingState<number | null>(null);
+	const text = children ?? "";
+	const cropped = !expanded && visible !== null && visible < text.length;
 
 	useLayoutEffect(() => {
-		if (Platform.OS !== "web" || !desc.current || expended) return;
-		setNeedExpand(desc.current.scrollHeight > desc.current.clientHeight + 1);
+		if (Platform.OS === "web" && visible === null && ref.current)
+			setVisible(visibleWeb(ref.current));
 	});
 
+	if (!text) return null;
 	return (
-		<View className="flex-row justify-between" {...(containerProps ?? {})}>
-			<P
-				ref={(node) => {
-					desc.current = node as unknown as HTMLElement | null;
-					if (typeof ref === "function") ref(node);
-					else if (ref) ref.current = node;
-				}}
-				numberOfLines={expended ? undefined : numberOfLines}
-				onTextLayout={(e) => {
-					const visible = e.nativeEvent.lines.reduce(
-						(acc, line) => acc + line.text,
-						"",
-					);
-					if (!expended)
-						setNeedExpand(visible !== children && visible?.length > 0);
-				}}
-				{...props}
-			>
-				{children}
-			</P>
-			{needExpand && (
-				<IconButton
-					{...iconProps}
-					icon={expended ? ExpandLess : ExpandMore}
-					{...tooltip(t(expended ? "misc.collapse" : "misc.expand"))}
+		<P
+			ref={ref as never}
+			numberOfLines={expanded ? undefined : numberOfLines}
+			onTextLayout={(e) => {
+				if (visible !== null) return;
+				// android pads the last line with "…" & zero width no-break spaces
+				const lines = e.nativeEvent.lines.map((x) => x.text).join("");
+				setVisible(lines.replace(/…?\uFEFF*$/, "").length);
+			}}
+			{...props}
+		>
+			{cropped
+				? `${text.slice(0, Math.max(0, visible - t("misc.more").length - 4)).trimEnd()}… `
+				: expanded
+					? `${text} `
+					: text}
+			{(expanded || cropped) && (
+				<Text
 					onPress={(e) => {
 						e.preventDefault();
-						setExpanded((isExpanded) => !isExpanded);
+						setExpanded(!expanded);
 					}}
-				/>
+					className={cn("font-sans hover:underline", labelClassName)}
+				>
+					{t(expanded ? "misc.less" : "misc.more")}
+				</Text>
 			)}
-		</View>
+		</P>
 	);
 };

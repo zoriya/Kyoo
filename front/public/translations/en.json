@@ -86,6 +86,8 @@
 			"crew": "Crew",
 			"other": "Other"
 		},
+		"minLeft": "{{count}} min left",
+		"notAvailable": "Not available",
 		"chooseVersion": "Choose a version",
 		"downloadWhich": "Download which version?",
 		"lastPlayed": "Last played",
@@ -180,6 +182,7 @@
 		"delete-name": "Delete {{name}}",
 		"cancel": "Cancel",
 		"more": "More",
+		"less": "Less",
 		"expand": "Expand",
 		"collapse": "Collapse",
 		"edit": "Edit",
