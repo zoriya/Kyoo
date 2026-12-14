@@ -18,7 +18,6 @@
 		"trailer": "Reproduzir Trailer",
 		"studios": "Estúdio",
 		"genre": "Gêneros",
-		"genre-none": "Nenhum gênero",
 		"staff": "Equipe",
 		"staff-none": "A equipe é desconhecida",
 		"noOverview": "Resumo indisponível",
@@ -27,7 +26,6 @@
 		"tags": "Tags",
 		"links": "Links",
 		"jumpToSeason": "Pular para temporada",
-		"partOf": "Parte de",
 		"watchlistAdd": "Adicionar a lista de desejos",
 		"watchlistEdit": "Editar status de visto",
 		"watchlistRemove": "Marque como não assistido",
@@ -42,7 +40,6 @@
 		},
 		"nextUp": "Próximo",
 		"season": "Temporada {{number}}",
-		"tags-none": "Nenhuma tag disponível",
 		"multiVideos": "Múltiplos arquivos de vídeo disponíveis"
 	},
 	"browse": {
