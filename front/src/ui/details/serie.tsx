@@ -51,10 +51,9 @@ export const SerieDetails = () => {
 	const { data } = useDLE(Header.query("serie", slug));
 	const serie = data as Serie | undefined;
 	const next = serie?.nextEntry ?? serie?.firstEntry;
-	const season: number | undefined =
-		seasonParam !== undefined && !Number.isNaN(Number(seasonParam))
-			? Number(seasonParam)
-			: serie && (!next ? 1 : next.kind === "episode" ? next.seasonNumber : 0);
+	const season = !Number.isNaN(Number(seasonParam))
+		? Number(seasonParam)
+		: serie && (next?.seasonNumber ?? 1);
 
 	const { items, ...source } = useInfiniteDLE({
 		...SerieDetails.query(slug, season ?? 1, search),
@@ -227,11 +226,7 @@ SerieDetails.query = (
 	path: ["api", "series", slug, "entries"],
 	params: {
 		query: query || undefined,
-		filter: query
-			? undefined
-			: season === 0
-				? "kind ne episode"
-				: `seasonNumber eq ${season}`,
+		filter: query ? undefined : `seasonNumber eq ${season}`,
 		sort: "order",
 	},
 	infinite: true,

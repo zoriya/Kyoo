@@ -283,7 +283,6 @@ EntryList.query = (
 	params: {
 		query,
 		filter: [
-			// TODO: use a better filter, it removes specials and movies
 			season && `seasonNumber ge ${season}`,
 			"(kind eq episode or isAvailable eq true or content eq story)",
 		]
