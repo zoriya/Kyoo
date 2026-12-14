@@ -1,6 +1,5 @@
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Fetch } from "~/data";
 import type { Movie } from "~/models";
 import { useBreakpointValue } from "~/primitives";
@@ -13,7 +12,6 @@ import { Staff } from "./staff";
 
 export const MovieDetails = () => {
 	const [slug] = useQueryState("slug", undefined!);
-	const insets = useSafeAreaInsets();
 	const { scrollHandler, headerProps } = useScrollNavbar({
 		imageHeight: useBreakpointValue({ xs: 360, md: 440, xl: 600 }),
 	});

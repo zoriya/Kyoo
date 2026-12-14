@@ -2,7 +2,6 @@ import type { LegendListRef } from "@legendapp/list/react-native";
 import { Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EntryLine, entryDisplayNumber } from "~/components/entries";
 import {
 	EntrySelect,
@@ -36,7 +35,6 @@ export const SerieDetails = () => {
 		undefined,
 	);
 	const [search, setSearch] = useQueryState("search", "");
-	const insets = useSafeAreaInsets();
 	const [selected, setSelected] = useState<EntrySelectEntry | null>(null);
 	const { scrollHandler, headerProps, headerHeight } = useScrollNavbar({
 		imageHeight: useBreakpointValue({ xs: 360, md: 440, xl: 600 }),
