@@ -254,12 +254,16 @@ export const Footer = ({
 	return (
 		<View>
 			{staff && (
-				<WaveSection flip className="bg-card" waveClassName="fill-card">
+				<WaveSection className="bg-card" waveClassName="fill-card">
 					{staff}
 				</WaveSection>
 			)}
 			<View className={staff ? "bg-card" : undefined}>
-				<WaveSection className="bg-elevated" waveClassName="fill-elevated">
+				<WaveSection
+					flip={!!staff}
+					className="bg-elevated"
+					waveClassName="fill-elevated"
+				>
 					<View className="w-full max-w-7xl self-center px-4 pt-2 pb-12 md:px-10 md:pb-18">
 						<About data={data} />
 					</View>

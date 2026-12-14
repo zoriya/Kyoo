@@ -20,6 +20,7 @@ import { EmptyView } from "~/ui/empty-view";
 import { useQueryState } from "~/utils";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
 import { Footer } from "./about";
+import { CollectionCard } from "./collection-card";
 import { Header } from "./hero";
 import { NextSeason, SeasonHeading } from "./serie-season";
 import { Toolbar } from "./serie-toolbar";
@@ -122,6 +123,14 @@ export const SerieDetails = () => {
 							}}
 						>
 							<Header kind="serie" slug={slug} />
+							{serie?.collection && (
+								<View className="mt-10 w-full max-w-7xl self-center px-4 max-md:mt-6 md:px-10">
+									<CollectionCard
+										collection={serie.collection}
+										current={serie.id}
+									/>
+								</View>
+							)}
 						</View>
 					}
 					Render={({ item }) => {
