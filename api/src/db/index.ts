@@ -177,5 +177,4 @@ export const migrate = record("migrate", async () => {
 });
 
 export type Transaction =
-	| typeof db
-	| Parameters<Parameters<typeof db.transaction>[0]>[0];
+	typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];

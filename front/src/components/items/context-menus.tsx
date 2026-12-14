@@ -30,8 +30,9 @@ import {
 	useAlert,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import { Header } from "~/ui/details/header";
+import { Header } from "~/ui/details/hero";
 import { DownloadMenuItem } from "~/ui/downloads/button";
+import { canDownload } from "~/ui/downloads/download";
 import { useSetting } from "~/ui/settings/base";
 import { cn, getDisplayDate } from "~/utils";
 import { useWatchStatus, watchListIcon } from "./watchlist-info";
@@ -47,6 +48,7 @@ export const EntryContext = ({
 	thumbnail,
 	href,
 	watchedPercent,
+	onSelectVideos,
 	className,
 	...props
 }: {
@@ -60,6 +62,7 @@ export const EntryContext = ({
 	thumbnail: KImage | null;
 	href: string | null;
 	watchedPercent: number;
+	onSelectVideos?: (download?: boolean) => void;
 	className?: string;
 } & Partial<ComponentProps<typeof Menu>> &
 	Partial<ComponentProps<typeof IconButton>>) => {
@@ -156,6 +159,15 @@ export const EntryContext = ({
 							/>
 						</>
 					)}
+					{!videoSlug &&
+						onSelectVideos &&
+						(Platform.OS === "web" || canDownload) && (
+							<Menu.Item
+								label={t("home.episodeMore.download")}
+								icon={Download}
+								onSelect={() => onSelectVideos(true)}
+							/>
+						)}
 					{serieSlug && (
 						<Menu.Item
 							label={t("home.episodeMore.goToShow")}

@@ -1,65 +1,204 @@
+import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { itemMap } from "~/components/items";
-import { ItemDetails } from "~/components/items/item-details";
-import { InfiniteFetch, type QueryIdentifier } from "~/data";
-import { Show } from "~/models";
-import { rem } from "~/primitives";
+import { ShowContext } from "~/components/items/context-menus";
+import { Rating } from "~/components/rating";
+import { InfiniteFetch, type QueryIdentifier, useDLE } from "~/data";
+import { type Collection, Show } from "~/models";
+import { showImages } from "~/models/utils/images";
+import {
+	Button,
+	Image,
+	Link,
+	P,
+	Poster,
+	rem,
+	Skeleton,
+	useBreakpointValue,
+} from "~/primitives";
 import { useSetting } from "~/ui/settings/base";
-import { useQueryState } from "~/utils";
-import { useHeroHeight } from "../hero";
+import { cn, displayRuntime, getDisplayDate, useQueryState } from "~/utils";
 import { HeaderBackground, useScrollNavbar } from "../navbar";
-import { Header, SvgWave } from "./header";
+import { Footer } from "./about";
+import { Header } from "./hero";
 
-const sidePadding = rem(4);
+const CollectionItem = ({ item, upNext }: { item: Show; upNext: boolean }) => {
+	const { t } = useTranslation();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	if (item.kind === "collection") return null;
 
-const CollectionHeader = ({ slug }: { slug: string }) => {
 	return (
-		<View className="bg-background" style={{ marginHorizontal: -sidePadding }}>
-			<Header kind="collection" slug={slug} />
-			<SvgWave className="flex-1 shrink-0 fill-card" />
-			{/* the gap between the wave and the first show */}
-			<View className="h-4 bg-card" />
+		<View className="w-full max-w-7xl self-center px-4 py-0.5 max-md:px-2 md:px-10">
+			<View
+				className={cn(
+					"group rounded-[14px] p-3.5 hover:bg-card max-md:px-2 max-md:py-2.5",
+					upNext &&
+						"bg-selected ring-1 ring-accent-bright/40 hover:bg-selected",
+				)}
+			>
+				<Link
+					href={item.href}
+					aria-label={item.name}
+					className="absolute inset-0 outline-0"
+				/>
+				<View
+					pointerEvents="box-none"
+					className="flex-row flex-wrap items-start gap-x-3.5 md:relative md:min-h-45 md:pl-36"
+				>
+					<View
+						pointerEvents="none"
+						className="w-21 shrink-0 md:absolute md:top-0 md:left-0 md:w-30"
+					>
+						<Poster
+							src={showImages(item, preferOriginal).poster}
+							quality="low"
+							alt=""
+							className="w-full rounded-lg ring-accent md:rounded-[10px] group-highlighted:ring-3"
+						/>
+					</View>
+					<View
+						pointerEvents="none"
+						className="min-w-0 flex-1 gap-1 pt-1 md:gap-1.5"
+					>
+						<P
+							numberOfLines={2}
+							className="text-[15px] leading-5 font-semibold text-slate-900 md:text-lg dark:text-white group-highlighted:underline"
+						>
+							{item.name}
+						</P>
+						<View className="flex-row flex-wrap items-center gap-x-1.5">
+							<P className="text-xs text-slate-500 md:text-[13px] dark:text-slate-400">
+								{[
+									getDisplayDate(item),
+									item.kind === "movie"
+										? displayRuntime(item.runtime)
+										: t("show.episodeCount", { count: item.availableCount }),
+								]
+									.filter((x) => x)
+									.join(" · ")}
+							</P>
+							{Object.keys(item.rating).length > 0 && (
+								<>
+									<P className="text-xs text-slate-400 md:text-[13px] dark:text-slate-500">
+										·
+									</P>
+									<Rating
+										rating={item.rating}
+										iconClassName="h-3.5 w-3.5 fill-amber-500 dark:fill-amber-500"
+										textClassName="text-xs text-slate-500 md:text-[13px] dark:text-slate-400"
+									/>
+								</>
+							)}
+						</View>
+					</View>
+					<ShowContext
+						id={item.id}
+						kind={item.kind}
+						slug={item.slug}
+						name={item.name}
+						className="-mr-2 self-start"
+					/>
+					<View pointerEvents="box-none" className="w-full">
+						<P
+							pointerEvents="none"
+							numberOfLines={2}
+							className="mt-1 max-w-190 text-[13px] leading-5 text-slate-600 md:text-sm md:leading-6 dark:text-slate-300"
+						>
+							{item.description ?? t("show.noOverview")}
+						</P>
+						<Button
+							as={Link}
+							href={item.playHref}
+							icon={PlayArrow}
+							text={
+								item.watchStatus?.status === "completed"
+									? t("show.rewatch")
+									: t("show.play")
+							}
+							className={cn(
+								"mt-2 self-start py-2 pr-4 pl-3 md:mt-1.5",
+								!upNext &&
+									"border border-outline bg-transparent highlighted:bg-slate-500/15",
+							)}
+							iconClassName={cn(
+								"mr-1.5 h-4 w-4",
+								!upNext && "fill-slate-700 dark:fill-slate-200",
+							)}
+							textClassName={cn(
+								"text-[13px]",
+								!upNext && "text-slate-700 dark:text-slate-200",
+							)}
+						/>
+					</View>
+				</View>
+			</View>
 		</View>
 	);
 };
 
+CollectionItem.Loader = () => {
+	return (
+		<View className="w-full max-w-7xl self-center px-4 py-0.5 max-md:px-2 md:px-10">
+			<View className="flex-row items-start gap-6 p-3.5 max-md:gap-3.5 max-md:px-2 max-md:py-2.5">
+				<Image.Loader className="aspect-2/3 w-30 rounded-[10px] max-md:w-21 max-md:rounded-lg" />
+				<View className="flex-1 gap-2 pt-1">
+					<Skeleton className="h-6 w-2/5 max-md:h-5" />
+					<Skeleton className="h-4 w-1/5" />
+					<Skeleton lines={2} className="max-w-190" />
+					<Skeleton variant="custom" className="mt-1 h-9 w-28 rounded-full" />
+				</View>
+			</View>
+		</View>
+	);
+};
+
+CollectionItem.layout = {
+	numColumns: 1,
+	size: rem(52),
+	layout: "vertical",
+	gap: 0,
+} as const;
+
 export const CollectionDetails = () => {
 	const [slug] = useQueryState("slug", undefined!);
-	const insets = useSafeAreaInsets();
 	const { scrollHandler, headerProps } = useScrollNavbar({
-		imageHeight: useHeroHeight(),
+		imageHeight: useBreakpointValue({ xs: 360, md: 440, xl: 600 }),
 	});
-	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
+	const { data } = useDLE(Header.query("collection", slug));
+	const collection = data as Collection | undefined;
+	const upNext =
+		collection?.firstShow?.watchStatus?.status !== "completed"
+			? collection?.firstShow?.id
+			: undefined;
 
 	return (
-		<View className="flex-1 bg-card">
+		<View className="flex-1 bg-background web:bg-linear-to-b web:from-background web:from-50% web:to-elevated web:to-50%">
 			<HeaderBackground {...headerProps} />
-			<View className="flex-1">
-				<InfiniteFetch
-					extraData={preferOriginal}
-					query={CollectionDetails.query(slug)}
-					layout={ItemDetails.layout}
-					Render={({ item }) => (
-						<ItemDetails
-							{...itemMap(item, preferOriginal)}
-							tagline={item.tagline}
-							description={item.description}
-							genres={item.genres}
-							playHref={item.kind !== "collection" ? item.playHref : null}
-						/>
-					)}
-					Loader={() => <ItemDetails.Loader />}
-					Header={() => <CollectionHeader slug={slug} />}
-					onScroll={scrollHandler}
-					scrollEventThrottle={16}
-					snapToAlignment="item"
-					contentContainerStyle={{
-						paddingHorizontal: sidePadding,
-						paddingBottom: insets.bottom + rem(8),
-					}}
-				/>
-			</View>
+			<InfiniteFetch
+				query={CollectionDetails.query(slug)}
+				layout={CollectionItem.layout}
+				placeholderCount={4}
+				extraData={upNext}
+				onScroll={scrollHandler}
+				scrollEventThrottle={16}
+				contentContainerClassName="web:bg-linear-to-t web:from-elevated web:from-[2px] web:to-background web:to-[2px]"
+				Header={
+					<View className="pb-8 max-md:pb-4">
+						<Header kind="collection" slug={slug} />
+					</View>
+				}
+				Render={({ item }) => (
+					<CollectionItem item={item} upNext={item.id === upNext} />
+				)}
+				Loader={CollectionItem.Loader}
+				Footer={
+					collection && (
+						<View className="pt-10">
+							<Footer data={collection} />
+						</View>
+					)
+				}
+			/>
 		</View>
 	);
 };

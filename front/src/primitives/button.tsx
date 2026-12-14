@@ -46,10 +46,10 @@ export const Button = <AsProps = PressableProps>({
 			ref={ref as any}
 			disabled={disabled ?? undefined}
 			className={cn(
-				"flex-row items-center justify-center overflow-hidden",
-				"rounded-4xl border-3 border-accent p-1 px-6 outline-0",
-				disabled && "border-slate-600",
-				"group highlighted:bg-accent",
+				"group flex-row items-center justify-center overflow-hidden",
+				"rounded-full bg-accent py-2.5 pr-6 pl-4 outline-0",
+				"ring-white/80 highlighted:bg-accent-highlight highlighted:ring-2",
+				disabled && "bg-slate-500/60",
 				className,
 			)}
 			{...(props as AsProps)}
@@ -57,14 +57,17 @@ export const Button = <AsProps = PressableProps>({
 			{icon && (
 				<Icon
 					icon={icon}
-					className={cn("mx-2 group-highlighted:fill-slate-200", iconClassName)}
+					className={cn(
+						"mr-2 h-5 w-5 fill-white dark:fill-white",
+						iconClassName,
+					)}
 				/>
 			)}
 			{left}
 			{text && (
 				<P
 					className={cn(
-						"text-center group-highlighted:text-slate-200",
+						"text-center text-[15px] font-semibold text-white dark:text-white",
 						textClassName,
 					)}
 				>
@@ -76,7 +79,10 @@ export const Button = <AsProps = PressableProps>({
 			{ricon && (
 				<Icon
 					icon={ricon}
-					className={cn("mx-2 group-highlighted:fill-slate-200", iconClassName)}
+					className={cn(
+						"ml-2 h-5 w-5 fill-white dark:fill-white",
+						iconClassName,
+					)}
 				/>
 			)}
 		</Container>

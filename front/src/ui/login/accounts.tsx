@@ -74,7 +74,7 @@ export const AccountsPage = () => {
 							router.push(Platform.OS === "web" ? "/login" : "/server")
 						}
 					>
-						<View className="h-full w-full items-center justify-center bg-slate-300 dark:bg-slate-700">
+						<View className="h-full w-full items-center justify-center bg-card">
 							<Icon icon={Add} className="h-16 w-16" />
 						</View>
 					</AccountTile>

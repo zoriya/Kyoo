@@ -49,9 +49,16 @@
 
 @theme {
 	--color-accent: #6b00b8;
+	--color-accent-highlight: #7a10cc;
+	--color-accent-dark: #5c00a0;
 	--color-background: #f0f2f5;
-	--color-card: #e3e4e5;
+	--color-card: #e0d8ee;
+	--color-elevated: #c9bce0;
 	--color-popover: #c6c6c6;
+	--color-outline: #e2e8f0;
+	--color-accent-bright: #6b00b8;
+	--color-selected: #f0e6f8;
+	--color-selected-highlight: #e9d9f4;
 
 	--color-light: #f0f2f5;
 	--color-dark: #1f1f2e;
@@ -64,14 +71,24 @@
 	:root {
 		@variant light {
 			--color-background: #f0f2f5;
-			--color-card: #e3e4e5;
+			--color-card: #e0d8ee;
+			--color-elevated: #c9bce0;
 			--color-popover: #c6c6c6;
+			--color-outline: #e2e8f0;
+			--color-accent-bright: #6b00b8;
+			--color-selected: #f0e6f8;
+			--color-selected-highlight: #e9d9f4;
 		}
 
 		@variant dark {
 			--color-background: #1f1f2e;
-			--color-card: #1e1e2e;
+			--color-card: #26263a;
+			--color-elevated: #2d2d45;
 			--color-popover: #14141e;
+			--color-outline: #33334a;
+			--color-accent-bright: #b066ff;
+			--color-selected: #2f2547;
+			--color-selected-highlight: #382c55;
 		}
 	}
 }

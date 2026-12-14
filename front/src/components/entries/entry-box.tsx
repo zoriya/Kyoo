@@ -56,7 +56,7 @@ export const EntryBox = ({
 	watchedPercent: number;
 	videos: Entry["videos"];
 	badge: "movie" | "ova" | "special" | null;
-	onSelectVideos: () => void;
+	onSelectVideos: (download?: boolean) => void;
 	onFocus?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
 	ref?: Ref<ViewInstance>;
 	className?: string;
@@ -69,7 +69,7 @@ export const EntryBox = ({
 	return (
 		<Link
 			href={moreOpened || videos.length > 1 ? undefined : href}
-			onPress={videos.length > 1 ? onSelectVideos : undefined}
+			onPress={videos.length > 1 ? () => onSelectVideos() : undefined}
 			onLongPress={() => setMoreOpened(true)}
 			// android can't focus disabled views
 			disabled={false}
@@ -141,6 +141,7 @@ export const EntryBox = ({
 							slug={slug}
 							serieSlug={serieSlug}
 							videoSlug={videos.length === 1 ? videos[0].slug : null}
+							onSelectVideos={videos.length > 1 ? onSelectVideos : undefined}
 							name={name ?? t("show.episodeNoMetadata")}
 							subtitle={description}
 							thumbnail={thumbnail}

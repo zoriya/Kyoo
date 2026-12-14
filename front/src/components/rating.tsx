@@ -8,12 +8,14 @@ export const Rating = ({
 	className,
 	textClassName,
 	iconClassName,
+	totalClassName,
 	...props
 }: {
 	rating: Record<string, number>;
 	className?: string;
 	textClassName?: string;
 	iconClassName?: string;
+	totalClassName?: string;
 }) => {
 	const values = Object.values(rating);
 	const avg =
@@ -25,7 +27,8 @@ export const Rating = ({
 		<View className={cn("flex-row items-center", className)} {...props}>
 			<Icon icon={Star} className={cn("mr-1", iconClassName)} />
 			<P className={cn("align-middle", textClassName)}>
-				{avg !== null ? Math.round(avg) / 10 : "??"} / 10
+				{avg !== null ? Math.round(avg) / 10 : "??"}
+				{totalClassName ? <P className={totalClassName}> / 10</P> : " / 10"}
 			</P>
 		</View>
 	);

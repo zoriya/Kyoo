@@ -129,7 +129,8 @@ export const useInfiniteFetch = <Data>(query: QueryIdentifier<Data>) => {
 		[query.schema],
 	);
 	const { endpoint, args } = useQueryEndpoint(query, schema, parser);
-	useSubscription(endpoint, query.refetchInterval ? args : null);
+	const enabled = query.enabled !== false;
+	useSubscription(endpoint, enabled && query.refetchInterval ? args : null);
 	const data = useSuspense(endpoint, args);
 	const [isRefetching, setRefetching] = useState(false);
 	const [isFetchingNextPage, setFetchingNextPage] = useState(false);
@@ -140,6 +141,57 @@ export const useInfiniteFetch = <Data>(query: QueryIdentifier<Data>) => {
 		isFetching: isFetchingNextPage,
 		fetchNextPage: async () => {
 			if (!data.next || isFetchingNextPage) return false;
+			setFetchingNextPage(true);
+			return ctrl
+				.fetch(endpoint.getPage, { ...args, next: data.next })
+				.then(
+					() => true,
+					() => false,
+				)
+				.finally(() => setFetchingNextPage(false));
+		},
+		refetch: async () => {
+			setRefetching(true);
+			await ctrl
+				.fetch(endpoint, args)
+				.catch(() => {})
+				.finally(() => setRefetching(false));
+		},
+		isRefetching,
+	};
+};
+
+export const useInfiniteDLE = <Data>(
+	query: QueryIdentifier<Data>,
+	opt?: { returnError?: boolean },
+) => {
+	const ctrl = useController();
+	const [schema, parser] = useMemo(
+		() =>
+			[
+				{ items: new Collection([query.schema]), next: "" as string | null },
+				Paged(query.schema.parser),
+			] as const,
+		[query.schema],
+	);
+	const { endpoint, args } = useQueryEndpoint(query, schema, parser);
+	const enabled = query.enabled !== false;
+	useSubscription(endpoint, enabled && query.refetchInterval ? args : null);
+	const { data, loading, error } = useDataClientDLE(
+		endpoint,
+		enabled ? args : null,
+	);
+	if (error && !opt?.returnError) throw error;
+	const [isRefetching, setRefetching] = useState(false);
+	const [isFetchingNextPage, setFetchingNextPage] = useState(false);
+
+	return {
+		items: data?.items ?? [],
+		hasNextPage: !!data?.next,
+		isFetching: isFetchingNextPage || loading,
+		error,
+		fetchNextPage: async () => {
+			if (!data?.next || isFetchingNextPage) return false;
 			setFetchingNextPage(true);
 			return ctrl
 				.fetch(endpoint.getPage, { ...args, next: data.next })

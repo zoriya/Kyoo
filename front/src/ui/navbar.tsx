@@ -179,7 +179,7 @@ export const NavbarRight = () => {
 	);
 };
 
-export const SearchBar = ({
+const SearchBar = ({
 	value,
 	onChangeText,
 	onSubmitEditing,
@@ -210,7 +210,7 @@ export const SearchBar = ({
 				"mr-2 flex-row items-center overflow-hidden rounded-full p-0 pl-4",
 				"ring-accent focus-within:ring-3",
 				focused && "ring-3",
-				expanded ? "bg-slate-100 dark:bg-slate-800" : "bg-transparent",
+				expanded ? "bg-card" : "bg-transparent",
 				Platform.OS === "web" &&
 					overlayOnSmallScreen &&
 					expanded &&

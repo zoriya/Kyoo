@@ -16,7 +16,7 @@ export const ErrorPopup = ({
 		<View
 			className={cn(
 				"absolute inset-x-6 top-1/2 -translate-y-1/2 flex-row items-start justify-between",
-				"rounded-xl border border-slate-700 bg-background p-5",
+				"rounded-xl border border-outline bg-background p-5",
 			)}
 		>
 			<View className="flex-1">

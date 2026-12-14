@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { PressableProps } from "react-native";
 import { useMutation } from "~/data";
 import { type Serie, Show } from "~/models";
-import { type Button, IconButton, Menu, tooltip } from "~/primitives";
+import { type Button, IconButton, Link, Menu, tooltip } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 
 type WatchStatus = NonNullable<Serie["watchStatus"]>["status"];
@@ -91,8 +91,8 @@ export const WatchListInfo = ({
 	if (account == null) {
 		return (
 			<Trigger
+				{...({ as: Link, href: "/login" } as any)}
 				icon={BookmarkAdd}
-				disabled
 				{...tooltip(t("show.watchlistLogin"))}
 				{...props}
 			/>

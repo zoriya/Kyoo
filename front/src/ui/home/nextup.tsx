@@ -53,11 +53,12 @@ export const NextupList = () => {
 						<EntryBox
 							onFocus={() => setHero(entryHero(item, preferOriginal))}
 							{...entryMap(item, preferOriginal)}
-							onSelectVideos={() =>
+							onSelectVideos={(download) =>
 								setSelected({
 									displayNumber: entryDisplayNumber(item),
 									name: item.name,
-									videos: item.videos,
+									videos: item.videos!,
+									download,
 								})
 							}
 						/>

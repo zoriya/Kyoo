@@ -4,12 +4,12 @@ import { View } from "react-native";
 import { ItemGrid, itemMap } from "~/components/items";
 import type { QueryIdentifier } from "~/data";
 import { type Movie, type Serie, Show } from "~/models";
-import { type PreferOriginal, showImages } from "~/models/utils/images";
+import type { PreferOriginal } from "~/models/utils/images";
 import { Chip, capitalize, P } from "~/primitives";
 import { CardRow } from "~/ui/home/card-row";
 import { useSetting } from "~/ui/settings/base";
 import { useSetHero } from "~/ui/tv-hero";
-import { PartOf } from "./part-of";
+import { CollectionCard } from "./collection-card";
 import { type DetailsItem, DetailsRow, detailsHero } from "./tv";
 import { CastRow } from "./tv-cast";
 
@@ -99,19 +99,13 @@ export const AboutSection = ({ show }: { show: Show }) => {
 
 export const PartOfSection = ({ show }: { show: Movie | Serie }) => {
 	const { t } = useTranslation();
-	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	if (!show.collection) return null;
-	const images = showImages(show.collection, preferOriginal);
 
 	return (
 		<DetailsRow title={t("show.partOfTitle")}>
-			<PartOf
-				name={show.collection.name}
-				description={show.collection.description}
-				banner={images.banner ?? show.collection.backdrop ?? images.thumbnail}
-				href={show.collection.href}
-				className="mx-10 h-50 w-155 flex-none highlighted:scale-105"
-			/>
+			<View className="mx-10">
+				<CollectionCard collection={show.collection} current={show.id} />
+			</View>
 		</DetailsRow>
 	);
 };

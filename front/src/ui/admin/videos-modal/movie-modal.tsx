@@ -13,8 +13,8 @@ import {
 	Skeleton,
 	tooltip,
 } from "~/primitives";
+import { Header } from "~/ui/details/hero";
 import { useQueryState } from "~/utils";
-import { Header } from "../../details/header";
 
 const MoviePathItem = ({
 	id,

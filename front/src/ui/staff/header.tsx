@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { Fetch, type QueryIdentifier } from "~/data";
 import { Role, Staff } from "~/models";
 import { H1, Head, P, Poster, Skeleton, SubP } from "~/primitives";
-import { ExternalIdChip } from "~/ui/details/header";
+import { ExternalIdChip } from "~/ui/details/about";
 import { HeroChip } from "~/ui/home/hero-details";
 
 export const StaffHeader = ({ slug }: { slug: string }) => {
@@ -45,7 +45,7 @@ export const StaffHeader = ({ slug }: { slug: string }) => {
 						{Object.values(staff.externalId).some((x) =>
 							x.some((y) => y.link),
 						) && (
-							<View className="mt-3 flex-row flex-wrap items-center">
+							<View className="mt-3 flex-row flex-wrap items-center gap-1.5">
 								<P className="mr-1">{t("show.links")}:</P>
 								{Object.entries(staff.externalId).map(([name, items]) => (
 									<ExternalIdChip key={name} name={name} items={items} />

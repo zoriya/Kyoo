@@ -105,11 +105,12 @@ const ProfileHeader = ({
 					Render={({ item }) => (
 						<EntryBox
 							{...entryMap(item, preferOriginal)}
-							onSelectVideos={() =>
+							onSelectVideos={(download) =>
 								setSelected({
 									displayNumber: entryDisplayNumber(item),
 									name: item.name,
-									videos: item.videos,
+									videos: item.videos!,
+									download,
 								})
 							}
 						/>

@@ -1,0 +1,94 @@
+import ArrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { useInfiniteFetch } from "~/data";
+import { CroppedText, H3, Icon, P, PressableFeedback } from "~/primitives";
+import { getDisplayDate } from "~/utils";
+import { SeasonHeader } from "./season";
+
+export const NextSeason = ({
+	slug,
+	season,
+	onPress,
+}: {
+	slug: string;
+	season: number;
+	onPress: (season: number) => void;
+}) => {
+	const { t } = useTranslation();
+	const { items: seasons } = useInfiniteFetch(SeasonHeader.query(slug));
+	const next = seasons[seasons.findIndex((x) => x.seasonNumber === season) + 1];
+	if (!next) return null;
+
+	return (
+		<View className="mt-2 mb-10 w-full max-w-7xl self-center px-4 md:px-10">
+			<PressableFeedback
+				onPress={() => onPress(next.seasonNumber)}
+				className="flex-row items-center gap-4 rounded-[14px] border border-outline bg-card px-5 py-4.5 outline-0 highlighted:bg-outline"
+			>
+				<View className="min-w-0 flex-1 gap-0.5">
+					<P className="text-xs font-semibold tracking-[.08em] text-accent uppercase dark:text-purple-300">
+						{t("show.next")}
+					</P>
+					<P className="text-[17px] font-semibold text-slate-900 dark:text-white">
+						{next.seasonNumber === 0
+							? t("show.specials")
+							: [t("show.season", { number: next.seasonNumber }), next.name]
+									.filter((x) => x)
+									.join(" · ")}
+					</P>
+					<P className="text-[13px] text-slate-500 dark:text-slate-400">
+						{t("show.episodeCount", {
+							count: next.entriesCount,
+						})}
+					</P>
+				</View>
+				<View className="h-11 w-11 items-center justify-center rounded-full bg-accent">
+					<Icon
+						icon={ArrowForward}
+						className="h-5 w-5 fill-white dark:fill-white"
+					/>
+				</View>
+			</PressableFeedback>
+		</View>
+	);
+};
+
+export const SeasonHeading = ({
+	slug,
+	season,
+}: {
+	slug: string;
+	season: number;
+}) => {
+	const { t } = useTranslation();
+	const { items: seasons } = useInfiniteFetch(SeasonHeader.query(slug));
+	const data = seasons.find((x) => x.seasonNumber === season);
+	if (!data || seasons.length <= 1) return null;
+	const label =
+		data.seasonNumber === 0
+			? t("show.specials")
+			: t("show.season", { number: data.seasonNumber });
+
+	return (
+		<View className="w-full max-w-7xl self-center px-4 max-md:px-2 md:px-10">
+			<View className="gap-1.5 px-3 pt-4 pb-2">
+				<P className="text-xs font-semibold tracking-wider text-accent uppercase dark:text-purple-300">
+					{[data.name && label, getDisplayDate(data)]
+						.filter((x) => x)
+						.join(" · ")}
+				</P>
+				<H3 className="text-2xl font-bold text-slate-900 dark:text-white">
+					{data.name ?? label}
+				</H3>
+				<CroppedText
+					numberOfLines={3}
+					className="text-sm text-slate-600 dark:text-slate-300"
+					labelClassName="font-semibold text-accent dark:text-purple-300"
+				>
+					{data.description}
+				</CroppedText>
+			</View>
+		</View>
+	);
+};

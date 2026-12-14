@@ -7,7 +7,6 @@ import { ItemGrid } from "~/components/items";
 import { InfiniteFetch, type QueryIdentifier } from "~/data";
 import { type KImage, Role } from "~/models";
 import {
-	Container,
 	H2,
 	Image,
 	Link,
@@ -16,6 +15,7 @@ import {
 	rem,
 	Skeleton,
 	useBreakpointMap,
+	useBreakpointValue,
 } from "~/primitives";
 import { cn } from "~/utils";
 import { EmptyView } from "../empty-view";
@@ -105,19 +105,21 @@ export const CharacterCard = ({
 	);
 };
 
-CharacterCard.Loader = ({ horizontal = false }: { horizontal?: boolean }) => (
-	<View className={cn("p-1", horizontal && "w-50 tv:w-37.5")}>
-		<View className="aspect-2/3 w-full justify-end overflow-hidden rounded-lg bg-gray-500/20 px-2 pb-2 tv:bg-slate-50/10">
-			<View className="flex-row items-end">
-				<Skeleton variant="custom" className="mr-2 h-14.5 w-11 rounded-sm" />
-				<View className="flex-1">
-					<Skeleton className="w-full" />
-					<Skeleton className="h-3 w-3/5" />
+CharacterCard.Loader = ({ horizontal = false }: { horizontal?: boolean }) => {
+	return (
+		<View className={cn("p-1", horizontal && "w-50 tv:w-37.5")}>
+			<View className="aspect-2/3 w-full justify-end overflow-hidden rounded-lg bg-gray-500/20 px-2 pb-2 tv:bg-slate-50/10">
+				<View className="flex-row items-end">
+					<Skeleton variant="custom" className="mr-2 h-14.5 w-11 rounded-sm" />
+					<View className="flex-1">
+						<Skeleton className="w-full" />
+						<Skeleton className="h-3 w-3/5" />
+					</View>
 				</View>
 			</View>
 		</View>
-	</View>
-);
+	);
+};
 
 export const Staff = ({
 	kind,
@@ -127,7 +129,8 @@ export const Staff = ({
 	slug: string;
 }) => {
 	const { t } = useTranslation();
-	const [start, setStart] = useState(rem(4));
+	const padding = useBreakpointValue({ xs: rem(4), md: rem(10) });
+	const [start, setStart] = useState(padding);
 	const { gap } = useBreakpointMap(ItemGrid.layout);
 	const ref = useRef<LegendListRef>(null);
 
@@ -135,7 +138,7 @@ export const Staff = ({
 		<View
 			style={{ "--row-inset": `${start}px` } as any}
 			className={cn(
-				"mb-4",
+				"pb-12 md:pb-18",
 				// on chrome, the track only spans the cards. this needs the
 				// ::-webkit-scrollbar rules, which the standard ones would override
 				"**:scrollbar-auto! **:[scrollbar-color:auto]!",
@@ -145,12 +148,14 @@ export const Staff = ({
 				"[&_*:hover::-webkit-scrollbar-thumb]:bg-[#999]",
 			)}
 		>
-			<Container
-				onLayout={(e) => setStart(e.nativeEvent.layout.x + rem(4))}
-				className="mb-2 flex-row items-center justify-between"
+			<View
+				onLayout={(e) => setStart(e.nativeEvent.layout.x + padding)}
+				className="mb-4 w-full max-w-7xl flex-row items-center justify-between self-center px-4 md:px-10"
 			>
-				<H2>{t("show.staff")}</H2>
-			</Container>
+				<H2 className="text-[22px] font-bold text-slate-900 md:text-[26px] dark:text-white">
+					{t("show.staff")}
+				</H2>
+			</View>
 			<InfiniteFetch
 				ref={ref}
 				query={Staff.query(kind, slug)}
@@ -175,7 +180,7 @@ export const Staff = ({
 				Footer={<View style={{ width: start - rem(1) - gap }} />}
 				contentContainerStyle={{
 					paddingLeft: start - rem(1),
-					paddingBottom: rem(4),
+					paddingBottom: rem(1),
 				}}
 			/>
 		</View>

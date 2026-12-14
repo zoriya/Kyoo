@@ -283,7 +283,7 @@ export const BrowseSettings = ({
 							<P className="mx-6 mt-4 mb-2 text-sm font-medium">
 								{t("browse.order")}
 							</P>
-							<View className="mx-6 mb-4 flex-row overflow-hidden rounded-full border border-slate-400/50">
+							<View className="mx-6 mb-4 flex-row overflow-hidden rounded-full border border-outline">
 								{(sortBy === "name"
 									? ([
 											["asc", "az"],
@@ -306,8 +306,9 @@ export const BrowseSettings = ({
 										onPress={() => setSort(sortBy, x)}
 										className={cn(
 											"h-11 flex-1 items-center justify-center outline-0 highlighted:bg-slate-400/15",
-											i > 0 && "border-l border-slate-400/50",
-											sortOrd === x && "bg-accent/15 highlighted:bg-accent/25",
+											i > 0 && "border-l border-outline",
+											sortOrd === x &&
+												"bg-selected highlighted:bg-selected-highlight",
 										)}
 									>
 										<P

@@ -20,6 +20,7 @@ export const Overlay = ({
 	children,
 	scroll = true,
 	className,
+	containerClassName,
 	...props
 }: {
 	icon?: IconType;
@@ -28,6 +29,7 @@ export const Overlay = ({
 	children: ReactNode;
 	scroll?: boolean;
 	className?: string;
+	containerClassName?: string;
 }) => {
 	return (
 		<FocusTrap onBack={close} title={title} className="absolute inset-0">
@@ -42,6 +44,7 @@ export const Overlay = ({
 						className={cn(
 							"w-full max-w-3xl rounded-md bg-background",
 							"max-h-[90%] cursor-default! overflow-hidden",
+							containerClassName,
 						)}
 						onPress={(e) => e.preventDefault()}
 						tabIndex={-1}
@@ -98,6 +101,7 @@ export const Popup = ({
 	children: ReactNode;
 	scroll?: boolean;
 	className?: string;
+	containerClassName?: string;
 }) => {
 	const pathname = usePathname();
 	const prevPathname = useRef(pathname);

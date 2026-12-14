@@ -23,7 +23,7 @@ export const arrowProps = {
 	width: 16,
 	height: 8,
 	className:
-		"-translate-y-px overflow-visible fill-white stroke-slate-400/25 dark:fill-background",
+		"-translate-y-px overflow-visible fill-white stroke-outline dark:fill-background",
 	style: { strokeDasharray: "0 32.25 31.56 2.25" },
 };
 
@@ -108,7 +108,7 @@ const Menu = <AsProps extends { onPress: PressableProps["onPress"] }>({
 				<DropdownMenu.Content
 					sideOffset={8}
 					onFocusOutside={(e) => e.stopImmediatePropagation()}
-					className="z-10 min-w-2xs rounded-2xl border border-slate-400/25 bg-white shadow-xl dark:bg-background"
+					className="z-10 min-w-2xs rounded-2xl border border-outline bg-white shadow-xl dark:bg-background"
 				>
 					<div
 						className="overflow-y-auto py-2"
@@ -252,7 +252,7 @@ const Sub = <AsProps,>({
 			<DropdownMenu.Portal>
 				<DropdownMenu.SubContent
 					onFocusOutside={(e) => e.stopImmediatePropagation()}
-					className="z-10 min-w-2xs rounded-2xl border border-slate-400/25 bg-white shadow-xl dark:bg-background"
+					className="z-10 min-w-2xs rounded-2xl border border-outline bg-white shadow-xl dark:bg-background"
 				>
 					{/* scroll in a child, the content's overflow would clip the arrow */}
 					<div

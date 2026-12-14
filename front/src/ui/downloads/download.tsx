@@ -20,7 +20,7 @@ import type { Quality, Show, Video, VideoInfo } from "~/models";
 import { showImages } from "~/models/utils/images";
 import { useAlert } from "~/primitives";
 import { useAccount, useAccounts, useToken } from "~/providers/account-context";
-import { Header } from "~/ui/details/header";
+import { Header } from "~/ui/details/hero";
 import { Info } from "~/ui/info";
 import { base64UrlPath, Player } from "~/ui/player";
 import { useSetting } from "~/ui/settings/base";

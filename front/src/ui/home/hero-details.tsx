@@ -108,12 +108,14 @@ export const HeroTitle = ({
 	name,
 	logo,
 	logoClassName,
+	logoPosition = "left bottom",
 	nameClassName,
 	textClassName,
 }: {
 	name: string;
 	logo: KImage | null;
 	logoClassName: string;
+	logoPosition?: ComponentProps<typeof Image>["contentPosition"];
 	nameClassName: string;
 	textClassName: string;
 }) => {
@@ -156,7 +158,7 @@ export const HeroTitle = ({
 						quality="medium"
 						alt={name}
 						contentFit="contain"
-						contentPosition="left bottom"
+						contentPosition={logoPosition}
 						placeholder={null}
 						onLoad={(e) => {
 							setRatio(e.source.height / e.source.width);
@@ -177,6 +179,8 @@ export const HeroTitle = ({
 				}}
 			>
 				<P
+					role="heading"
+					aria-level={1}
 					numberOfLines={2}
 					className={cn(
 						"font-headers font-bold text-slate-50 dark:text-slate-50",

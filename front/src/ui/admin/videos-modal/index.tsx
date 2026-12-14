@@ -8,9 +8,9 @@ import {
 } from "~/data";
 import { type Entry, type Episode, Video } from "~/models";
 import { Modal, rem } from "~/primitives";
+import { Header } from "~/ui/details/hero";
 import { EmptyView } from "~/ui/empty-view";
 import { useQueryState } from "~/utils";
-import { Header } from "../../details/header";
 import { AddVideoFooter, VideoListHeader } from "./headers";
 import { PathItem } from "./path-item";
 
