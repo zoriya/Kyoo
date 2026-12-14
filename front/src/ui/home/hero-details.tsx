@@ -1,18 +1,14 @@
 import type { TFunction } from "i18next";
-import { type ComponentProps, useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import Animated, {
-	css,
-	cubicBezier,
-	Easing,
-	Keyframe,
-} from "react-native-reanimated";
+import Animated, { css, cubicBezier } from "react-native-reanimated";
 import { entryDisplayNumber } from "~/components/entries";
 import type { Entry, KImage, Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { Icon, Image, P } from "~/primitives";
 import { useIsImageReady } from "~/primitives/image/ready";
 import { cn, getDisplayDate } from "~/utils";
+import { Leaving } from "../tv-hero";
 
 export type HeroItem = {
 	id: string;
@@ -24,14 +20,6 @@ export type HeroItem = {
 	description: string | null;
 };
 
-export const textOut = new Keyframe({
-	0: { opacity: 1, transform: [{ translateY: 0 }] },
-	100: {
-		opacity: 0,
-		transform: [{ translateY: -6 }],
-		easing: Easing.bezier(0.42, 0, 1, 1),
-	},
-}).duration(140);
 // css animations instead of entering keyframes: their opacity/transform are
 // applied directly on the native view instead of committing the whole tree
 // on each frame
@@ -111,6 +99,7 @@ export const HeroTitle = ({
 	logoPosition = "left bottom",
 	nameClassName,
 	textClassName,
+	fill = false,
 }: {
 	name: string;
 	logo: KImage | null;
@@ -118,17 +107,19 @@ export const HeroTitle = ({
 	logoPosition?: ComponentProps<typeof Image>["contentPosition"];
 	nameClassName: string;
 	textClassName: string;
+	fill?: boolean;
 }) => {
 	const logoReady = useIsImageReady(logo);
 	const [status, setStatus] = useState<
 		"loading" | "late" | "loaded" | "failed"
 	>(logo ? "loading" : "failed");
+	const late = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => {
-		const timeout = setTimeout(
+		late.current = setTimeout(
 			() => setStatus((x) => (x === "loading" ? "late" : x)),
 			350,
 		);
-		return () => clearTimeout(timeout);
+		return () => clearTimeout(late.current);
 	}, []);
 	const [box, setBox] = useState<{ width: number; height: number }>();
 	const [ratio, setRatio] = useState<number>();
@@ -136,22 +127,22 @@ export const HeroTitle = ({
 
 	return (
 		<View
-			style={{
-				height:
-					status === "loaded" && box && ratio
-						? Math.min(box.height, box.width * ratio)
-						: nameHeight,
-			}}
+			className={cn(fill && "flex-1")}
+			style={
+				fill
+					? undefined
+					: {
+							height:
+								status === "loaded" && box && ratio
+									? Math.min(box.height, box.width * ratio)
+									: nameHeight,
+						}
+			}
 		>
 			{logo && logoReady && status !== "failed" && (
-				<Animated.View
-					onLayout={(e) => setBox(e.nativeEvent.layout)}
+				<View
+					onLayout={fill ? undefined : (e) => setBox(e.nativeEvent.layout)}
 					className={logoClassName}
-					style={{
-						opacity: status === "loaded" ? 1 : 0,
-						transitionProperty: "opacity",
-						transitionDuration: "240ms",
-					}}
 				>
 					<Image
 						src={logo}
@@ -160,17 +151,25 @@ export const HeroTitle = ({
 						contentFit="contain"
 						contentPosition={logoPosition}
 						placeholder={null}
+						transition={{ duration: 240, effect: "cross-dissolve" }}
 						onLoad={(e) => {
-							setRatio(e.source.height / e.source.width);
+							clearTimeout(late.current);
+							if (fill && status === "loading") return;
+							if (!fill) setRatio(e.source.height / e.source.width);
 							setStatus("loaded");
 						}}
-						onError={() => setStatus("failed")}
+						onError={() => {
+							clearTimeout(late.current);
+							setStatus("failed");
+						}}
 						className="h-full w-full rounded-none bg-transparent"
 					/>
-				</Animated.View>
+				</View>
 			)}
 			<Animated.View
-				onLayout={(e) => setNameHeight(e.nativeEvent.layout.height)}
+				onLayout={
+					fill ? undefined : (e) => setNameHeight(e.nativeEvent.layout.height)
+				}
 				className={nameClassName}
 				style={{
 					opacity: status === "late" || status === "failed" ? 1 : 0,
@@ -194,51 +193,57 @@ export const HeroTitle = ({
 	);
 };
 
-export const HeroDetails = (item: HeroItem) => (
-	<Animated.View
-		key={item.id}
-		exiting={textOut}
-		className="absolute top-12 left-10 w-150"
-	>
-		<Animated.View style={riseTitle} className="h-26 justify-end">
-			<HeroTitle
-				name={item.name}
-				logo={item.logo}
-				logoClassName="absolute bottom-0 left-0 h-26 w-95"
-				nameClassName="absolute inset-x-0 bottom-0"
-				textClassName="text-5xl"
-			/>
-		</Animated.View>
-		{item.subtitle && (
-			<Animated.View style={riseMeta}>
-				<P
-					numberOfLines={1}
-					className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
-				>
-					{item.subtitle}
-				</P>
-			</Animated.View>
-		)}
-		{item.tagline && (
-			<Animated.View style={riseTagline}>
-				<P
-					numberOfLines={1}
-					className="mt-1.5 text-slate-300 italic dark:text-slate-300"
-				>
-					{item.tagline}
-				</P>
-			</Animated.View>
-		)}
-		<Animated.View style={riseDescription}>
-			<P
-				numberOfLines={3}
-				className="mt-2 text-xl text-slate-300 dark:text-slate-300"
-			>
-				{item.description}
-			</P>
-		</Animated.View>
-	</Animated.View>
-);
+export const HeroDetails = (current: HeroItem) => {
+	return (
+		<Leaving
+			items={[{ key: current.id, item: current }]}
+			className="absolute top-12 left-10 w-150"
+		>
+			{(item) => (
+				<>
+					<Animated.View style={riseTitle} className="h-26 justify-end">
+						<HeroTitle
+							name={item.name}
+							logo={item.logo}
+							logoClassName="absolute bottom-0 left-0 h-26 w-95"
+							nameClassName="absolute inset-x-0 bottom-0"
+							textClassName="text-5xl"
+							fill
+						/>
+					</Animated.View>
+					{item.subtitle && (
+						<Animated.View style={riseMeta}>
+							<P
+								numberOfLines={1}
+								className="mt-3.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
+							>
+								{item.subtitle}
+							</P>
+						</Animated.View>
+					)}
+					{item.tagline && (
+						<Animated.View style={riseTagline}>
+							<P
+								numberOfLines={1}
+								className="mt-1.5 text-slate-300 italic dark:text-slate-300"
+							>
+								{item.tagline}
+							</P>
+						</Animated.View>
+					)}
+					<Animated.View style={riseDescription}>
+						<P
+							numberOfLines={3}
+							className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+						>
+							{item.description}
+						</P>
+					</Animated.View>
+				</>
+			)}
+		</Leaving>
+	);
+};
 
 export const showHero = (
 	show: Show,

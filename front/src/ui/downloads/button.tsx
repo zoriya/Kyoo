@@ -5,6 +5,7 @@ import ErrorIcon from "@material-symbols/svg-400/rounded/error.svg";
 import HourglassTop from "@material-symbols/svg-400/rounded/hourglass_top.svg";
 import PauseCircle from "@material-symbols/svg-400/rounded/pause_circle.svg";
 import VideoSettings from "@material-symbols/svg-400/rounded/video_settings.svg";
+import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
@@ -145,7 +146,7 @@ export const DownloadMenuItem = ({ slug }: { slug: string }) => {
 	return <Menu.Item label={label} icon={icon} onSelect={onPress} />;
 };
 
-export const DownloadedBadge = ({
+const DownloadedBadgeImpl = ({
 	videoIds,
 	showId,
 	className,
@@ -172,4 +173,11 @@ export const DownloadedBadge = ({
 			<Icon icon={DownloadDone} className="h-4 w-4 fill-slate-200" />
 		</View>
 	);
+};
+
+export const DownloadedBadge = (
+	props: ComponentProps<typeof DownloadedBadgeImpl>,
+) => {
+	if (!canDownload) return null;
+	return <DownloadedBadgeImpl {...props} />;
 };

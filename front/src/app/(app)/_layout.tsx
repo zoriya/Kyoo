@@ -23,8 +23,10 @@ export default function Layout() {
 			<Stack
 				screenOptions={{
 					headerShown: !Platform.isTV,
-					headerTitle: () => <NavbarLeft />,
-					headerRight: () => <NavbarRight />,
+					...(!Platform.isTV && {
+						headerTitle: () => <NavbarLeft />,
+						headerRight: () => <NavbarRight />,
+					}),
 					contentStyle: {
 						paddingLeft: insets.left,
 						paddingRight: insets.right,

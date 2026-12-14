@@ -27,10 +27,9 @@ import {
 	riseMeta,
 	riseTagline,
 	riseTitle,
-	textOut,
 } from "~/ui/home/hero-details";
 import { useSetting } from "~/ui/settings/base";
-import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
+import { fadeHeight, Leaving, TvHero, useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
 import { Header } from "./hero";
 
@@ -71,97 +70,105 @@ export const detailsHero = (
 	};
 };
 
-const DetailsHeroItem = (item: DetailsItem) => (
-	<>
-		{item.brand && (
-			<Animated.View
+const DetailsHeroItem = (current: DetailsItem) => {
+	return (
+		<>
+			<Leaving
+				items={current.brand ? [{ key: "brand", item: current.brand }] : []}
 				style={riseTitle}
-				exiting={textOut}
 				className="absolute top-12 left-10 h-18 w-75"
 			>
-				<HeroTitle
-					name={item.brand.name}
-					logo={item.brand.logo}
-					logoClassName="absolute bottom-0 left-0 h-18 w-75"
-					nameClassName="absolute inset-x-0 bottom-0"
-					textClassName="text-3xl"
-				/>
-			</Animated.View>
-		)}
-		<Animated.View
-			key={item.id}
-			exiting={textOut}
-			className={cn("absolute left-10 w-150", item.brand ? "top-34" : "top-12")}
-		>
-			{item.chip && (
-				<Animated.View style={riseTitle}>
-					<HeroChip icon={VideoLibrary} text={item.chip} />
-				</Animated.View>
-			)}
-			{item.eyebrow && (
-				<Animated.View style={riseTitle}>
-					<P className="font-headers text-xs font-semibold tracking-widest text-slate-300 uppercase dark:text-slate-300">
-						{item.eyebrow}
-					</P>
-				</Animated.View>
-			)}
-			{item.name && (
-				<Animated.View
-					style={riseTitle}
-					className={item.brand ? "mt-1" : "h-26 justify-end"}
-				>
-					{item.brand ? (
-						<P
-							numberOfLines={1}
-							className="font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
-						>
-							{item.name}
-						</P>
-					) : (
-						<HeroTitle
-							name={item.name}
-							logo={item.logo}
-							logoClassName="absolute bottom-0 left-0 h-26 w-95"
-							nameClassName="absolute inset-x-0 bottom-0"
-							textClassName="text-5xl"
-						/>
-					)}
-				</Animated.View>
-			)}
-			{item.subtitle && (
-				<Animated.View style={riseMeta}>
-					<P
-						numberOfLines={1}
-						className={cn(
-							"font-headers text-lg font-semibold text-slate-100 dark:text-slate-100",
-							!item.brand ? "mt-3.5" : item.name && "mt-1.5",
+				{(brand) => (
+					<HeroTitle
+						name={brand.name}
+						logo={brand.logo}
+						logoClassName="absolute bottom-0 left-0 h-18 w-75"
+						nameClassName="absolute inset-x-0 bottom-0"
+						textClassName="text-3xl"
+					/>
+				)}
+			</Leaving>
+			<Leaving
+				items={[{ key: current.id, item: current }]}
+				className={(item) =>
+					cn("absolute left-10 w-150", item.brand ? "top-34" : "top-12")
+				}
+			>
+				{(item) => (
+					<>
+						{item.chip && (
+							<Animated.View style={riseTitle}>
+								<HeroChip icon={VideoLibrary} text={item.chip} />
+							</Animated.View>
 						)}
-					>
-						{item.subtitle}
-					</P>
-				</Animated.View>
-			)}
-			{item.tagline && (
-				<Animated.View style={riseTagline}>
-					<P
-						numberOfLines={1}
-						className="mt-1.5 text-slate-300 italic dark:text-slate-300"
-					>
-						{item.tagline}
-					</P>
-				</Animated.View>
-			)}
-			<Animated.View style={riseDescription}>
-				<P
-					numberOfLines={item.brand || item.chip ? 2 : 3}
-					className="mt-2 text-xl text-slate-300 dark:text-slate-300"
-				>
-					{item.description}
-				</P>
-			</Animated.View>
-		</Animated.View>
-	</>
-);
+						{item.eyebrow && (
+							<Animated.View style={riseTitle}>
+								<P className="font-headers text-xs font-semibold tracking-widest text-slate-300 uppercase dark:text-slate-300">
+									{item.eyebrow}
+								</P>
+							</Animated.View>
+						)}
+						{item.name && (
+							<Animated.View
+								style={riseTitle}
+								className={item.brand ? "mt-1" : "h-26 justify-end"}
+							>
+								{item.brand ? (
+									<P
+										numberOfLines={1}
+										className="font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
+									>
+										{item.name}
+									</P>
+								) : (
+									<HeroTitle
+										name={item.name}
+										logo={item.logo}
+										logoClassName="absolute bottom-0 left-0 h-26 w-95"
+										nameClassName="absolute inset-x-0 bottom-0"
+										textClassName="text-5xl"
+										fill
+									/>
+								)}
+							</Animated.View>
+						)}
+						{item.subtitle && (
+							<Animated.View style={riseMeta}>
+								<P
+									numberOfLines={1}
+									className={cn(
+										"font-headers text-lg font-semibold text-slate-100 dark:text-slate-100",
+										!item.brand ? "mt-3.5" : item.name && "mt-1.5",
+									)}
+								>
+									{item.subtitle}
+								</P>
+							</Animated.View>
+						)}
+						{item.tagline && (
+							<Animated.View style={riseTagline}>
+								<P
+									numberOfLines={1}
+									className="mt-1.5 text-slate-300 italic dark:text-slate-300"
+								>
+									{item.tagline}
+								</P>
+							</Animated.View>
+						)}
+						<Animated.View style={riseDescription}>
+							<P
+								numberOfLines={item.brand || item.chip ? 2 : 3}
+								className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+							>
+								{item.description}
+							</P>
+						</Animated.View>
+					</>
+				)}
+			</Leaving>
+		</>
+	);
+};
 
 const Meta = ({ show }: { show: Show }) => {
 	const { t } = useTranslation();

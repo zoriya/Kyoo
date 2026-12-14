@@ -16,10 +16,9 @@ import {
 	riseDescription,
 	riseMeta,
 	riseTitle,
-	textOut,
 } from "~/ui/home/hero-details";
 import { useSetting } from "~/ui/settings/base";
-import { fadeHeight, TvHero, useSetHero } from "~/ui/tv-hero";
+import { fadeHeight, Leaving, TvHero, useSetHero } from "~/ui/tv-hero";
 import { useQueryState } from "~/utils";
 import { StaffHeader } from "./header";
 
@@ -30,69 +29,72 @@ type StaffItem = {
 	role: (DetailsItem & { as: string; face: KImage | null }) | null;
 };
 
-const StaffHeroItem = ({ person, role, id }: StaffItem) => (
-	<>
-		<View className="absolute top-10 left-10 h-14 w-150 flex-row items-center">
-			{person.image ? (
-				<Image
-					src={person.image}
-					quality="low"
-					alt=""
-					contentPosition={{ top: "20%", left: "50%" }}
-					className="mr-3.5 h-14 w-14 rounded-full"
-				/>
-			) : (
-				<View className="mr-3.5 h-14 w-14 items-center justify-center rounded-full bg-slate-50/15">
-					<Icon icon={Person} className="fill-slate-50 dark:fill-slate-50" />
-				</View>
-			)}
-			<P
-				numberOfLines={1}
-				className="flex-1 font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
-			>
-				{person.name}
-			</P>
-		</View>
-		{role && (
-			<Animated.View
-				key={id}
-				exiting={textOut}
+const StaffHeroItem = ({ person, role, id }: StaffItem) => {
+	return (
+		<>
+			<View className="absolute top-10 left-10 h-14 w-150 flex-row items-center">
+				{person.image ? (
+					<Image
+						src={person.image}
+						quality="low"
+						alt=""
+						contentPosition={{ top: "20%", left: "50%" }}
+						className="mr-3.5 h-14 w-14 rounded-full"
+					/>
+				) : (
+					<View className="mr-3.5 h-14 w-14 items-center justify-center rounded-full bg-slate-50/15">
+						<Icon icon={Person} className="fill-slate-50 dark:fill-slate-50" />
+					</View>
+				)}
+				<P
+					numberOfLines={1}
+					className="flex-1 font-headers text-3xl font-bold text-slate-50 dark:text-slate-50"
+				>
+					{person.name}
+				</P>
+			</View>
+			<Leaving
+				items={role ? [{ key: id, item: role }] : []}
 				className="absolute top-28 left-10 w-150"
 			>
-				<Animated.View style={riseTitle}>
-					<HeroChip image={role.face} text={role.as} />
-				</Animated.View>
-				<Animated.View style={riseTitle} className="h-18 justify-end">
-					<HeroTitle
-						name={role.name}
-						logo={role.logo}
-						logoClassName="absolute bottom-0 left-0 h-18 w-75"
-						nameClassName="absolute inset-x-0 bottom-0"
-						textClassName="text-3xl"
-					/>
-				</Animated.View>
-				{role.subtitle && (
-					<Animated.View style={riseMeta}>
-						<P
-							numberOfLines={1}
-							className="mt-1.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
-						>
-							{role.subtitle}
-						</P>
-					</Animated.View>
+				{(role) => (
+					<>
+						<Animated.View style={riseTitle}>
+							<HeroChip image={role.face} text={role.as} />
+						</Animated.View>
+						<Animated.View style={riseTitle} className="h-18 justify-end">
+							<HeroTitle
+								name={role.name}
+								logo={role.logo}
+								logoClassName="absolute bottom-0 left-0 h-18 w-75"
+								nameClassName="absolute inset-x-0 bottom-0"
+								textClassName="text-3xl"
+							/>
+						</Animated.View>
+						{role.subtitle && (
+							<Animated.View style={riseMeta}>
+								<P
+									numberOfLines={1}
+									className="mt-1.5 font-headers text-lg font-semibold text-slate-100 dark:text-slate-100"
+								>
+									{role.subtitle}
+								</P>
+							</Animated.View>
+						)}
+						<Animated.View style={riseDescription}>
+							<P
+								numberOfLines={2}
+								className="mt-2 text-xl text-slate-300 dark:text-slate-300"
+							>
+								{role.description}
+							</P>
+						</Animated.View>
+					</>
 				)}
-				<Animated.View style={riseDescription}>
-					<P
-						numberOfLines={2}
-						className="mt-2 text-xl text-slate-300 dark:text-slate-300"
-					>
-						{role.description}
-					</P>
-				</Animated.View>
-			</Animated.View>
-		)}
-	</>
-);
+			</Leaving>
+		</>
+	);
+};
 
 const PersonHeader = ({ staff, item }: { staff: Staff; item: StaffItem }) => {
 	const { t } = useTranslation();

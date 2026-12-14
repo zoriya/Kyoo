@@ -65,6 +65,6 @@ GenreGrid.query = (genre: Genre): QueryIdentifier<Show> => ({
 		filter: `genres has ${genre}`,
 		sort: "random",
 		// Limit the initial numbers of items
-		limit: 10,
+		limit: Platform.isTV ? 20 : 10,
 	},
 });
