@@ -139,8 +139,10 @@ export const seedSerie = async (
 		show,
 		seasons.map((s) => ({
 			...s,
-			entriesCount: entries.filter(
-				(x) => x.kind === "episode" && x.seasonNumber === s.seasonNumber,
+			entriesCount: entries.filter((x) =>
+				x.kind === "episode"
+					? x.seasonNumber === s.seasonNumber
+					: s.seasonNumber === 0,
 			).length,
 		})),
 	);

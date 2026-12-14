@@ -1,7 +1,7 @@
-import { and, eq, type SQL, sql, desc as sqlDesc } from "drizzle-orm";
+import { and, eq, min, type SQL, sql, desc as sqlDesc } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { db } from "~/db";
-import { seasons, seasonTranslations, shows } from "~/db/schema";
+import { entries, seasons, seasonTranslations, shows } from "~/db/schema";
 import { getColumns, sqlarr } from "~/db/utils";
 import { KError } from "~/models/error";
 import { madeInAbyss } from "~/models/examples";
@@ -30,7 +30,15 @@ const seasonFilters: FilterDef = {
 
 const seasonSort = Sort(
 	{
-		seasonNumber: seasons.seasonNumber,
+		// specials (season 0) come after every other season
+		seasonNumber: [
+			{
+				sql: sql`(${seasons.seasonNumber} = 0)`,
+				isNullable: false,
+				accessor: (x) => x.seasonNumber === 0,
+			},
+			seasons.seasonNumber,
+		],
 		startAir: seasons.startAir,
 		endAir: seasons.endAir,
 		entriesCount: seasons.entriesCount,
@@ -83,6 +91,15 @@ export async function getSeasons({
 		.select({
 			...getColumns(seasons),
 			...transCol,
+			startOrder: sql<number | null>`(${db
+				.select({ start: min(entries.order) })
+				.from(entries)
+				.where(
+					and(
+						eq(entries.showPk, seasons.showPk),
+						eq(entries.seasonNumber, seasons.seasonNumber),
+					),
+				)})`,
 			__similarity: query
 				? sql`word_similarity(${query}::text, ${transQ.name})`.as(
 						"__similarity",

@@ -102,6 +102,7 @@ export const getEntries = async (
 		sort?: string | string[];
 		query?: string;
 		langs?: string;
+		includeSeasons?: boolean;
 	},
 ) => {
 	const resp = await handlers.handle(

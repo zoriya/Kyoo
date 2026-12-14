@@ -59,12 +59,28 @@ export const insertEntries = record(
 	) => {
 		if (!items.length) return [];
 
+		const episodes = items
+			.filter(
+				(x): x is Extract<SeedEntry, { kind: "episode" }> =>
+					x.kind === "episode" && x.seasonNumber > 0,
+			)
+			.sort((a, b) => a.order - b.order);
+
 		const retEntries = await db.transaction(async (tx) => {
 			const imgQueue: ImageTask[] = [];
 			const vals: EntryI[] = items.map((seed) => {
 				const { translations, videos, video, ...entry } = seed;
 				return {
 					...entry,
+					seasonNumber:
+						entry.kind === "episode"
+							? entry.seasonNumber
+							: entry.kind === "movie" || entry.kind === "special"
+								? (
+										episodes.findLast((x) => x.order <= entry.order) ??
+										episodes[0]
+									)?.seasonNumber
+								: undefined,
 					content: entry.kind !== "extra" ? entry.content : "story",
 					showPk: show.pk,
 					slug: generateSlug(show.slug, seed),

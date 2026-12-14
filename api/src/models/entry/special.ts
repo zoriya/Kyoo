@@ -37,6 +37,9 @@ export const Special = t.Composite([
 	EntryTranslation(),
 	BaseSpecial,
 	t.Object({
+		seasonNumber: t.Nullable(
+			t.Integer({ description: "The season this special is played in." }),
+		),
 		videos: t.Optional(t.Array(EmbeddedVideo)),
 		progress: Progress,
 	}),

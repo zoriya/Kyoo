@@ -2,7 +2,7 @@ import type { Column, SQL, SQLWrapper } from "drizzle-orm";
 import { t } from "elysia";
 import { KErrorT } from "~/models/error";
 import { comment } from "~/utils";
-import { expression } from "./parser";
+import { expression, type Operator } from "./parser";
 import { toDrizzle } from "./to-sql";
 
 export type FilterDef = {
@@ -11,6 +11,8 @@ export type FilterDef = {
 				column: Column | SQLWrapper | ((param: string) => Column | SQLWrapper);
 				type: "int" | "float" | "date" | "string" | "bool";
 				isArray?: boolean;
+				// replace the generated sql for some operator/value pairs
+				override?: (operator: Operator, value: unknown) => SQL | undefined;
 		  }
 		| {
 				column: Column | SQL;

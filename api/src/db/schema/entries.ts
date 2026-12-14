@@ -9,7 +9,7 @@ import {
 	real,
 	text,
 	timestamp,
-	unique,
+	uniqueIndex,
 	uuid,
 	varchar,
 } from "drizzle-orm/pg-core";
@@ -88,7 +88,10 @@ export const entries = schema.table(
 		availableSince: timestamp({ withTimezone: true, precision: 3 }),
 	},
 	(t) => [
-		unique().on(t.showPk, t.seasonNumber, t.episodeNumber),
+		// movies & specials also have the season they are played in
+		uniqueIndex("entry_episode_number")
+			.on(t.showPk, t.seasonNumber, t.episodeNumber)
+			.where(sql`${t.kind} = 'episode'`),
 		check("order_positive", sql`${t.order} >= 0`),
 
 		index("entry_kind").using("hash", t.kind),
