@@ -18,7 +18,6 @@
 		"trailer": "예고편 재생",
 		"studios": "스튜디오",
 		"genre": "장르",
-		"genre-none": "장르 없음",
 		"staff": "제작진",
 		"staff-none": "제작진 알 수 없음",
 		"noOverview": "개요가 없습니다",
@@ -27,7 +26,6 @@
 		"tags": "태그",
 		"links": "링크",
 		"jumpToSeason": "시즌 선택",
-		"partOf": "이 컬렉션에 포함되어 있습니다:",
 		"watchlistAdd": "관심 목록에 추가하세요",
 		"watchlistEdit": "시청 상태 변경",
 		"watchlistRemove": "시청하지 않음으로 표시",
@@ -57,7 +55,6 @@
 			"crew": "제작진",
 			"other": "기타"
 		},
-		"tags-none": "태그가 없습니다",
 		"multiVideos": "여러 영상 파일이 있습니다"
 	},
 	"browse": {

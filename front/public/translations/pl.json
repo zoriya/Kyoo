@@ -17,7 +17,6 @@
 		"play": "Odtwórz",
 		"trailer": "Odtwórz zwiastun",
 		"episode-none": "Brak odcinków w tym sezonie",
-		"genre-none": "Nie przypisane",
 		"staff-none": "Obsada jest nieznana",
 		"watchlistMark": {
 			"planned": "Oznacz jako zaplanowane",
@@ -35,7 +34,6 @@
 		"tags": "Tagi",
 		"links": "Linki",
 		"jumpToSeason": "Idź do sezonu",
-		"partOf": "Część",
 		"watchlistAdd": "Dodaj do listy obserwowanych",
 		"watchlistEdit": "Edytuj status obserwowanych",
 		"watchlistRemove": "Oznacz jako nie oglądane",
