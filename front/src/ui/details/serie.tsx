@@ -228,7 +228,8 @@ SerieDetails.query = (
 		query: query || undefined,
 		filter: [
 			!query && `seasonNumber eq ${season}`,
-			"(kind eq episode or isAvailable eq true or content eq story)",
+			(query || season !== 0) &&
+				"(kind eq episode or isAvailable eq true or content eq story)",
 		]
 			.filter((x) => x)
 			.join(" and "),

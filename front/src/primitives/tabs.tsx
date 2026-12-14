@@ -1,9 +1,10 @@
 import ChevronLeft from "@material-symbols/svg-400/rounded/chevron_left.svg";
 import ChevronRight from "@material-symbols/svg-400/rounded/chevron_right.svg";
 import { type ComponentRef, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View, type ViewInstance } from "react-native";
 import type { Falsy } from "~/utils";
 import { cn } from "~/utils";
+import { FocusGroup } from "./focus";
 import { Icon, IconButton, type Icon as IconType } from "./icons";
 import { PressableFeedback } from "./links";
 import { P } from "./text";
@@ -13,6 +14,7 @@ export const Tabs = <T,>({
 	value,
 	setValue,
 	className,
+	tabClassName,
 	disabled,
 	...props
 }: {
@@ -28,6 +30,7 @@ export const Tabs = <T,>({
 	value: T | undefined;
 	setValue: (value: T) => void;
 	className?: string;
+	tabClassName?: string;
 	disabled?: boolean;
 }) => {
 	const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -35,9 +38,17 @@ export const Tabs = <T,>({
 	const [offset, setOffset] = useState(0);
 	const [width, setWidth] = useState(0);
 	const [contentWidth, setContentWidth] = useState(0);
+	const [selected, setSelected] = useState<ViewInstance | null>(null);
 
 	return (
-		<View className={cn("shrink", className)} {...props}>
+		<FocusGroup
+			// entering the tabs with a remote lands on the selected one
+			destinations={selected ? [selected] : []}
+			trapFocusLeft
+			trapFocusRight
+			className={cn("shrink", className)}
+			{...props}
+		>
 			<ScrollView
 				ref={scroll}
 				horizontal
@@ -54,12 +65,14 @@ export const Tabs = <T,>({
 						x && (
 							<PressableFeedback
 								key={`${x.value}`}
+								ref={x.value === value ? setSelected : undefined}
 								role="tab"
 								aria-selected={x.value === value}
 								disabled={disabled}
 								onPress={() => setValue(x.value)}
 								className={cn(
-									"h-9 flex-row items-center gap-2 rounded-full border px-3.5 outline-0",
+									"h-9 flex-row items-center gap-2 overflow-hidden rounded-full border px-3.5 outline-0",
+									tabClassName,
 									x.value === value
 										? "border-accent bg-accent"
 										: "border-outline highlighted:bg-slate-500/15",
@@ -102,7 +115,7 @@ export const Tabs = <T,>({
 						),
 				)}
 			</ScrollView>
-			{offset > 1 && (
+			{!Platform.isTV && offset > 1 && (
 				<View className="absolute inset-y-0 left-0 justify-center bg-linear-to-r from-background from-60% to-transparent pr-6">
 					<IconButton
 						icon={ChevronLeft}
@@ -116,7 +129,7 @@ export const Tabs = <T,>({
 					/>
 				</View>
 			)}
-			{offset + width < contentWidth - 1 && (
+			{!Platform.isTV && offset + width < contentWidth - 1 && (
 				<View className="absolute inset-y-0 right-0 justify-center bg-linear-to-l from-background from-60% to-transparent pl-6">
 					<IconButton
 						icon={ChevronRight}
@@ -130,6 +143,6 @@ export const Tabs = <T,>({
 					/>
 				</View>
 			)}
-		</View>
+		</FocusGroup>
 	);
 };
