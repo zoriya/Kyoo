@@ -98,6 +98,8 @@ export const InfiniteView = <Data, Type extends string = string>({
 	style?: LegendListProps["style"];
 	contentContainerClassName?: string;
 	contentContainerStyle?: ViewStyle;
+	onStartReached?: LegendListProps["onStartReached"];
+	maintainVisibleContentPosition?: LegendListProps["maintainVisibleContentPosition"];
 	onScroll?: LegendListProps["onScroll"];
 	scrollEventThrottle?: LegendListProps["scrollEventThrottle"];
 	columnWrapperStyle?: Omit<ViewStyle, "gap" | "rowGap" | "columnGap">;

@@ -153,7 +153,7 @@ SeasonHeader.query = (slug: string): QueryIdentifier<Season> => ({
 	infinite: true,
 });
 
-const EntryOrSeason = Object.assign(
+export const EntryOrSeason = Object.assign(
 	new Union({ ...Entry.schema, season: Season }, "kind"),
 	{
 		parser: z.discriminatedUnion("kind", [
@@ -164,7 +164,7 @@ const EntryOrSeason = Object.assign(
 		]),
 	},
 );
-type EntryOrSeason = Entry | Season;
+export type EntryOrSeason = Entry | Season;
 
 export const EntryList = ({
 	slug,

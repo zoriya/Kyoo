@@ -1,5 +1,15 @@
+import type { LegendListRef } from "@legendapp/list/react-native";
 import type { TFunction } from "i18next";
-import { createContext, Suspense, useContext, useState } from "react";
+import {
+	createContext,
+	type Ref,
+	Suspense,
+	useContext,
+	useImperativeHandle,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
 	ScrollView,
@@ -14,7 +24,12 @@ import {
 	type EntrySelectEntry,
 } from "~/components/entries/select";
 import { ItemGrid } from "~/components/items";
-import { InfiniteView, useInfiniteFetch } from "~/data";
+import {
+	InfiniteView,
+	type QueryIdentifier,
+	useInfiniteDLE,
+	useInfiniteFetch,
+} from "~/data";
 import type { Entry, Season, Serie } from "~/models";
 import {
 	Button,
@@ -27,7 +42,7 @@ import {
 import { useSetting } from "~/ui/settings/base";
 import { useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime } from "~/utils";
-import { EntryList, SeasonHeader } from "./season";
+import { EntryOrSeason, SeasonHeader } from "./season";
 import { type DetailsItem, detailsHero } from "./tv";
 
 const cardWidth = rem(72);
@@ -113,10 +128,12 @@ const SeasonMarker = ({ season, width }: { season: Season; width: number }) => {
 
 const EntriesRow = ({
 	serie,
+	ref,
 	initialRef,
 	onEntryFocus,
 }: {
 	serie: Serie;
+	ref: Ref<{ jump: (season: Season) => void }>;
 	initialRef: (v: ViewInstance | null) => void;
 	onEntryFocus: (
 		entry: Entry,
@@ -126,14 +143,23 @@ const EntriesRow = ({
 }) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
-	const source = useInfiniteFetch(EntryList.query(serie.slug, 0, undefined));
+	const list = useRef<LegendListRef>(null);
+	const [pivot, setPivot] = useState(
+		(serie.nextEntry ?? serie.firstEntry)?.order,
+	);
+	const after = useInfiniteDLE(EntriesRow.query(serie.slug, pivot, false));
+	const before = useInfiniteDLE(EntriesRow.query(serie.slug, pivot, true));
+	const items = useMemo(
+		() => [...before.items].reverse().concat(after.items),
+		[before.items, after.items],
+	);
 
 	const { gap } = useBreakpointMap(ItemGrid.layout);
 	const { width } = useWindowDimensions();
 	const pinned = gap + rem(8);
 	// a season too short to fill the row has a wider marker after it
 	const widthOf = (i: number) => {
-		const previous = source.items.findLastIndex(
+		const previous = items.findLastIndex(
 			(x, j) => j < i && x.kind === "season",
 		);
 		const cards = i - previous - 1;
@@ -146,19 +172,15 @@ const EntriesRow = ({
 	// a focused card is pinned to the left, but the last ones of a season stop
 	// once the next season's marker reaches the right of the row
 	const snapOf = (i: number) => {
-		const marker = source.items.findIndex(
-			(x, j) => j > i && x.kind === "season",
-		);
-		if (marker === -1 && source.hasNextPage) return pinned;
-		const remaining = (marker === -1 ? source.items.length : marker) - i;
+		const marker = items.findIndex((x, j) => j > i && x.kind === "season");
+		if (marker === -1 && after.hasNextPage) return pinned;
+		const remaining = (marker === -1 ? items.length : marker) - i;
 		const span =
 			remaining * cardWidth +
 			(remaining - 1) * gap +
 			(marker === -1 ? 0 : gap + widthOf(marker));
 		// a last season too short to fill the row starts on the left too
-		const first = source.items.findLastIndex(
-			(x, j) => j < i && x.kind === "season",
-		);
+		const first = items.findLastIndex((x, j) => j < i && x.kind === "season");
 		return Math.max(
 			pinned,
 			Math.min(
@@ -168,20 +190,64 @@ const EntriesRow = ({
 		);
 	};
 
-	const initial = serie.nextEntry ?? serie.firstEntry;
-	const next = initial
-		? source.items.findIndex((x) => x.id === initial.id)
-		: -1;
 	const [picking, setPicking] = useState<EntrySelectEntry | null>(null);
+	const [jumped, setJumped] = useState<number>();
+	const focusId = items.find(
+		(x, i) =>
+			x.kind !== "season" &&
+			(jumped === undefined
+				? i >= before.items.length
+				: x.seasonNumber === jumped),
+	)?.id;
 
+	useImperativeHandle(ref, () => ({
+		jump: (season) => {
+			setJumped(season.seasonNumber);
+			const target = items.findIndex(
+				(x) => x.seasonNumber === season.seasonNumber,
+			);
+			if (target > 0 || (target === 0 && !before.hasNextPage)) {
+				list.current?.scrollToIndex({
+					index: target,
+					viewOffset: snapOf(target),
+					animated: true,
+				});
+			} else if (season.startOrder != null) {
+				setPivot(season.startOrder);
+			}
+		},
+	}));
+
+	if (
+		(after.isFetching && !after.items.length) ||
+		(before.isFetching && !before.items.length)
+	)
+		return <RowLoader />;
+
+	const start = before.items.length;
 	return (
 		<>
 			<InfiniteView
+				key={pivot}
+				ref={list}
 				rememberFocus={false}
-				source={source}
+				source={{
+					items,
+					hasNextPage: after.hasNextPage,
+					fetchNextPage: after.fetchNextPage,
+					isFetching: after.isFetching,
+					refetch: () => Promise.all([before.refetch(), after.refetch()]),
+					isRefetching: before.isRefetching || after.isRefetching,
+				}}
+				onStartReached={
+					before.hasNextPage && !before.isFetching
+						? () => before.fetchNextPage()
+						: undefined
+				}
+				maintainVisibleContentPosition={{ data: true }}
 				layout={{ ...ItemGrid.layout, size: cardWidth, layout: "horizontal" }}
 				initialScrollIndex={
-					next > 0 ? { index: next, viewOffset: snapOf(next) } : undefined
+					start > 0 ? { index: start, viewOffset: snapOf(start) } : undefined
 				}
 				snapToAlignment="item"
 				scrollAnimationDuration={300}
@@ -200,7 +266,7 @@ const EntriesRow = ({
 						) : (
 							<EntryBox
 								{...entryMap(item, preferOriginal)}
-								ref={item.id === initial?.id ? initialRef : undefined}
+								ref={item.id === focusId ? initialRef : undefined}
 								name={
 									item.kind === "movie"
 										? item.name
@@ -213,13 +279,10 @@ const EntriesRow = ({
 									.filter((x) => x)
 									.join(" · ")}
 								onFocus={(e) => {
-									const marker = source.items
-										.slice(0, i)
-										.findLast((x) => x.kind === "season");
 									onEntryFocus(
 										item,
 										e.currentTarget as ViewInstance,
-										marker?.kind === "season" ? marker.seasonNumber : undefined,
+										item.seasonNumber ?? undefined,
 									);
 								}}
 								onSelectVideos={(download) =>
@@ -245,6 +308,27 @@ const EntriesRow = ({
 	);
 };
 
+EntriesRow.query = (
+	slug: string,
+	pivot: number | undefined,
+	before: boolean,
+): QueryIdentifier<EntryOrSeason> => ({
+	schema: EntryOrSeason,
+	path: ["api", "series", slug, "entries"],
+	params: {
+		filter: [
+			pivot !== undefined && `order ${before ? "lt" : "ge"} ${pivot}`,
+			"(kind eq episode or isAvailable eq true or content eq story)",
+		]
+			.filter((x) => x)
+			.join(" and "),
+		sort: before ? "-order" : "order",
+		includeSeasons: true,
+	},
+	infinite: true,
+	enabled: !before || pivot !== undefined,
+});
+
 const RowLoader = () => (
 	<View className="flex-row gap-4 py-3" style={{ paddingLeft: rem(10) }}>
 		{[...Array(4)].map((_, i) => (
@@ -257,15 +341,20 @@ const SeasonTabs = ({
 	slug,
 	selected,
 	onFocus,
+	onPress,
 }: {
 	slug: string;
 	selected: number | undefined;
 	onFocus: (season: Season) => void;
+	onPress: (season: Season) => void;
 }) => {
 	const { t } = useTranslation();
 	const [selectedTab, setSelectedTab] = useState<ViewInstance | null>(null);
 	const { items } = useInfiniteFetch(SeasonHeader.query(slug));
-	const seasons = items.filter((x) => x.entriesCount > 0);
+	// specials are spread in the row, there's no place to jump to
+	const seasons = items.filter(
+		(x) => x.entriesCount > 0 && x.seasonNumber !== 0,
+	);
 	if (seasons.length <= 1) return null;
 
 	return (
@@ -296,6 +385,7 @@ const SeasonTabs = ({
 							</P>
 						}
 						onFocus={() => onFocus(x)}
+						onPress={() => onPress(x)}
 						className={cn(
 							"border-0 px-4 py-1.5 highlighted:scale-105",
 							x.seasonNumber === selected && "bg-slate-50/15",
@@ -323,9 +413,8 @@ export const SeasonsRow = ({ serie }: { serie: Serie }) => {
 	const show = detailsHero(serie, preferOriginal, t);
 
 	const next = serie.nextEntry ?? serie.firstEntry;
-	const [season, setSelected] = useState(
-		next?.kind === "episode" ? next.seasonNumber : undefined,
-	);
+	const [season, setSelected] = useState(next?.seasonNumber ?? undefined);
+	const row = useRef<{ jump: (season: Season) => void }>(null);
 	const [focused, setFocused] = useState<ViewInstance | null>(null);
 	const [initial, setInitial] = useState<ViewInstance | null>(null);
 	const target = focused ?? initial;
@@ -339,12 +428,19 @@ export const SeasonsRow = ({ serie }: { serie: Serie }) => {
 						slug={serie.slug}
 						selected={season}
 						onFocus={(season) => setHero(seasonHero(season, show, t))}
+						onPress={(season) => {
+							row.current?.jump(season);
+							setSelected(season.seasonNumber);
+							// going down lands on the season's first card
+							setFocused(null);
+						}}
 					/>
 				</Suspense>
 				<Suspense fallback={<RowLoader />}>
 					<FocusGroup destinations={target ? [target] : []}>
 						<EntriesRow
 							serie={serie}
+							ref={row}
 							initialRef={setInitial}
 							onEntryFocus={(entry, view, season) => {
 								setFocused(view);

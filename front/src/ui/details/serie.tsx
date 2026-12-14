@@ -226,7 +226,12 @@ SerieDetails.query = (
 	path: ["api", "series", slug, "entries"],
 	params: {
 		query: query || undefined,
-		filter: query ? undefined : `seasonNumber eq ${season}`,
+		filter: [
+			!query && `seasonNumber eq ${season}`,
+			"(kind eq episode or isAvailable eq true or content eq story)",
+		]
+			.filter((x) => x)
+			.join(" and "),
 		sort: "order",
 	},
 	infinite: true,
