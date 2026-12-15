@@ -477,7 +477,7 @@ const PlayerContent = ({
 					isOpen={entriesMenuOpen}
 					onClose={() => setEntriesMenuOpen(false)}
 					showSlug={data.show.slug}
-					season={entry?.kind === "episode" ? entry.seasonNumber : 0}
+					season={entry?.seasonNumber ?? 1}
 					currentEntrySlug={entry?.slug}
 					setStart={setStart}
 				/>

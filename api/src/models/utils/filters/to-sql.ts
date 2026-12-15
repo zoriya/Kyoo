@@ -107,6 +107,11 @@ export const toDrizzle = (expr: Expression, config: FilterDef): SQL => {
 				);
 			}
 
+			const override =
+				"override" in prop
+					? prop.override?.(expr.operator, expr.value.value)
+					: undefined;
+			if (override) return override;
 			if (prop.isArray) {
 				if (expr.operator !== "has" && expr.operator !== "eq") {
 					throw new KErrorT(

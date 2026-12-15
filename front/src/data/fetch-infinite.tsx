@@ -59,6 +59,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	Footer,
 	fetchMore = true,
 	rememberFocus = true,
+	trapFocusLeft = false,
 	contentContainerStyle,
 	columnWrapperStyle,
 	...props
@@ -94,10 +95,13 @@ export const InfiniteView = <Data, Type extends string = string>({
 	Footer?: ComponentType<{ children: ReactElement }> | ReactElement;
 	fetchMore?: boolean;
 	rememberFocus?: boolean;
+	trapFocusLeft?: boolean;
 	className?: string;
 	style?: LegendListProps["style"];
 	contentContainerClassName?: string;
 	contentContainerStyle?: ViewStyle;
+	onStartReached?: LegendListProps["onStartReached"];
+	maintainVisibleContentPosition?: LegendListProps["maintainVisibleContentPosition"];
 	onScroll?: LegendListProps["onScroll"];
 	scrollEventThrottle?: LegendListProps["scrollEventThrottle"];
 	columnWrapperStyle?: Omit<ViewStyle, "gap" | "rowGap" | "columnGap">;
@@ -182,7 +186,12 @@ export const InfiniteView = <Data, Type extends string = string>({
 	// decides is geometrically closest.
 	if (layout.layout === "horizontal")
 		return items?.length ? (
-			<FocusGroup autoFocus={rememberFocus} trapFocusRight focusable>
+			<FocusGroup
+				autoFocus={rememberFocus}
+				trapFocusLeft={trapFocusLeft}
+				trapFocusRight
+				focusable
+			>
 				{list}
 			</FocusGroup>
 		) : (

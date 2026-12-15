@@ -45,6 +45,9 @@ export const MovieEntry = t.Composite([
 	MovieEntryTranslation,
 	BaseMovieEntry,
 	t.Object({
+		seasonNumber: t.Nullable(
+			t.Integer({ description: "The season this movie is played in." }),
+		),
 		videos: t.Array(EmbeddedVideo),
 		progress: Progress,
 	}),

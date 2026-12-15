@@ -64,6 +64,7 @@ const episode = base.extend({
 
 const movieEntry = base.extend({
 	kind: z.literal("movie"),
+	seasonNumber: z.int().gte(0).nullish(),
 	tagline: z.string().nullable(),
 	poster: KImage.nullable(),
 	externalId: z.record(
@@ -89,6 +90,7 @@ const movieEntry = base.extend({
 
 const special = base.extend({
 	kind: z.literal("special"),
+	seasonNumber: z.int().gte(0).nullish(),
 	number: z.int(),
 	externalId: z.record(
 		z.string(),

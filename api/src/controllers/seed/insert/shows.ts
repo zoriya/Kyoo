@@ -3,6 +3,7 @@ import {
 	count,
 	eq,
 	exists,
+	inArray,
 	isNull,
 	ne,
 	notExists,
@@ -301,6 +302,18 @@ export async function updateAvailableCount(
 			}),
 		})
 		.where(eq(shows.pk, sql`any(${showPkQ})`));
+
+	// movies & specials are only counted in season 0 (specials), not the season they're played in
+	const inSeason = or(
+		and(
+			eq(entries.kind, "episode"),
+			eq(entries.seasonNumber, seasons.seasonNumber),
+		),
+		and(
+			eq(seasons.seasonNumber, 0),
+			inArray(entries.kind, ["movie", "special"]),
+		),
+	);
 	await tx
 		.update(seasons)
 		.set({
@@ -310,7 +323,7 @@ export async function updateAvailableCount(
 				.where(
 					and(
 						eq(entries.showPk, seasons.showPk),
-						eq(entries.seasonNumber, seasons.seasonNumber),
+						inSeason,
 						ne(entries.kind, "extra"),
 						exists(
 							db
@@ -327,7 +340,7 @@ export async function updateAvailableCount(
 					.where(
 						and(
 							eq(entries.showPk, seasons.showPk),
-							eq(entries.seasonNumber, seasons.seasonNumber),
+							inSeason,
 							ne(entries.kind, "extra"),
 						),
 					)}`,

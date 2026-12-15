@@ -197,6 +197,7 @@ export async function linkVideos(
 											entriesQ.episodeNumber,
 											sql`(j.entry->>'episode')::integer`,
 										),
+										eq(entriesQ.kind, "episode"),
 									),
 									and(
 										sql`j.entry ? 'order'`,

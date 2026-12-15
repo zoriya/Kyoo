@@ -1,5 +1,5 @@
 import { t } from "elysia";
-import type { Prettify } from "~/utils";
+import { comment, type Prettify } from "~/utils";
 import { bubbleImages, madeInAbyss, registerExamples } from "./examples";
 import { DbMetadata } from "./utils";
 import { SeasonId } from "./utils/external-id";
@@ -38,6 +38,11 @@ export const Season = t.Composite([
 		availableCount: t.Integer({
 			description: "The number of episodes that can be played right away",
 		}),
+		startOrder: t.Nullable(
+			t.Number({
+				description: "The order of the first entry of this season.",
+			}),
+		),
 	}),
 ]);
 export type Season = Prettify<typeof Season.static>;

@@ -5,6 +5,7 @@ import {
 	exists,
 	gt,
 	gte,
+	inArray,
 	isNotNull,
 	lte,
 	ne,
@@ -622,7 +623,12 @@ export const historyH = new Elysia({ tags: ["profiles"] })
 					and(
 						eq(shows.kind, "serie"),
 						isUuid(id) ? eq(shows.id, id) : eq(shows.slug, id),
-						eq(entries.seasonNumber, season),
+						season === 0
+							? or(
+									eq(entries.seasonNumber, 0),
+									inArray(entries.kind, ["movie", "special"]),
+								)
+							: eq(entries.seasonNumber, season),
 					),
 				);
 			if (items.length === 0) {

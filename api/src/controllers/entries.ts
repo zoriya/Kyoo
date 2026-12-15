@@ -1,4 +1,15 @@
-import { and, desc, eq, isNotNull, ne, type SQL, sql } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	inArray,
+	isNotNull,
+	ne,
+	not,
+	or,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { auth } from "~/auth";
 import { db } from "~/db";
@@ -77,7 +88,19 @@ export const entryFilters: FilterDef = {
 		type: "enum",
 		values: ["episode", "movie", "special"],
 	},
-	seasonNumber: { column: entries.seasonNumber, type: "int" },
+	seasonNumber: {
+		column: entries.seasonNumber,
+		type: "int",
+		// season 0 (specials) also holds every movie & special
+		override: (op, value) => {
+			if (value !== 0 || (op !== "eq" && op !== "ne")) return undefined;
+			const specials = or(
+				eq(entries.seasonNumber, 0),
+				inArray(entries.kind, ["movie", "special"]),
+			)!;
+			return op === "eq" ? specials : not(specials);
+		},
+	},
 	episodeNumber: { column: entries.episodeNumber, type: "int" },
 	number: { column: entries.episodeNumber, type: "int" },
 	order: { column: entries.order, type: "float" },
@@ -386,13 +409,12 @@ export const entriesH = new Elysia({ tags: ["series"] })
 				});
 				items = items.flatMap((ep) => {
 					if (ep.kind !== "episode" || ep.episodeNumber !== 1) return [ep];
-					return [
-						{
-							kind: "season",
-							...s.find((x) => x.seasonNumber === ep.seasonNumber)!,
-						},
-						ep,
-					];
+					const marker = {
+						kind: "season" as const,
+						...s.find((x) => x.seasonNumber === ep.seasonNumber)!,
+					};
+					// the marker should stay before the episode once a reversed page is flipped
+					return sort.sort[0]?.desc ? [ep, marker] : [marker, ep];
 				});
 			}
 

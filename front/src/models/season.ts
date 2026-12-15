@@ -12,6 +12,7 @@ const season = z.object({
 	description: z.string().nullable(),
 	entriesCount: z.int().gte(0),
 	availableCount: z.int().gte(0),
+	startOrder: z.number().nullish(),
 	startAir: zdate().nullable(),
 	endAir: zdate().nullable(),
 	externalId: z.record(

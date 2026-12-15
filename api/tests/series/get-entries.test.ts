@@ -54,6 +54,50 @@ describe("Get entries", () => {
 			part: madeInAbyssVideo.part,
 		});
 	});
+	it("Filter by season includes movies & specials", async () => {
+		const [resp, body] = await getEntries(madeInAbyss.slug, {
+			langs: "en",
+			filter: "seasonNumber eq 1",
+		});
+
+		expectStatus(resp, body).toBe(200);
+		expect(body.items.map((x: any) => x.slug)).toEqual([
+			"made-in-abyss-s1e13",
+			"made-in-abyss-sp3",
+			"made-in-abyss-dawn-of-the-deep-soul",
+		]);
+	});
+	it("Filter by season stops at the next season", async () => {
+		const [resp, body] = await getEntries(madeInAbyss.slug, {
+			langs: "en",
+			filter: "seasonNumber eq 2",
+		});
+
+		expectStatus(resp, body).toBe(200);
+		expect(body.items.map((x: any) => x.slug)).toEqual([
+			"made-in-abyss-s2e1",
+			"made-in-abyss-s2e2",
+			"made-in-abyss-s2e3",
+			"made-in-abyss-s2e4",
+		]);
+	});
+	it("Season markers stay before episodes in reversed order", async () => {
+		const [resp, body] = await getEntries(madeInAbyss.slug, {
+			langs: "en",
+			filter: "order lt 15",
+			sort: "-order",
+			includeSeasons: true,
+		});
+
+		expectStatus(resp, body).toBe(200);
+		expect(body.items.map((x: any) => x.slug)).toEqual([
+			"made-in-abyss-s2e1",
+			"made-in-abyss-s2",
+			"made-in-abyss-dawn-of-the-deep-soul",
+			"made-in-abyss-sp3",
+			"made-in-abyss-s1e13",
+		]);
+	});
 	it("Get new videos", async () => {
 		const [resp, body] = await getNews({ langs: "en" });
 
