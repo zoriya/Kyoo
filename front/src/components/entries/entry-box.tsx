@@ -1,4 +1,5 @@
 import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
+import CloudOff from "@material-symbols/svg-400/rounded/videocam_off.svg";
 import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -86,7 +87,6 @@ export const EntryBox = ({
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
 				"group w-87.5 items-center p-1 outline-0 tv:w-72",
-				href === null && "opacity-50",
 				className,
 			)}
 			{...props}
@@ -106,6 +106,7 @@ export const EntryBox = ({
 					className={cn(
 						"aspect-video w-full rounded",
 						"ring-accent group-highlighted:ring-3",
+						!videos.length && "grayscale",
 					)}
 				>
 					{watchedPercent >= 100 ? (
@@ -127,6 +128,17 @@ export const EntryBox = ({
 						>
 							<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
 								{t(`show.badge.${badge}`)}
+							</P>
+						</View>
+					)}
+					{!videos.length && (
+						<View className="absolute bottom-0 left-0 m-1.5 flex-row items-center gap-1 rounded-full bg-gray-950/70 px-2 py-0.5">
+							<Icon
+								icon={CloudOff}
+								className="h-3 w-3 fill-slate-50 dark:fill-slate-50"
+							/>
+							<P className="text-xs font-semibold text-slate-50 dark:text-slate-50">
+								{t("show.notAvailable")}
 							</P>
 						</View>
 					)}
@@ -167,7 +179,10 @@ export const EntryBox = ({
 			>
 				<P
 					numberOfLines={Platform.isTV ? 2 : undefined}
-					className="text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline"
+					className={cn(
+						"text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline",
+						!videos.length && "text-slate-600 dark:text-slate-300",
+					)}
 				>
 					{name ?? t("show.episodeNoMetadata")}
 				</P>
