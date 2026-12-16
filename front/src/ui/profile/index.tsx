@@ -1,3 +1,4 @@
+import Bookmark from "@material-symbols/svg-400/rounded/bookmark-fill.svg";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
@@ -171,7 +172,18 @@ export const ProfileScreen = ({ slug }: { slug: string }) => {
 				}
 				Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
 				Loader={() => <ItemGrid.Loader />}
-				Empty={<EmptyView message={t("home.none")} className="py-8" />}
+				Empty={
+					<EmptyView
+						icon={Bookmark}
+						title={t("profile.empty")}
+						message={t("profile.empty-description")}
+						action={{
+							text: t("profile.empty-action"),
+							href: "/browse?sort=-createdAt",
+						}}
+						className="py-12"
+					/>
+				}
 			/>
 		</NeedPermission>
 	);

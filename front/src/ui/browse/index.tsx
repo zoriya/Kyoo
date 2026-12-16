@@ -1,22 +1,26 @@
+import SearchOff from "@material-symbols/svg-400/rounded/search_off.svg";
 import { useDeferredValue } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
 import { InfiniteFetch } from "~/data";
 import { rem, useBreakpointValue } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
 import { BrowseSettings } from "./header";
 import { browseQuery, type SortBy } from "./types";
 
 export const BrowsePage = () => {
+	const { t } = useTranslation();
 	const account = useAccount();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const showCollectionItems =
 		account?.claims.settings.showCollectionItems ?? false;
 	const [filter, setFilter] = useQueryState("filter", "");
 	const [sort, setSort] = useQueryState("sort", "name");
-	const [search] = useQueryState("q", "");
+	const [search, setSearch] = useQueryState("q", "");
 	const sortOrd = sort.startsWith("-") ? "desc" : "asc";
 	const sortBy = (sort.startsWith("-") ? sort.substring(1) : sort) as SortBy;
 	const listFilter = useDeferredValue(filter);
@@ -54,6 +58,29 @@ export const BrowsePage = () => {
 					paddingRight: padding,
 				}}
 				Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
+				Empty={
+					<EmptyView
+						icon={SearchOff}
+						title={t("browse.empty-title")}
+						message={t(search ? "search.empty" : "browse.empty")}
+						action={
+							filter
+								? {
+										text: t("browse.clear-filters"),
+										onPress: () => setFilter(""),
+									}
+								: undefined
+						}
+						secondary={
+							search
+								? {
+										text: t("browse.clear-search"),
+										onPress: () => setSearch(""),
+									}
+								: undefined
+						}
+					/>
+				}
 				Loader={() => <ItemGrid.Loader />}
 			/>
 		</View>

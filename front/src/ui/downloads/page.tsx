@@ -1,3 +1,4 @@
+import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -95,7 +96,14 @@ export const DownloadsPage = () => {
 		<ScrollView contentContainerStyle={{ paddingBottom: insets.bottom }}>
 			<Container className="py-4">
 				<H1 className="text-3xl">{t("downloads.title")}</H1>
-				{downloads.length === 0 && <EmptyView message={t("downloads.empty")} />}
+				{downloads.length === 0 && (
+					<EmptyView
+						icon={DownloadIcon}
+						title={t("downloads.empty-title")}
+						message={t("downloads.empty")}
+						action={{ text: t("downloads.empty-action"), href: "/browse" }}
+					/>
+				)}
 				{[...shows.values()].map((items, i) => {
 					const show = items[0].video.show;
 					return (

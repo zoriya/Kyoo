@@ -1,5 +1,6 @@
 import { EntityMixin, schema } from "@data-client/rest";
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
+import TvOff from "@material-symbols/svg-400/rounded/tv_off.svg";
 import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
 import { z } from "zod/v4";
@@ -347,7 +348,11 @@ const StreamList = ({ streams }: { streams: Stream[] }) => {
 		return (
 			<View className="px-2 py-6 md:px-8">
 				<SubP className="mb-4">{t("admin.streams.subtitle")}</SubP>
-				<EmptyView message={t("admin.streams.empty")} />
+				<EmptyView
+					icon={TvOff}
+					title={t("admin.streams.empty-title")}
+					message={t("admin.streams.empty")}
+				/>
 			</View>
 		);
 	}

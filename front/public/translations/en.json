@@ -161,11 +161,16 @@
 		"not": "Not",
 		"clear-filters": "Clear filters",
 		"watchStatus": "Watch status",
-		"empty": "No show matches these filters."
+		"empty": "No show matches these filters.",
+		"empty-title": "No matches",
+		"clear-search": "Clear search"
 	},
 	"profile": {
 		"history": "History",
 		"watchlist": "Watchlist",
+		"empty": "Nothing here yet",
+		"empty-description": "Shows you start, or mark as planned, land here.",
+		"empty-action": "See recently added",
 		"statuses": {
 			"all": "All",
 			"completed": "Completed",
@@ -481,6 +486,8 @@
 	"downloads": {
 		"title": "Downloads",
 		"empty": "Nothing downloaded yet, start browsing for something you like",
+		"empty-title": "Nothing downloaded yet",
+		"empty-action": "Browse the library",
 		"error": "Error: {{error}}",
 		"delete": "Delete item",
 		"deleteMessage": "Do you want to remove this item from your local storage?",
@@ -595,6 +602,7 @@
 			"label": "Unmatched",
 			"rescan": "Rescan Library",
 			"empty": "All videos are matched!",
+			"empty-description": "The scanner found a show for every video. New files appear here if it can't.",
 			"search": "Search videos...",
 			"match": "Match",
 			"match-file": "Match {{file}}",
@@ -609,6 +617,7 @@
 			"title": "Streams",
 			"subtitle": "Currently playing videos and active transcodes.",
 			"empty": "No stream is running right now.",
+			"empty-title": "Nothing playing",
 			"guest": "Guest",
 			"viewers": "Viewers",
 			"noActiveViewer": "No active viewer",

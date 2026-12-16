@@ -1,4 +1,5 @@
 import { schema } from "@data-client/rest";
+import Check from "@material-symbols/svg-400/rounded/check.svg";
 import MoreVert from "@material-symbols/svg-400/rounded/more_vert.svg";
 import MovieInfo from "@material-symbols/svg-400/rounded/movie_info.svg";
 import Play from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
@@ -278,7 +279,13 @@ const UnmatchedList = ({
 					<Skeleton className="m-5 h-5 w-1/3" />
 				</View>
 			)}
-			Empty={<EmptyView message={t("admin.unmatched.empty")} />}
+			Empty={
+				<EmptyView
+					icon={Check}
+					title={t("admin.unmatched.empty")}
+					message={t("admin.unmatched.empty-description")}
+				/>
+			}
 		/>
 	);
 };
