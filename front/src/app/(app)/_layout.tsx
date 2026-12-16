@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCSSVariable, useResolveClassNames } from "uniwind";
+import { useResolveClassNames } from "uniwind";
 import { MiniPlayer, TabBarHeightProvider } from "~/ui/mini-player";
 import { NavbarLeft, NavbarRight } from "~/ui/navbar";
 import { OfflineBanner } from "~/ui/offline-banner";
@@ -15,8 +15,10 @@ export const unstable_settings = {
 
 export default function Layout() {
 	const insets = useSafeAreaInsets();
-	const accent = useCSSVariable("--color-accent");
-	const { color } = useResolveClassNames("text-slate-200");
+	const { backgroundColor: navbar } = useResolveClassNames(
+		"bg-card dark:bg-background",
+	);
+	const { color } = useResolveClassNames("text-slate-900 dark:text-slate-200");
 
 	return (
 		<TabBarHeightProvider>
@@ -27,12 +29,13 @@ export default function Layout() {
 						headerTitle: () => <NavbarLeft />,
 						headerRight: () => <NavbarRight />,
 					}),
+					...(Platform.OS === "web" && { headerLeft: () => null }),
 					contentStyle: {
 						paddingLeft: insets.left,
 						paddingRight: insets.right,
 					},
 					headerStyle: {
-						backgroundColor: accent as string,
+						backgroundColor: navbar as string,
 					},
 					headerTintColor: color as string,
 				}}

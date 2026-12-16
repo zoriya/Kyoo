@@ -146,6 +146,7 @@ export const TvTabs = () => {
 					>
 						<View className="mb-2 h-14 justify-center overflow-hidden pl-2">
 							<KyooLongLogo
+								color="#f0f2f5"
 								style={{ height: rem(12.5), width: (531.15 / 149) * rem(12.5) }}
 							/>
 						</View>

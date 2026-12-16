@@ -221,6 +221,7 @@
 		"profile": "Profile",
 		"download": "Download",
 		"search": "Search",
+		"search-placeholder": "Search movies, series…",
 		"login": "Login",
 		"admin": "Admin"
 	},

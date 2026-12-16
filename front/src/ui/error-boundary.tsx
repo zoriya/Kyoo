@@ -7,12 +7,14 @@ import { Button, H1, P } from "~/primitives";
 import "~/global-styles";
 import "~/fonts.web.css";
 import { Header, SafeAreaProviderCompat } from "expo-router/react-navigation";
-import { useCSSVariable } from "uniwind";
+import { useResolveClassNames } from "uniwind";
 import { canDownload } from "~/ui/downloads/download";
 import { NavbarProfile, NavbarTitle } from "~/ui/navbar";
 
 export function LayoutErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-	const accent = useCSSVariable("--color-accent");
+	const { backgroundColor: navbar } = useResolveClassNames(
+		"bg-card dark:bg-background",
+	);
 
 	return (
 		<SafeAreaProviderCompat>
@@ -21,7 +23,7 @@ export function LayoutErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 					title="Kyoo"
 					headerTitle={() => <NavbarTitle />}
 					headerRight={() => <NavbarProfile />}
-					headerStyle={{ backgroundColor: accent as string }}
+					headerStyle={{ backgroundColor: navbar as string }}
 				/>
 				<ErrorView error={error} retry={retry} />
 			</View>
