@@ -11,7 +11,8 @@
 			"goToShow": "Aller a la serie",
 			"download": "Télécharger",
 			"mediainfo": "Voir les infos du fichier"
-		}
+		},
+		"spotlight": "À la une"
 	},
 	"show": {
 		"play": "Lecture",
@@ -55,7 +56,66 @@
 			"crew": "Equipage",
 			"other": "Autre"
 		},
-		"remap": "Changer l'attribution"
+		"remap": "Changer l'attribution",
+		"continue": "Continuer {{entry}}",
+		"playEntry": "Lire {{entry}}",
+		"episodeCount_one": "{{count}} épisode",
+		"episodeCount_other": "{{count}} épisodes",
+		"episodeCount_many": "{{count}} d'épisodes",
+		"cast": "Distribution",
+		"about": "À propos",
+		"partOfTitle": "Fait partie de",
+		"collection": "Collection",
+		"collectionItems": "Dans cette collection",
+		"watchlistStatus": {
+			"null": "Liste de suivi",
+			"completed": "Terminé",
+			"planned": "Prévu",
+			"watching": "En cours",
+			"rewatching": "En revisionnage",
+			"dropped": "Abandonné"
+		},
+		"badge": {
+			"movie": "Film",
+			"ova": "OVA",
+			"special": "Spécial"
+		},
+		"watched": "Vu",
+		"watchedPercent": "{{percent}} % vu",
+		"details": "Détails",
+		"roles": "Rôles",
+		"none-available": "Aucun disponible",
+		"rewatch": "Revoir",
+		"rewatchEntry": "Revoir {{entry}}",
+		"minLeft": "{{count}} min restantes",
+		"released": "Sortie",
+		"aired": "Diffusion",
+		"runtime": "Durée",
+		"status": "Statut",
+		"statusKind": {
+			"unknown": "Inconnu",
+			"finished": "Terminée",
+			"airing": "En cours de diffusion",
+			"planned": "Prévue"
+		},
+		"notAvailable": "Non disponible",
+		"specials": "Épisodes spéciaux",
+		"searchIn": "Rechercher dans {{name}}",
+		"searchResults": "Résultats pour « {{query}} » dans toutes les saisons",
+		"searchNone": "Aucun épisode ne correspond à « {{query}} »",
+		"next": "Suivant",
+		"thisMovie": "Ce film",
+		"titleCount_one": "{{count}}{{more}} titre",
+		"titleCount_other": "{{count}}{{more}} titres",
+		"titleCount_many": "{{count}}{{more}} de titres",
+		"moreTitles_one": "titre",
+		"moreTitles_other": "titres",
+		"moreTitles_many": "titres",
+		"partOfCollection": "Fait partie d'une collection",
+		"chooseVersion": "Choisir une version",
+		"downloadWhich": "Quelle version télécharger ?",
+		"lastPlayed": "Dernière lecture",
+		"versions": "Versions"
 	},
 	"browse": {
 		"sortby": "Trier par {{key}}",
@@ -77,7 +137,18 @@
 		},
 		"mediatype-tt": "Type de média",
 		"mediatypelabel": "Type de média",
-		"not": "N'est pas"
+		"not": "N'est pas",
+		"empty": "Aucune œuvre ne correspond à ces filtres.",
+		"sortord": {
+			"az": "A → Z",
+			"za": "Z → A",
+			"highest": "Mieux notés",
+			"lowest": "Moins bien notés",
+			"oldest": "Plus anciens",
+			"newest": "Plus récents"
+		},
+		"order": "Ordre",
+		"clear-filters": "Effacer les filtres"
 	},
 	"misc": {
 		"settings": "Paramètres",
@@ -91,7 +162,13 @@
 		"edit": "Modifier",
 		"or": "OU",
 		"loading": "Chargement en cours",
-		"delete-name": "Supprimer {{name}}"
+		"delete-name": "Supprimer {{name}}",
+		"close": "Fermer",
+		"save": "Enregistrer",
+		"offline": "Vous êtes hors ligne",
+		"done": "Terminé",
+		"less": "Moins",
+		"andMore": "+{{count}} de plus"
 	},
 	"navbar": {
 		"home": "Accueil",
@@ -137,7 +214,8 @@
 				"label": "Lecteur vidéo",
 				"description": "Le lecteur vidéo utilisé pour lire des vidéos sur cet appareil",
 				"vlc": "VLC",
-				"exoplayer": "Lecteur ExoPlayer"
+				"exoplayer": "Lecteur ExoPlayer",
+				"auto": "Auto"
 			},
 			"chapterSkip": {
 				"label": "Passer le chapitre",
@@ -203,7 +281,49 @@
 			"label": "Sessions",
 			"description": "Crée le {{createdDate}} - Dernière utilisation le {{lastUsed}}",
 			"current": "Session actuelle",
-			"revoke": "Révoquer"
+			"revoke": "Révoquer",
+			"device": {
+				"label": "Connecter une TV",
+				"description": "Saisissez le code affiché sur votre TV pour la connecter à votre compte.",
+				"login": "Connexion",
+				"success": "{{device}} est maintenant connecté.",
+				"unknown": "Votre TV",
+				"invalid": "Code invalide ou expiré."
+			}
+		},
+		"library": {
+			"label": "Bibliothèque",
+			"showCollectionItems": {
+				"label": "Afficher les éléments des collections",
+				"description": "Lister aussi les films et séries appartenant à une collection lors de la navigation",
+				"on": "Activé",
+				"off": "Désactivé"
+			},
+			"preferOriginal": {
+				"label": "Préférer les images originales",
+				"description": "Afficher les affiches, miniatures et logos dans la langue originale de l'œuvre plutôt que dans votre langue",
+				"always": "Toujours",
+				"non-logo": "Sauf les logos",
+				"never": "Jamais"
+			}
+		},
+		"downloads": {
+			"label": "Téléchargements",
+			"quality": {
+				"label": "Qualité de téléchargement",
+				"description": "La qualité des vidéos téléchargées pour une utilisation hors ligne",
+				"ask": "Toujours demander"
+			},
+			"maxConcurrent": {
+				"label": "Téléchargements simultanés",
+				"description": "Nombre de vidéos téléchargées en même temps"
+			},
+			"allowCellular": {
+				"label": "Télécharger avec les données mobiles",
+				"description": "Autoriser les téléchargements lorsque vous n'êtes pas connecté au wifi",
+				"on": "Activé",
+				"off": "Désactivé"
+			}
 		}
 	},
 	"player": {
@@ -241,10 +361,17 @@
 			"credits": "Générique",
 			"recap": "Récap'",
 			"preview": "Prévisualisation"
-		}
+		},
+		"cast-by": "Diffusé par {{name}}"
 	},
 	"search": {
-		"empty": "Aucun résultat trouvé. Essayer avec une autre recherche."
+		"empty": "Aucun résultat trouvé. Essayer avec une autre recherche.",
+		"recentlyAdded": "Ajoutés récemment",
+		"results": "Résultats",
+		"space": "Espace",
+		"backspace": "Supprimer le dernier caractère",
+		"clear": "Effacer",
+		"voice": "Rechercher avec votre voix"
 	},
 	"login": {
 		"login": "Connexion",
@@ -265,7 +392,17 @@
 		"delete": "Supprimer votre compte",
 		"delete-confirmation": "Cette action ne peut pas être annulée. Êtes-vous sûr ?",
 		"register-disabled": "L'enregistrement est désactivé",
-		"register-disabled-oidc": "La création de mot de passe est désactivé. Veuillez utiliser l'OIDC (OAuth)."
+		"register-disabled-oidc": "La création de mot de passe est désactivé. Veuillez utiliser l'OIDC (OAuth).",
+		"device": {
+			"instructions": "Sur votre téléphone ou ordinateur, allez sur {{url}} (Paramètres > Sessions > Connecter une TV) et saisissez ce code :",
+			"or-login": "Ou se connecter/s'inscrire"
+		},
+		"switch": {
+			"title": "Qui regarde ?",
+			"hint": "Appuyez longuement sur un compte pour le déconnecter.",
+			"logout-confirmation": "Déconnecter {{username}} de cet appareil ?"
+		},
+		"guest-name": "Invité"
 	},
 	"downloads": {
 		"empty": "Rien de téléchargé pour l'instant, commencez à rechercher quelque chose que vous aimez",
@@ -274,7 +411,21 @@
 		"deleteMessage": "Voulez-vous vraiment supprimer un item télechgargé ?",
 		"pause": "Pause",
 		"resume": "Reprendre",
-		"retry": "Réessayer"
+		"retry": "Réessayer",
+		"title": "Téléchargements",
+		"cancel": "Annuler le téléchargement",
+		"see": "Voir les téléchargements",
+		"status": {
+			"downloading": "Téléchargement en cours",
+			"done": "Téléchargé",
+			"failed": "Échec du téléchargement",
+			"pending": "En file d'attente",
+			"preparing": "Préparation",
+			"queued": "En attente d'autres téléchargements",
+			"paused": "En pause"
+		},
+		"quality": "Qualité de téléchargement",
+		"original": "Originale"
 	},
 	"errors": {
 		"connection": "Impossible de se connecter au serveur de kyoo",
@@ -309,7 +460,10 @@
 		"unknown": "Inconnu",
 		"title": "Infos du fichier",
 		"noaudio": "Aucune piste audio",
-		"channels": "{{channels}} Chaînes"
+		"channels": "{{channels}} Chaînes",
+		"subtitleCount_one": "{{count}} sous-titre",
+		"subtitleCount_other": "{{count}} sous-titres",
+		"subtitleCount_many": "{{count}} de sous-titres"
 	},
 	"admin": {
 		"users": {
@@ -370,6 +524,28 @@
 			"series": "Séries",
 			"noResults": "Aucun résultat",
 			"typeToSearch": "Entrez un nom pour trouver un film, série"
+		},
+		"apikeys": {
+			"label": "Clés API",
+			"create": "Créer une clé API",
+			"edit": "Modifier la clé API",
+			"delete": "Supprimer la clé API",
+			"name": "Nom (lettres uniquement)",
+			"permissions": "Autorisations",
+			"claims": "Autres revendications",
+			"token": "Copiez cette clé maintenant, vous ne pourrez plus la voir.",
+			"env": "Définie via des variables d'environnement",
+			"lazy": {
+				"unclaimed": "Définie via des variables d'environnement, en attente de revendication par son service.",
+				"claimed": "Définie via des variables d'environnement et revendiquée par son service. Révoquez-la pour que le service en revendique une nouvelle à son prochain démarrage.",
+				"revoke": "Révoquer"
+			},
+			"empty": "Aucune clé API pour l'instant.",
+			"table": {
+				"name": "Nom",
+				"createdAt": "Créée",
+				"lastUsed": "Dernière utilisation"
+			}
 		}
 	},
 	"genres": {
