@@ -72,6 +72,8 @@ export const Tabs = <T,>({
 								onPress={() => setValue(x.value)}
 								className={cn(
 									"h-9 flex-row items-center gap-2 overflow-hidden rounded-full border px-3.5 outline-0",
+									// like buttons, else the selected tab hides the focus
+									"ring-white/80 highlighted:ring-2",
 									tabClassName,
 									x.value === value
 										? "border-accent bg-accent"

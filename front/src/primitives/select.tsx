@@ -17,7 +17,14 @@ export const Select = <Value extends string>({
 	hasTVPreferredFocus?: boolean;
 }) => {
 	return (
-		<Menu Trigger={Button} text={getLabel(value)} icon={ExpandMore} {...props}>
+		<Menu
+			Trigger={Button}
+			text={getLabel(value)}
+			ricon={ExpandMore}
+			className="h-10 min-w-45 justify-between rounded-[10px] bg-slate-500/20 pr-3 pl-3.5 highlighted:bg-slate-500/30"
+			textClassName="text-sm font-medium text-slate-900 dark:text-slate-100"
+			{...props}
+		>
 			{values.map((x) => (
 				<Menu.Item
 					key={x}

@@ -3,7 +3,7 @@ import ExpandMore from "@material-symbols/svg-400/rounded/keyboard_arrow_down-fi
 import ExpandLess from "@material-symbols/svg-400/rounded/keyboard_arrow_up-fill.svg";
 import * as RSelect from "@radix-ui/react-select";
 import { forwardRef } from "react";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import { cn } from "~/utils";
 import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
@@ -29,26 +29,21 @@ export const Select = ({
 				<InternalTrigger
 					Component={Platform.OS === "web" ? "div" : PressableFeedback}
 					className={cn(
-						"group flex-row items-center justify-center overflow-hidden rounded-4xl",
-						"border-2 border-accent p-1 outline-0 focus-within:bg-accent hover:bg-accent",
+						"flex h-10 min-w-45 flex-row items-center justify-between gap-2 overflow-hidden rounded-[10px] pr-3 pl-3.5",
+						"bg-slate-500/20 ring-highlight outline-0 hover:bg-slate-500/30 focus-visible:ring-3",
 					)}
 				>
-					<View className="flex-row items-center px-6">
-						<P className="text-center group-focus-within:text-slate-200 group-hover:text-slate-200">
-							{<RSelect.Value />}
-						</P>
-						<RSelect.Icon className="flex justify-center">
-							<Icon
-								icon={ExpandMore}
-								className="group-focus-within:fill-slate-200 group-hover:fill-slate-200"
-							/>
-						</RSelect.Icon>
-					</View>
+					<P className="text-sm font-medium text-slate-900 dark:text-slate-100">
+						{<RSelect.Value />}
+					</P>
+					<RSelect.Icon className="flex justify-center">
+						<Icon icon={ExpandMore} className="h-5 w-5" />
+					</RSelect.Icon>
 				</InternalTrigger>
 			</RSelect.Trigger>
 			<RSelect.Portal>
 				<RSelect.Content
-					className="z-10 min-w-3xs overflow-auto rounded bg-popover shadow-xl"
+					className="z-10 min-w-3xs overflow-auto rounded-2xl border border-outline bg-white py-2 shadow-xl dark:bg-background"
 					style={{
 						maxHeight:
 							"calc(var(--radix-dropdown-menu-content-available-height) * 0.8)",
@@ -78,9 +73,9 @@ const Item = forwardRef<HTMLDivElement, { label: string; value: string }>(
 				ref={ref}
 				value={value}
 				className={cn(
-					"flex items-center rounded py-2 pr-6 pl-8 outline-0 select-none",
-					"font-sans text-slate-600 dark:text-slate-400",
-					"group data-highlighted:bg-accent data-highlighted:text-slate-200",
+					"relative flex h-11 items-center pr-6 pl-12 outline-0 select-none",
+					"font-sans text-slate-800 dark:text-slate-200",
+					"data-highlighted:bg-slate-400/15",
 				)}
 				{...props}
 			>
@@ -90,8 +85,7 @@ const Item = forwardRef<HTMLDivElement, { label: string; value: string }>(
 						Component={Icon}
 						icon={Check}
 						className={cn(
-							"absolute left-0 w-6 items-center justify-center",
-							"group-data-highlighted:fill-slate-200",
+							"absolute left-4 h-5 w-5 items-center justify-center",
 						)}
 					/>
 				</RSelect.ItemIndicator>

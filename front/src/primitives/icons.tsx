@@ -93,7 +93,7 @@ export const IconButton = <AsProps = PressableProps>({
 			className={cn(
 				"self-center overflow-hidden rounded-full p-2 outline-0",
 				"highlighted:bg-gray-400/50",
-				"outline-accent highlighted:outline-3",
+				"outline-highlight focus-visible:outline-3 native:highlighted:outline-3",
 				className,
 			)}
 			disabled={disabled}
