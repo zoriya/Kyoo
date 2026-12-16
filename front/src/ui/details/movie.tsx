@@ -17,12 +17,12 @@ export const MovieDetails = () => {
 	});
 
 	return (
-		<View className="flex-1 bg-background web:bg-linear-to-b web:from-background web:from-50% web:to-elevated web:to-50%">
+		<View className="flex-1 bg-background web:has-[.bg-elevated]:bg-linear-to-b web:from-dark web:from-50% web:to-elevated web:to-50%">
 			<HeaderBackground {...headerProps} />
 			<Animated.ScrollView
 				onScroll={scrollHandler}
 				scrollEventThrottle={16}
-				contentContainerClassName="web:bg-linear-to-t web:from-elevated web:from-[2px] web:to-background web:to-[2px]"
+				contentContainerClassName="web:has-[.bg-elevated]:bg-linear-to-t web:from-elevated web:from-[2px] web:to-background web:to-[2px]"
 			>
 				<Fetch
 					query={Header.query("movie", slug)}
