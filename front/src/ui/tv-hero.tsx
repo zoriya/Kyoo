@@ -147,6 +147,9 @@ const slide = LinearTransition.duration(380).easing(
 	Easing.bezier(0.25, 0.8, 0.25, 1),
 );
 
+const shade =
+	"linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 80%)";
+
 // rows vanish smoothly at the top of their window instead of being cut
 export const fadeHeight = rem(4);
 
@@ -212,7 +215,8 @@ const HeroLayer = memo(
 				<View
 					className="absolute inset-0"
 					style={{
-						backgroundImage: `linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
+						// the shade is in the texture, over the screen it would be one more full fill
+						backgroundImage: `${shade}, linear-gradient(to right, ${fade(0, 80)}), linear-gradient(to top, ${fade(14, 80)})`,
 					}}
 				/>
 			</Animated.View>
@@ -323,14 +327,17 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 
 	return (
 		<HeroContext.Provider value={set}>
-			<Animated.View
-				className={cn("flex-1", rail && "-ml-18")}
-				style={{
-					backgroundColor: `rgb(${r}, ${g}, ${b})`,
-					transitionProperty: "backgroundColor",
-					transitionDuration: opaque ? "0ms" : "600ms",
-				}}
-			>
+			<View className={cn("flex-1", rail && "-ml-18")}>
+				<Animated.View
+					className="absolute inset-0"
+					style={{
+						// every full screen fill costs, don't paint under a backdrop
+						opacity: opaque ? 0 : 1,
+						backgroundColor: `rgb(${r}, ${g}, ${b})`,
+						transitionProperty: "backgroundColor",
+						transitionDuration: opaque ? "0ms" : "600ms",
+					}}
+				/>
 				{backdrops.map((layer) => (
 					<HeroLayer
 						key={layer.key}
@@ -340,14 +347,12 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 						onCover={setCovered}
 					/>
 				))}
-				<View
-					className="absolute inset-0"
-					renderToHardwareTextureAndroid
-					style={{
-						backgroundImage:
-							"linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 80%)",
-					}}
-				/>
+				{!backdrops.length && (
+					<View
+						className="absolute inset-0"
+						style={{ backgroundImage: shade }}
+					/>
+				)}
 				<Animated.View
 					// the rail is drawn over the page, keep the content out of it
 					className={cn(showHeader ? headerClassName : "h-80", rail && "ml-18")}
@@ -385,7 +390,7 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 				>
 					{children}
 				</Animated.View>
-			</Animated.View>
+			</View>
 		</HeroContext.Provider>
 	);
 };
