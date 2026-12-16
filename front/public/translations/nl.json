@@ -11,7 +11,8 @@
 			"goToShow": "Ga naar programma",
 			"download": "Download",
 			"mediainfo": "Zie bestandsinformatie"
-		}
+		},
+		"spotlight": "Uitgelicht"
 	},
 	"show": {
 		"play": "Speel af",
@@ -20,7 +21,7 @@
 		"genre": "Genres",
 		"staff": "Personeel",
 		"staff-none": "Het personeel is onbekend",
-		"noOverview": "Geen overview beschikbaar",
+		"noOverview": "Geen overzicht beschikbaar",
 		"episode-none": "Er zijn geen afleveringen in dit seizoen",
 		"episodeNoMetadata": "Geen metadata beschikbaar",
 		"tags": "Tags",
@@ -35,10 +36,32 @@
 			"planned": "Markeer als gepland",
 			"watching": "Markeer als \"aan het kijken\"",
 			"dropped": "Markeer als gestopt",
-			"null": "Markeer als ongekeken"
+			"null": "Markeer als ongekeken",
+			"rewatching": "Markeer als \"opnieuw aan het kijken\""
 		},
 		"nextUp": "Volgende",
-		"season": "Seizoen {{number}}"
+		"season": "Seizoen {{number}}",
+		"roles": "Rollen",
+		"details": "Details",
+		"continue": "Verder {{entry}}",
+		"playEntry": "{{entry}} Afspelen",
+		"episodeCount_one": "{{count}} aflevering",
+		"episodeCount_other": "{{count}} afleveringen",
+		"cast": "Cast",
+		"none-available": "Geen beschikbaar",
+		"about": "Over",
+		"partOfTitle": "Onderdeel van",
+		"collection": "Verzameling",
+		"collectionItems": "In deze verzameling",
+		"watchlistStatus": {
+			"null": "Kijklijst",
+			"completed": "Voltooid",
+			"planned": "Gepland"
+		},
+		"badge": {
+			"movie": "Film"
+		},
+		"watched": "Bekeken"
 	},
 	"browse": {
 		"mediatypekey": {
