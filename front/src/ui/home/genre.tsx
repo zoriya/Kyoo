@@ -19,11 +19,7 @@ export const Header = ({
 	children?: ReactNode;
 }) => {
 	return (
-		<View
-			scrollSnapOffset={fadeHeight}
-			// rows are mostly static, drawn from a texture they cost a single quad
-			renderToHardwareTextureAndroid={Platform.isTV}
-		>
+		<View scrollSnapOffset={fadeHeight}>
 			<H3 className="m-2 flex-row justify-between px-1 tv:mb-0 tv:ml-9">
 				{title}
 			</H3>
