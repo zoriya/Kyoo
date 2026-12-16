@@ -230,7 +230,7 @@ function getNextVideoEntry({
 			}).as("json"),
 		})
 		.from(entries)
-		.innerJoin(transQ, eq(entries.pk, transQ.pk))
+		.innerJoinLateral(transQ, sql`true`)
 		.leftJoin(entryProgressQ, eq(entries.pk, entryProgressQ.entryPk))
 		.crossJoinLateral(entryVideosQ)
 		.leftJoin(entryVideoJoin, eq(entries.pk, entryVideoJoin.entryPk))
@@ -369,7 +369,7 @@ async function fetchEntriesForVideos({
 		})
 		.from(entryVideoJoin)
 		.innerJoin(entries, eq(entries.pk, entryVideoJoin.entryPk))
-		.innerJoin(transQ, eq(entries.pk, transQ.pk))
+		.innerJoinLateral(transQ, sql`true`)
 		.where(eq(entryVideoJoin.videoPk, sql`any(${sqlarr(videoPks)})`))
 		.execute({ userId });
 

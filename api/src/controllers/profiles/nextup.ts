@@ -134,7 +134,7 @@ export const nextup = new Elysia({ tags: ["profiles"] })
 				.from(entries)
 				.innerJoin(watchlist, eq(watchlist.nextEntry, entries.pk))
 				.innerJoin(profiles, eq(watchlist.profilePk, profiles.pk))
-				.innerJoin(transQ, eq(entries.pk, transQ.pk))
+				.innerJoinLateral(transQ, sql`true`)
 				.crossJoinLateral(entryVideosQ)
 				.leftJoin(
 					entryProgressQ,

@@ -198,12 +198,13 @@ export const showRelations = {
 	},
 	studios: ({ languages }: { languages: string[] }) => {
 		const studioTransQ = db
-			.selectDistinctOn([studioTranslations.pk])
+			.select()
 			.from(studioTranslations)
+			.where(eq(studioTranslations.pk, studios.pk))
 			.orderBy(
-				studioTranslations.pk,
 				sql`array_position(${sqlarr(languages)}, ${studioTranslations.language})`,
 			)
+			.limit(1)
 			.as("t");
 		const { pk, language, ...studioTrans } = getColumns(studioTransQ);
 
@@ -220,7 +221,7 @@ export const showRelations = {
 				).as("json"),
 			})
 			.from(studios)
-			.innerJoin(studioTransQ, eq(studios.pk, studioTransQ.pk))
+			.innerJoinLateral(studioTransQ, sql`true`)
 			.where(
 				exists(
 					db
@@ -272,7 +273,7 @@ export const showRelations = {
 				}).as("firstEntry"),
 			})
 			.from(entries)
-			.innerJoin(transQ, eq(entries.pk, transQ.pk))
+			.innerJoinLateral(transQ, sql`true`)
 			.leftJoin(entryProgressQ, eq(entries.pk, entryProgressQ.entryPk))
 			.crossJoinLateral(entryVideosQ)
 			.where(
@@ -300,7 +301,7 @@ export const showRelations = {
 				}).as("nextEntry"),
 			})
 			.from(entries)
-			.innerJoin(transQ, eq(entries.pk, transQ.pk))
+			.innerJoinLateral(transQ, sql`true`)
 			.leftJoin(
 				entryProgressQ,
 				and(
@@ -320,12 +321,13 @@ export const showRelations = {
 	firstShow: ({ languages }: { languages: string[] }) => {
 		const firstShow = alias(shows, "first_show");
 		const transQ = db
-			.selectDistinctOn([showTranslations.pk])
+			.select()
 			.from(showTranslations)
+			.where(eq(showTranslations.pk, firstShow.pk))
 			.orderBy(
-				showTranslations.pk,
 				sql`array_position(${sqlarr(languages)}, ${showTranslations.language})`,
 			)
+			.limit(1)
 			.as("first_show_t");
 		const entryTransQ = getEntryTransQ(languages);
 
@@ -340,7 +342,7 @@ export const showRelations = {
 				}).as("firstEntry"),
 			})
 			.from(entries)
-			.innerJoin(entryTransQ, eq(entries.pk, entryTransQ.pk))
+			.innerJoinLateral(entryTransQ, sql`true`)
 			.leftJoin(entryProgressQ, eq(entries.pk, entryProgressQ.entryPk))
 			.crossJoinLateral(entryVideosQ)
 			.where(
@@ -375,7 +377,7 @@ export const showRelations = {
 				}).as("firstShow"),
 			})
 			.from(firstShow)
-			.innerJoin(transQ, eq(firstShow.pk, transQ.pk))
+			.innerJoinLateral(transQ, sql`true`)
 			.leftJoin(watchStatusQ, eq(firstShow.pk, watchStatusQ.showPk))
 			.leftJoinLateral(firstEntryQ, sql`true`)
 			.where(
@@ -454,19 +456,22 @@ export async function getShows({
 	);
 
 	const transQ = db
-		.selectDistinctOn([showTranslations.pk])
+		.select()
 		.from(showTranslations)
 		.where(
-			!fallbackLanguage
-				? eq(showTranslations.language, sql`any(${sqlarr(languages)})`)
-				: undefined,
+			and(
+				eq(showTranslations.pk, shows.pk),
+				!fallbackLanguage
+					? eq(showTranslations.language, sql`any(${sqlarr(languages)})`)
+					: undefined,
+			),
 		)
 		.orderBy(
-			showTranslations.pk,
 			sql`array_position(${sqlarr(languages)}, ${showTranslations.language})`,
 			// ensure a stable sort to prevent future pages to contains the same element again
 			showTranslations.language,
 		)
+		.limit(1)
 		.as("t");
 
 	return await db
@@ -490,10 +495,11 @@ export async function getShows({
 		.from(shows)
 		.leftJoin(watchStatusQ, eq(shows.pk, watchStatusQ.showPk))
 		.leftJoin(searchQ, eq(shows.pk, searchQ.pk))
-		[fallbackLanguage ? "innerJoin" : ("leftJoin" as "innerJoin")](
-			transQ,
-			eq(shows.pk, transQ.pk),
-		)
+		[
+			fallbackLanguage
+				? "innerJoinLateral"
+				: ("leftJoinLateral" as "innerJoinLateral")
+		](transQ, sql`true`)
 		.where(
 			and(
 				filter,

@@ -235,14 +235,17 @@ export const entryVideosQ = db
 	.leftJoin(videos, eq(videos.pk, entryVideoJoin.videoPk))
 	.as("videos");
 
+// needs to be joined laterally: postgres can't push the join condition
+// in a `distinct on` subquery, that would sort the whole translations table.
 export const getEntryTransQ = (languages: string[]) => {
 	return db
-		.selectDistinctOn([entryTranslations.pk])
+		.select()
 		.from(entryTranslations)
+		.where(eq(entryTranslations.pk, entries.pk))
 		.orderBy(
-			entryTranslations.pk,
 			sql`array_position(${sqlarr(languages)}, ${entryTranslations.language})`,
 		)
+		.limit(1)
 		.as("entry_t");
 };
 
@@ -322,7 +325,7 @@ export async function getEntries({
 			...buildRelations(relations, entryRelations, { languages }),
 		})
 		.from(entries)
-		.leftJoin(transQ, eq(entries.pk, transQ.pk))
+		.leftJoinLateral(transQ, sql`true`)
 		.crossJoinLateral(entryVideosQ)
 		.leftJoin(progressQ, eq(entries.pk, progressQ.entryPk))
 		.where(
