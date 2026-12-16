@@ -6,20 +6,26 @@ import {
 	type Middleware,
 	type State,
 } from "@data-client/react";
-import { Decoder, Encoder, ExtensionCodec } from "@msgpack/msgpack";
 import Constants from "expo-constants";
 import { AppState, type NativeEventSubscription } from "react-native";
 import { createMMKV, deleteMMKV, existsMMKV } from "react-native-mmkv";
 
-// msgpack keeps dates, but not the symbol of deleted entities
-const extensionCodec = new ExtensionCodec();
-extensionCodec.register({
-	type: 0,
-	encode: (x) => (x === INVALID ? new Uint8Array() : null),
-	decode: () => INVALID,
-});
-const encoder = new Encoder({ extensionCodec, ignoreUndefined: true });
-const decoder = new Decoder({ extensionCodec });
+// json is parsed natively, msgpack was decoded in js (10s for the store on tv).
+// dates and the symbol of deleted entities are tagged.
+const encode = (value: unknown) =>
+	JSON.stringify(value, function (key, val) {
+		const raw = this[key];
+		if (raw instanceof Date) return { $date: raw.getTime() };
+		if (raw === INVALID) return { $invalid: true };
+		return val;
+	});
+const decode = (json: string) =>
+	JSON.parse(json, (_, val) => {
+		if (val === null || typeof val !== "object") return val;
+		if ("$date" in val) return new Date(val.$date);
+		if ("$invalid" in val) return INVALID;
+		return val;
+	});
 
 // the store of every account used to be in a single blob
 if (existsMMKV("kyoo-data")) deleteMMKV("kyoo-data");
@@ -33,16 +39,16 @@ export const readPersistedState = (key: string): State<unknown> | undefined => {
 	const storage = createMMKV({ id: key });
 	// entities are restored as is (zod only parses network responses), the
 	// models of another version of the app could have changed.
-	const version = Constants.expoConfig?.version ?? "";
+	const version = `${Constants.expoConfig?.version} json`;
 	if (storage.getString("version") !== version) {
 		storage.clearAll();
 		storage.set("version", version);
 	}
 
-	const store = storage.getBuffer("store");
+	const store = storage.getString("store");
 	if (!store) return undefined;
 	const state = {
-		...(decoder.decode(store) as State<unknown>),
+		...(decode(store) as State<unknown>),
 		endpoints: {} as Record<string, unknown>,
 		meta: {} as Record<string, unknown>,
 		entities: {} as Record<string, Record<string, unknown>>,
@@ -53,7 +59,7 @@ export const readPersistedState = (key: string): State<unknown> | undefined => {
 		const i = x.indexOf(":");
 		if (i === -1) continue;
 		const [type, pk] = [x.slice(0, i), x.slice(i + 1)];
-		const [value, meta] = decoder.decode(storage.getBuffer(x)!) as unknown[];
+		const [value, meta] = decode(storage.getString(x)!) as unknown[];
 		if (type === "@endpoint") {
 			state.endpoints[pk] = value;
 			if (meta) state.meta[pk] = meta;
@@ -140,9 +146,7 @@ class PersistManager implements Manager {
 				continue;
 			// errors hold classes
 			const value = [items[key], metas[key]?.error ? undefined : metas[key]];
-			this.queue.push(() =>
-				this.storage.set(prefix + key, encoder.encode(value).buffer),
-			);
+			this.queue.push(() => this.storage.set(prefix + key, encode(value)));
 		}
 	}
 
@@ -157,9 +161,7 @@ class PersistManager implements Manager {
 		// the endpoints that use them, and the other way around for removals.
 		if (state.indexes !== prev.indexes || state.lastReset !== prev.lastReset) {
 			const store = { indexes: state.indexes, lastReset: state.lastReset };
-			this.queue.push(() =>
-				this.storage.set("store", encoder.encode(store).buffer),
-			);
+			this.queue.push(() => this.storage.set("store", encode(store)));
 		}
 		const entityRemoves: (() => void)[] = [];
 		for (const type of Object.keys({ ...prev.entities, ...state.entities })) {
