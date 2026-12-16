@@ -1,0 +1,81 @@
+diff --git a/build/fork/getStateFromPath.js b/build/fork/getStateFromPath.js
+--- a/build/fork/getStateFromPath.js
++++ b/build/fork/getStateFromPath.js
+@@ -111,30 +111,49 @@ function getStateFromPath(path, options,
+     return result;
+ }
+ /**
+- * Reference to the most recently computed config resources.
+- */ let cachedConfigResources = [
+-    undefined,
+-    prepareConfigResources()
+-];
++ * The normalized configs and their regexes depend only on the options, so they are cached per
++ * options object. Only the sort order depends on the previous segments.
++ * Backport of https://github.com/expo/expo/pull/53003
++ */ const baseConfigResourcesCache = new WeakMap();
++let baseConfigResourcesWithoutOptions;
+ function getConfigResources(options, previousSegments) {
+-    // Recompute every time because config resources depend on the current state.
+-    cachedConfigResources = [
+-        options,
+-        prepareConfigResources(options, previousSegments)
+-    ];
+-    return cachedConfigResources[1];
++    const base = getBaseConfigResources(options);
++    // The cached order must not depend on the segments of an earlier call.
++    const configWithRegexes = [
++        ...base.configWithRegexes
++    ].sort(_getStateFromPathforks.getRouteConfigSorter(previousSegments));
++    return {
++        initialRoutes: base.initialRoutes,
++        configs: configWithRegexes,
++        configWithRegexes
++    };
++}
++function getBaseConfigResources(options) {
++    if (!options) {
++        baseConfigResourcesWithoutOptions ??= prepareBaseConfigResources();
++        return baseConfigResourcesWithoutOptions;
++    }
++    let base = baseConfigResourcesCache.get(options);
++    if (!base) {
++        base = prepareBaseConfigResources(options);
++        baseConfigResourcesCache.set(options, base);
++    }
++    return base;
+ }
+-function prepareConfigResources(options, previousSegments) {
++function prepareBaseConfigResources(options) {
+     if (options) {
+         (0, _validatePathConfig.validatePathConfig)(options);
+     }
+     const initialRoutes = getInitialRoutes(options);
+-    const configs = getNormalizedConfigs(initialRoutes, options?.screens, previousSegments);
+-    checkForDuplicatedConfigs(configs);
++    const configs = getNormalizedConfigs(initialRoutes, options?.screens);
++    // The sorter orders configs with the same pattern without the segments, so the error message
++    // stays the same for every call.
++    checkForDuplicatedConfigs([
++        ...configs
++    ].sort(_getStateFromPathforks.getRouteConfigSorter()));
+     const configWithRegexes = getConfigsWithRegexes(configs);
+     return {
+         initialRoutes,
+-        configs,
+         configWithRegexes
+     };
+ }
+@@ -148,9 +167,9 @@ function getInitialRoutes(options) {
+     }
+     return initialRoutes;
+ }
+-function getNormalizedConfigs(initialRoutes, screens = {}, previousSegments) {
+-    // Create a normalized configs array which will be easier to use
+-    return [].concat(...Object.keys(screens).map((key)=>createNormalizedConfigs(key, screens, [], initialRoutes, []))).map(_getStateFromPathforks.appendIsInitial(initialRoutes)).sort(_getStateFromPathforks.getRouteConfigSorter(previousSegments));
++function getNormalizedConfigs(initialRoutes, screens = {}) {
++    // Create a normalized configs array which will be easier to use. The caller sorts it.
++    return [].concat(...Object.keys(screens).map((key)=>createNormalizedConfigs(key, screens, [], initialRoutes, []))).map(_getStateFromPathforks.appendIsInitial(initialRoutes));
+ }
+ function checkForDuplicatedConfigs(configs) {
+     // Check for duplicate patterns in the config

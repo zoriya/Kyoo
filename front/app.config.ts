@@ -54,6 +54,7 @@ export const expo: ExpoConfig = {
 						},
 					] as [string, Record<string, unknown>],
 					"./plugins/with-tv-splash",
+					"./plugins/with-tv-key-repeat",
 				]
 			: []),
 		["./plugins/with-tv-dev-menu"],
