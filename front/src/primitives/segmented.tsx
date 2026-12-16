@@ -45,7 +45,12 @@ export const Segmented = <T extends string | number>({
 									x.value === value &&
 										"bg-selected highlighted:bg-selected-highlight",
 								)
-							: cn("h-8 rounded-full px-3.5", x.value === value && "bg-accent"),
+							: cn(
+									"h-8 rounded-full px-3.5",
+									x.value === value
+										? "bg-accent highlighted:bg-accent-highlight"
+										: "highlighted:bg-slate-500/15",
+								),
 					)}
 				>
 					<P

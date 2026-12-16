@@ -148,7 +148,10 @@ export const InfiniteView = <Data, Type extends string = string>({
 			ListHeaderComponentStyle={
 				// Cancel the content padding for the header so banners/headers stay
 				// full-bleed while the items keep their outer margin.
-				layout.layout === "horizontal" ? undefined : { marginHorizontal: -gap }
+				// (legend-list doesn't expand marginHorizontal on web)
+				layout.layout === "horizontal"
+					? undefined
+					: { marginLeft: -gap, marginRight: -gap }
 			}
 			ListEmptyComponent={Empty}
 			ListFooterComponent={Footer}
