@@ -18,3 +18,15 @@
 	font-weight: 800;
 	font-style: normal;
 }
+
+/* unlayered, overrides the theme's: fallbacks for until the fonts are loaded */
+:root {
+	--font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+	--font-headers: "Sora", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* avoid a white page while the js loads */
+html,
+body {
+	background-color: var(--color-background);
+}
