@@ -27,8 +27,13 @@ from
 	inner join keibi.users as u on u.pk = s.user_pk
 where
 	u.pk = $1
+	and s.last_used > @expired_before::timestamptz
 order by
 	last_used;
+
+-- name: DeleteExpiredSessions :exec
+delete from keibi.sessions
+where last_used < @expired_before::timestamptz;
 
 -- name: CreateSession :one
 insert into keibi.sessions(token, user_pk, device)

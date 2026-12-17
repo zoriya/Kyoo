@@ -825,6 +825,35 @@ const docTemplate = `{
                         }
                     }
                 }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "Jwt": []
+                    }
+                ],
+                "description": "Delete all sessions of the current user except the one making the request",
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Logout other sessions",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Missing jwt token",
+                        "schema": {
+                            "$ref": "#/definitions/main.KError"
+                        }
+                    },
+                    "403": {
+                        "description": "Invalid jwt token (or expired)",
+                        "schema": {
+                            "$ref": "#/definitions/main.KError"
+                        }
+                    }
+                }
             }
         },
         "/sessions/current": {

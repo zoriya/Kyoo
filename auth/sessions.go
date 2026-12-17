@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"net/http"
@@ -141,6 +142,7 @@ func (h *Handler) createSession(c *echo.Context, user *User) error {
 	if err != nil {
 		return err
 	}
+	go h.db.DeleteExpiredSessions(context.WithoutCancel(ctx), time.Now().UTC().Add(-h.config.ExpirationDelay))
 	return c.JSON(201, MapSessionToken(&session, token))
 }
 
@@ -168,7 +170,10 @@ func (h *Handler) ListMySessions(c *echo.Context) error {
 		return err
 	}
 
-	dbSessions, err := h.db.GetUserSessions(ctx, users.User.Pk)
+	dbSessions, err := h.db.GetUserSessions(ctx, dbc.GetUserSessionsParams{
+		Pk:            users.User.Pk,
+		ExpiredBefore: time.Now().UTC().Add(-h.config.ExpirationDelay),
+	})
 	if err != nil {
 		return err
 	}
@@ -216,7 +221,10 @@ func (h *Handler) ListUserSessions(c *echo.Context) error {
 		return err
 	}
 
-	dbSessions, err := h.db.GetUserSessions(ctx, users.User.Pk)
+	dbSessions, err := h.db.GetUserSessions(ctx, dbc.GetUserSessionsParams{
+		Pk:            users.User.Pk,
+		ExpiredBefore: time.Now().UTC().Add(-h.config.ExpirationDelay),
+	})
 	if err != nil {
 		return err
 	}
@@ -268,6 +276,35 @@ func (h *Handler) Logout(c *echo.Context) error {
 		return err
 	}
 	return c.JSON(200, MapSession(&ret))
+}
+
+// @Summary      Logout other sessions
+// @Description  Delete all sessions of the current user except the one making the request
+// @Tags         sessions
+// @Security     Jwt
+// @Success      204
+// @Failure      401  {object}  KError "Missing jwt token"
+// @Failure      403  {object}  KError "Invalid jwt token (or expired)"
+// @Router /sessions [delete]
+func (h *Handler) LogoutOthers(c *echo.Context) error {
+	ctx := c.Request().Context()
+	uid, err := GetCurrentUserId(c)
+	if err != nil {
+		return err
+	}
+	sid, err := GetCurrentSessionId(c)
+	if err != nil {
+		return err
+	}
+
+	err = h.db.ClearOtherSessions(ctx, dbc.ClearOtherSessionsParams{
+		SessionId: sid,
+		UserId:    uid,
+	})
+	if err != nil {
+		return err
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 // @Summary      Delete other session

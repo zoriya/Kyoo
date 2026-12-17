@@ -405,7 +405,7 @@ func main() {
 
 	g.POST("/sessions", h.Login)
 	r.GET("/sessions", h.ListMySessions)
-	r.DELETE("/sessions", h.Logout)
+	r.DELETE("/sessions", h.LogoutOthers)
 	r.DELETE("/sessions/:id", h.Logout)
 	r.GET("/users/:id/sessions", h.ListUserSessions)
 	r.GET("/users/me/sessions", h.ListMySessions)
