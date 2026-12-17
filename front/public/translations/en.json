@@ -108,6 +108,7 @@
 		"searchNone": "No episode matches “{{query}}”",
 		"next": "Next",
 		"thisMovie": "This movie",
+		"thisSerie": "This series",
 		"titleCount_one": "{{count}}{{more}} title",
 		"titleCount_other": "{{count}}{{more}} titles",
 		"moreTitles_one": "title",

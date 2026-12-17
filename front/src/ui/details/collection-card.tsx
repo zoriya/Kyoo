@@ -154,7 +154,7 @@ const CollectionPosters = ({
 							)}
 						>
 							{x.id === current
-								? t("show.thisMovie")
+								? t(x.kind === "movie" ? "show.thisMovie" : "show.thisSerie")
 								: (x.kind === "movie" ? x.airDate : x.startAir)?.getFullYear()}
 						</P>
 					</View>
