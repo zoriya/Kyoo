@@ -958,6 +958,25 @@ paths:
       tags:
       - jwt
   /sessions:
+    delete:
+      description: Delete all sessions of the current user except the one making the
+        request
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Missing jwt token
+          schema:
+            $ref: '#/definitions/main.KError'
+        "403":
+          description: Invalid jwt token (or expired)
+          schema:
+            $ref: '#/definitions/main.KError'
+      security:
+      - Jwt: []
+      summary: Logout other sessions
+      tags:
+      - sessions
     get:
       description: List all active sessions for the currently connected user
       produces:

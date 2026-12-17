@@ -278,6 +278,35 @@ func (h *Handler) Logout(c *echo.Context) error {
 	return c.JSON(200, MapSession(&ret))
 }
 
+// @Summary      Logout other sessions
+// @Description  Delete all sessions of the current user except the one making the request
+// @Tags         sessions
+// @Security     Jwt
+// @Success      204
+// @Failure      401  {object}  KError "Missing jwt token"
+// @Failure      403  {object}  KError "Invalid jwt token (or expired)"
+// @Router /sessions [delete]
+func (h *Handler) LogoutOthers(c *echo.Context) error {
+	ctx := c.Request().Context()
+	uid, err := GetCurrentUserId(c)
+	if err != nil {
+		return err
+	}
+	sid, err := GetCurrentSessionId(c)
+	if err != nil {
+		return err
+	}
+
+	err = h.db.ClearOtherSessions(ctx, dbc.ClearOtherSessionsParams{
+		SessionId: sid,
+		UserId:    uid,
+	})
+	if err != nil {
+		return err
+	}
+	return c.NoContent(http.StatusNoContent)
+}
+
 // @Summary      Delete other session
 // @Description  Delete a session and logout
 // @Tags         sessions
