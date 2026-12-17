@@ -17,6 +17,7 @@ export const itemMap = (
 		name: item.name,
 		subtitle: item.kind !== "collection" ? getDisplayDate(item) : null,
 		href: item.href,
+		playHref: item.kind !== "collection" ? item.playHref : null,
 		poster: images.poster,
 		banner: images.banner ?? images.thumbnail,
 		watchStatus:

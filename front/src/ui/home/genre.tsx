@@ -20,7 +20,7 @@ export const Header = ({
 }) => {
 	return (
 		<View scrollSnapOffset={fadeHeight}>
-			<H3 className="m-2 flex-row justify-between px-1 tv:mb-0 tv:ml-9">
+			<H3 className="tv:mb-0 tv:ml-9 m-2 flex-row justify-between px-1">
 				{title}
 			</H3>
 			{children}
@@ -62,5 +62,6 @@ GenreGrid.query = (genre: Genre): QueryIdentifier<Show> => ({
 		sort: "random",
 		// Limit the initial numbers of items
 		limit: Platform.isTV ? 20 : 10,
+		with: ["firstEntry", "nextEntry"],
 	},
 });

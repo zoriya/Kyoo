@@ -24,7 +24,7 @@ import {
 	useHighlighted,
 } from "~/primitives";
 import { DownloadedBadge } from "~/ui/downloads/button";
-import { cn } from "~/utils";
+import { cn, displayRuntime } from "~/utils";
 import { EntryContext } from "../items/context-menus";
 import { ItemProgress } from "../items/item-grid";
 
@@ -34,7 +34,9 @@ export const EntryBox = ({
 	slug,
 	serieSlug,
 	name,
+	number,
 	description,
+	runtime,
 	thumbnail,
 	href,
 	watchedPercent,
@@ -51,7 +53,9 @@ export const EntryBox = ({
 	// if serie slug is null, disable "Go to serie" in the context menu
 	serieSlug: string | null;
 	name: string | null;
+	number: string | null;
 	description: string | null;
+	runtime: number | null;
 	href: string | null;
 	thumbnail: KImage | null;
 	watchedPercent: number;
@@ -66,6 +70,12 @@ export const EntryBox = ({
 	const [focused, setFocused] = useState(false);
 	const [highlighted, highlight] = useHighlighted();
 	const { t } = useTranslation();
+	const right =
+		runtime && watchedPercent > 0 && watchedPercent < 100
+			? t("show.minLeft", {
+					count: Math.round((runtime * (100 - watchedPercent)) / 100),
+				})
+			: displayRuntime(runtime);
 
 	return (
 		<Link
@@ -85,10 +95,7 @@ export const EntryBox = ({
 				highlight.onBlur(e);
 			}}
 			{...(Platform.isTV && { android_ripple: undefined })}
-			className={cn(
-				"group w-87.5 items-center p-1 outline-0 tv:w-72",
-				className,
-			)}
+			className={cn("group tv:w-72 w-82 p-1 outline-0", className)}
 			{...props}
 		>
 			<Animated.View
@@ -104,8 +111,8 @@ export const EntryBox = ({
 					quality="low"
 					alt=""
 					className={cn(
-						"aspect-video w-full rounded",
-						"ring-accent group-highlighted:ring-3",
+						"aspect-video w-full rounded-[10px]",
+						"ring-highlight transition-shadow duration-150 group-highlighted:ring-3",
 						!videos.length && "grayscale",
 					)}
 				>
@@ -172,23 +179,33 @@ export const EntryBox = ({
 				</ThumbnailBackground>
 			</Animated.View>
 			<View
-				className="w-full items-center tv:h-20"
+				className="tv:h-20 mt-2.5 w-full"
 				style={{
 					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
 				}}
 			>
 				<P
-					numberOfLines={Platform.isTV ? 2 : undefined}
+					numberOfLines={Platform.isTV ? 2 : 1}
 					className={cn(
-						"text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline",
+						"font-semibold text-slate-900 transition-colors dark:text-slate-100",
+						"not-tv:group-highlighted:text-link!",
+						"tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50",
 						!videos.length && "text-slate-600 dark:text-slate-300",
 					)}
 				>
 					{name ?? t("show.episodeNoMetadata")}
 				</P>
-				<SubP numberOfLines={Platform.isTV ? 1 : 3} className="text-center">
-					{description}
-				</SubP>
+				<View className="mt-0.5 flex-row gap-2">
+					{number && (
+						<P className="text-sm font-medium text-slate-700 dark:text-slate-300">
+							{number}
+						</P>
+					)}
+					<SubP numberOfLines={1} className="flex-1">
+						{description}
+					</SubP>
+					{right && <SubP>{right}</SubP>}
+				</View>
 			</View>
 		</Link>
 	);
@@ -196,17 +213,17 @@ export const EntryBox = ({
 
 EntryBox.Loader = (props: object) => {
 	return (
-		<View className="h-full w-87.5 items-center p-1 tv:w-72" {...props}>
-			<Image.Loader className="aspect-video w-full" />
-			<Skeleton className="w-1/2" />
+		<View className="tv:w-72 h-full w-82 p-1" {...props}>
+			<Image.Loader className="aspect-video w-full rounded-[10px]" />
+			<Skeleton className="mt-2.5 w-1/2" />
 			<Skeleton className="h-3 w-4/5" />
 		</View>
 	);
 };
 
 EntryBox.layout = {
-	size: rem(87.5),
+	size: rem(82),
 	numColumns: { xs: 3, sm: 4, md: 5, lg: 6, xl: 8 },
-	gap: { xs: rem(1), md: rem(2) },
+	gap: { xs: rem(2), md: rem(3.5) },
 	layout: "grid",
 } satisfies Layout;

@@ -39,10 +39,13 @@ export const entryMap = (
 	kind: entry.kind,
 	slug: entry.slug,
 	serieSlug: entry.show?.slug ?? null,
-	name: entry.show
-		? `${entry.show.name} ${entryDisplayNumber(entry)}`
-		: entry.name,
-	description: entry.name,
+	name: entry.show?.name ?? entry.name,
+	number:
+		entry.kind === "movie"
+			? (entry.airDate?.getFullYear().toString() ?? null)
+			: entryDisplayNumber(entry),
+	description: entry.kind === "movie" ? null : entry.name,
+	runtime: entry.runtime,
 	thumbnail:
 		entry.thumbnail ??
 		(entry.show ? showImages(entry.show, preferOriginal).thumbnail : null),
