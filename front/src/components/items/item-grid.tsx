@@ -2,7 +2,7 @@ import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
 import type { KImage, WatchStatusV } from "~/models";
@@ -16,6 +16,7 @@ import {
 	Skeleton,
 	SubP,
 	tooltip,
+	useBreakpointMap,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { DownloadedBadge } from "~/ui/downloads/button";
@@ -93,7 +94,7 @@ export const ItemGrid = ({
 			{...(Platform.isTV && { android_ripple: undefined })}
 			className={cn(
 				"group p-1 outline-0",
-				horizontal && "tv:w-32 h-full w-36 md:w-52",
+				horizontal && "h-full w-36 md:w-52 tv:w-32",
 				className,
 			)}
 			{...props}
@@ -208,7 +209,7 @@ ItemGrid.Loader = ({
 }) => {
 	return (
 		<View
-			className={cn("w-full p-1", horizontal && "tv:w-32 h-full w-36 md:w-52")}
+			className={cn("w-full p-1", horizontal && "h-full w-36 md:w-52 tv:w-32")}
 			{...props}
 		>
 			<Poster.Loader className="w-full rounded-[10px]" />
@@ -224,3 +225,16 @@ ItemGrid.layout = {
 	gap: { xs: rem(2), md: rem(3.5) },
 	layout: "grid",
 } satisfies Layout;
+
+// fit as many columns as cards the size of the home's rows
+export const useItemGridLayout = (padding: number) => {
+	const { width } = useWindowDimensions();
+	const { size, gap } = useBreakpointMap(ItemGrid.layout);
+	return {
+		...ItemGrid.layout,
+		numColumns: Math.max(
+			3,
+			Math.round((width - 2 * padding + gap) / (size + gap)),
+		),
+	};
+};

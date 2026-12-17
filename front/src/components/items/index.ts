@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import type { Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { getDisplayDate } from "~/utils";
-import { ItemGrid } from "./item-grid";
+import { ItemGrid, useItemGridLayout } from "./item-grid";
 import { ItemList } from "./item-list";
 
 export const itemMap = (
@@ -29,4 +29,4 @@ export const itemMap = (
 	};
 };
 
-export { ItemGrid, ItemList };
+export { ItemGrid, ItemList, useItemGridLayout };

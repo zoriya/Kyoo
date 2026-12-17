@@ -156,6 +156,7 @@
 		"order": "Order",
 		"not": "Not",
 		"clear-filters": "Clear filters",
+		"watchStatus": "Watch status",
 		"empty": "No show matches these filters."
 	},
 	"profile": {

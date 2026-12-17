@@ -1,6 +1,8 @@
 import { useDeferredValue } from "react";
-import { ItemGrid, itemMap } from "~/components/items";
+import { View } from "react-native";
+import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
 import { InfiniteFetch } from "~/data";
+import { rem, useBreakpointValue } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
@@ -21,31 +23,39 @@ export const BrowsePage = () => {
 	const listSortBy = useDeferredValue(sortBy);
 	const listSortOrd = useDeferredValue(sortOrd);
 	const listSearch = useDeferredValue(search);
+	const padding = useBreakpointValue({ xs: rem(2), md: rem(8) });
 
 	return (
-		<InfiniteFetch
-			extraData={preferOriginal}
-			query={browseQuery({
-				filter: listFilter,
-				sortBy: listSortBy,
-				sortOrd: listSortOrd,
-				search: listSearch,
-				showCollectionItems,
-			})}
-			layout={ItemGrid.layout}
-			Header={
-				<BrowseSettings
-					sortBy={sortBy}
-					sortOrd={sortOrd}
-					setSort={(key, ord) => {
-						setSort(ord === "desc" ? `-${key}` : key);
-					}}
-					filter={filter}
-					setFilter={setFilter}
-				/>
-			}
-			Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
-			Loader={() => <ItemGrid.Loader />}
-		/>
+		<View className="flex-1">
+			<BrowseSettings
+				sortBy={sortBy}
+				sortOrd={sortOrd}
+				setSort={(key, ord) => {
+					setSort(ord === "desc" ? `-${key}` : key);
+				}}
+				filter={filter}
+				setFilter={setFilter}
+				searching={!!search}
+			/>
+			<InfiniteFetch
+				extraData={preferOriginal}
+				query={browseQuery({
+					filter: listFilter,
+					sortBy: listSortBy,
+					sortOrd: listSortOrd,
+					search: listSearch,
+					showCollectionItems,
+				})}
+				layout={useItemGridLayout(padding)}
+				contentContainerStyle={{
+					paddingTop: rem(6),
+					paddingBottom: rem(18),
+					paddingLeft: padding,
+					paddingRight: padding,
+				}}
+				Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
+				Loader={() => <ItemGrid.Loader />}
+			/>
+		</View>
 	);
 };

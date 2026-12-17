@@ -1,0 +1,68 @@
+import { View } from "react-native";
+import { cn } from "~/utils";
+import { PressableFeedback } from "./links";
+import { P } from "./text";
+
+export const Segmented = <T extends string | number>({
+	options,
+	value,
+	setValue,
+	outline,
+	className,
+}: {
+	options: { label: string; value: T }[];
+	value: T;
+	setValue: (value: T) => void;
+	// a bordered bar sharing the whole width, for menus
+	outline?: boolean;
+	className?: string;
+}) => {
+	return (
+		<View
+			role="radiogroup"
+			className={cn(
+				"flex-row rounded-full",
+				outline
+					? "self-stretch overflow-hidden border border-outline"
+					: "gap-0.5 self-start bg-card p-1",
+				className,
+			)}
+		>
+			{options.map((x, i) => (
+				<PressableFeedback
+					key={x.value}
+					role="radio"
+					aria-checked={x.value === value}
+					onPress={() => setValue(x.value)}
+					className={cn(
+						"group flex-row items-center outline-0",
+						"ring-highlight focus-visible:ring-3 native:highlighted:ring-3",
+						"transition-colors tv:highlighted:scale-105",
+						outline
+							? cn(
+									"h-11 flex-1 justify-center highlighted:bg-slate-400/15",
+									i > 0 && "border-l border-outline",
+									x.value === value &&
+										"bg-selected highlighted:bg-selected-highlight",
+								)
+							: cn("h-8 rounded-full px-3.5", x.value === value && "bg-accent"),
+					)}
+				>
+					<P
+						numberOfLines={1}
+						className={cn(
+							"text-[13.5px] font-medium",
+							outline
+								? x.value === value && "text-accent dark:text-purple-200"
+								: x.value === value
+									? "text-slate-50 dark:text-slate-50"
+									: "text-slate-600 dark:text-slate-300 group-highlighted:text-slate-900 dark:group-highlighted:text-slate-50",
+						)}
+					>
+						{x.label}
+					</P>
+				</PressableFeedback>
+			))}
+		</View>
+	);
+};
