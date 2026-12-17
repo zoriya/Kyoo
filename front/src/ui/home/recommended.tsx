@@ -6,7 +6,7 @@ import {
 	OfflineBoundary,
 	OfflineView,
 	type QueryIdentifier,
-	useInfiniteFetch,
+	useInfiniteDLE,
 } from "~/data";
 import { Show } from "~/models";
 import { showImages } from "~/models/utils/images";
@@ -65,7 +65,7 @@ export const Recommended = () => {
 const RecommendedList = () => {
 	const { t } = useTranslation();
 	const { numColumns, gap } = useBreakpointMap(ItemDetails.layout);
-	const { items } = useInfiniteFetch(Recommended.query());
+	const { items, isFetching } = useInfiniteDLE(Recommended.query());
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 
 	return (
@@ -75,7 +75,8 @@ const RecommendedList = () => {
 				{[...Array(numColumns)].map((_, x) => (
 					<View key={x} className="flex-1" style={{ gap }}>
 						{[...Array(itemCount / numColumns)].map((_, y) => {
-							if (!items) return <ItemDetails.Loader key={y} />;
+							if (isFetching && !items.length)
+								return <ItemDetails.Loader key={y} />;
 							const item = items[x * (itemCount / numColumns) + y];
 							if (!item) return null;
 							return (

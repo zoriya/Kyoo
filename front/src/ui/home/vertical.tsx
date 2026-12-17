@@ -5,7 +5,7 @@ import {
 	OfflineBoundary,
 	OfflineView,
 	type QueryIdentifier,
-	useInfiniteFetch,
+	useInfiniteDLE,
 } from "~/data";
 import { Show } from "~/models";
 import { useSetting } from "~/ui/settings/base";
@@ -33,22 +33,22 @@ export const VerticalRecommended = () => {
 
 const VerticalList = () => {
 	const { t } = useTranslation();
-	const { items } = useInfiniteFetch(VerticalRecommended.query());
+	const { items, isFetching } = useInfiniteDLE(VerticalRecommended.query());
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 
 	return (
 		<View>
 			<Header title={t("home.recommended")} />
 			<View className="mx-2 flex-1 gap-2">
-				{items
-					? items.map((x) => (
+				{isFetching && !items.length
+					? [...Array(3)].map((_, i) => <ItemList.Loader key={i} />)
+					: items.map((x) => (
 							<ItemList
 								key={x.slug}
 								{...itemMap(x, preferOriginal)}
 								scrollSnapAlign="start"
 							/>
-						))
-					: [...Array(3)].map((_, i) => <ItemList.Loader key={i} />)}
+						))}
 			</View>
 		</View>
 	);
