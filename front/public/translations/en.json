@@ -348,6 +348,8 @@
 			"description": "Created {{createdDate}} - Last used {{lastUsed}}",
 			"current": "Current session",
 			"revoke": "Revoke",
+			"last-used": "Last used {{date}}",
+			"revoke-others": "Sign out all other sessions",
 			"device": {
 				"label": "Login a TV",
 				"description": "Enter the code displayed on your TV to log it into your account.",
@@ -364,6 +366,10 @@
 			"open-profile": "Open your {{provider}} profile",
 			"link": "Link",
 			"delete": "Unlink your kyoo's account with your {{provider}} account"
+		},
+		"danger": {
+			"label": "Danger zone",
+			"description": "Removes your watch history and watchlist from this server. This can't be undone."
 		},
 		"about": {
 			"label": "About",

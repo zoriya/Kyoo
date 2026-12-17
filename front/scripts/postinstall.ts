@@ -92,7 +92,52 @@ export const supportedLanguages = [
 	);
 }
 
+// hermes has no Intl.PluralRules nor Intl.RelativeTimeFormat, polyfill them
+// with the data of every language we ship (browsers have them already)
+async function intl() {
+	const dir = new URL("../src/providers/", import.meta.url);
+	const langs = (
+		await readdir(new URL("../public/translations/", import.meta.url))
+	)
+		.map((x) => x.replace(".json", ""))
+		.sort();
+	const imports = [];
+	for (const pkg of ["intl-pluralrules", "intl-relativetimeformat"]) {
+		imports.push(`import "@formatjs/${pkg}/polyfill.js";`);
+		const data = new Set<string>();
+		for (const lang of langs) {
+			// pt-BR's data is pt's, use the base language when there's no exact match
+			const exists = await Bun.file(
+				new URL(
+					`../node_modules/@formatjs/${pkg}/locale-data/${lang}.js`,
+					import.meta.url,
+				),
+			).exists();
+			data.add(exists ? lang : lang.split("-")[0]);
+		}
+		for (const x of data)
+			imports.push(`import "@formatjs/${pkg}/locale-data/${x}.js";`);
+	}
+	await Bun.write(
+		new URL("intl.compile.native.ts", dir),
+		`// this file is auto-generated via a postinstall script.
+
+import "@formatjs/intl-getcanonicallocales/polyfill.js";
+import "@formatjs/intl-locale/polyfill.js";
+${imports.join("\n")}
+`,
+	);
+	await Bun.write(
+		new URL("intl.compile.ts", dir),
+		`// this file is auto-generated via a postinstall script.
+// browsers ship Intl, only native needs the polyfills (see intl.compile.native.ts)
+export {};
+`,
+	);
+}
+
 await fonts();
 await jassub();
 await libpgs();
 await translations();
+await intl();

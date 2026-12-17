@@ -7,9 +7,9 @@ import { Image } from "react-native";
 import { Fetch, type QueryIdentifier, useMutation } from "~/data";
 import { type KyooError, User } from "~/models";
 import { AuthInfo } from "~/models/auth-info";
-import { Button, IconButton, Link, P, Skeleton, tooltip } from "~/primitives";
+import { IconButton, Link, P, Skeleton, tooltip } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import { Preference, SettingsContainer } from "./base";
+import { PrefButton, Preference, SettingsContainer } from "./base";
 
 export const OidcSettings = () => {
 	const { t } = useTranslation();
@@ -51,7 +51,7 @@ export const OidcSettings = () => {
 										x.logo != null && (
 											<Image
 												source={{ uri: x.logo }}
-												className="mr-4 h-6 w-6"
+												className="m-1.5 h-6 w-6"
 												resizeMode="contain"
 											/>
 										)
@@ -87,7 +87,7 @@ export const OidcSettings = () => {
 											/>
 										</>
 									) : (
-										<Button
+										<PrefButton
 											text={t("settings.oidc.link")}
 											as={Link}
 											href={x.link}
