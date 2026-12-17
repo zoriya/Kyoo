@@ -57,6 +57,16 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (S
 	return i, err
 }
 
+const deleteExpiredSessions = `-- name: DeleteExpiredSessions :exec
+delete from keibi.sessions
+where last_used < $1::timestamptz
+`
+
+func (q *Queries) DeleteExpiredSessions(ctx context.Context, expiredBefore time.Time) error {
+	_, err := q.db.Exec(ctx, deleteExpiredSessions, expiredBefore)
+	return err
+}
+
 const deleteSession = `-- name: DeleteSession :one
 delete from keibi.sessions as s using keibi.users as u
 where s.user_pk = u.pk
@@ -174,12 +184,18 @@ from
 	inner join keibi.users as u on u.pk = s.user_pk
 where
 	u.pk = $1
+	and s.last_used > $2::timestamptz
 order by
 	last_used
 `
 
-func (q *Queries) GetUserSessions(ctx context.Context, pk int32) ([]Session, error) {
-	rows, err := q.db.Query(ctx, getUserSessions, pk)
+type GetUserSessionsParams struct {
+	Pk            int32     `json:"pk"`
+	ExpiredBefore time.Time `json:"expiredBefore"`
+}
+
+func (q *Queries) GetUserSessions(ctx context.Context, arg GetUserSessionsParams) ([]Session, error) {
+	rows, err := q.db.Query(ctx, getUserSessions, arg.Pk, arg.ExpiredBefore)
 	if err != nil {
 		return nil, err
 	}

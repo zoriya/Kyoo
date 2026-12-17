@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"net/http"
@@ -141,6 +142,7 @@ func (h *Handler) createSession(c *echo.Context, user *User) error {
 	if err != nil {
 		return err
 	}
+	go h.db.DeleteExpiredSessions(context.WithoutCancel(ctx), time.Now().UTC().Add(-h.config.ExpirationDelay))
 	return c.JSON(201, MapSessionToken(&session, token))
 }
 
@@ -168,7 +170,10 @@ func (h *Handler) ListMySessions(c *echo.Context) error {
 		return err
 	}
 
-	dbSessions, err := h.db.GetUserSessions(ctx, users.User.Pk)
+	dbSessions, err := h.db.GetUserSessions(ctx, dbc.GetUserSessionsParams{
+		Pk:            users.User.Pk,
+		ExpiredBefore: time.Now().UTC().Add(-h.config.ExpirationDelay),
+	})
 	if err != nil {
 		return err
 	}
@@ -216,7 +221,10 @@ func (h *Handler) ListUserSessions(c *echo.Context) error {
 		return err
 	}
 
-	dbSessions, err := h.db.GetUserSessions(ctx, users.User.Pk)
+	dbSessions, err := h.db.GetUserSessions(ctx, dbc.GetUserSessionsParams{
+		Pk:            users.User.Pk,
+		ExpiredBefore: time.Now().UTC().Add(-h.config.ExpirationDelay),
+	})
 	if err != nil {
 		return err
 	}
