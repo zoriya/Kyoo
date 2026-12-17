@@ -287,7 +287,7 @@ func (h *Handler) EditSelf(c *echo.Context) error {
 		return err
 	}
 
-	ret, err := h.db.UpdateUser(ctx, dbc.UpdateUserParams{
+	_, err = h.db.UpdateUser(ctx, dbc.UpdateUserParams{
 		Id:       uid,
 		Username: req.Username,
 		Email:    req.Email,
@@ -299,7 +299,17 @@ func (h *Handler) EditSelf(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(200, MapDbUser(&ret))
+	// the update doesn't return the user's oidc handles
+	dbuser, err := h.db.GetUser(ctx, dbc.GetUserParams{
+		UseId: true,
+		Id:    uid,
+	})
+	if err != nil {
+		return err
+	}
+	ret := MapDbUser(&dbuser.User)
+	ret.Oidc = dbuser.Oidc
+	return c.JSON(200, ret)
 }
 
 // @Summary      Edit user
@@ -335,7 +345,7 @@ func (h *Handler) EditUser(c *echo.Context) error {
 		return err
 	}
 
-	ret, err := h.db.UpdateUser(ctx, dbc.UpdateUserParams{
+	_, err = h.db.UpdateUser(ctx, dbc.UpdateUserParams{
 		Id:       uid,
 		Username: req.Username,
 		Email:    req.Email,
@@ -347,7 +357,17 @@ func (h *Handler) EditUser(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(200, MapDbUser(&ret))
+	// the update doesn't return the user's oidc handles
+	dbuser, err := h.db.GetUser(ctx, dbc.GetUserParams{
+		UseId: true,
+		Id:    uid,
+	})
+	if err != nil {
+		return err
+	}
+	ret := MapDbUser(&dbuser.User)
+	ret.Oidc = dbuser.Oidc
+	return c.JSON(200, ret)
 }
 
 // @Summary      Edit password
