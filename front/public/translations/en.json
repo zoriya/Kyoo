@@ -1,9 +1,13 @@
 {
 	"home": {
 		"recommended": "Recommended",
-		"news": "News",
+		"recommended-description": "Picked at random from the library",
+		"picked": "Picked for you",
+		"news": "New on the server",
+		"news-description": "Latest episodes and movies added",
 		"watchlist": "Continue watching",
-		"info": "See more",
+		"info": "More info",
+		"browse-genre": "Browse {{genre, lowercase}}",
 		"spotlight": "Spotlight",
 		"none": "No episodes",
 		"watchlistLogin": "To keep track of what you watched or plan to watch, you need to login.",

@@ -103,6 +103,7 @@ export const InfiniteView = <Data, Type extends string = string>({
 	onStartReached?: LegendListProps["onStartReached"];
 	maintainVisibleContentPosition?: LegendListProps["maintainVisibleContentPosition"];
 	onScroll?: LegendListProps["onScroll"];
+	onLayout?: LegendListProps["onLayout"];
 	scrollEventThrottle?: LegendListProps["scrollEventThrottle"];
 	columnWrapperStyle?: Omit<ViewStyle, "gap" | "rowGap" | "columnGap">;
 }): ReactElement | null => {
