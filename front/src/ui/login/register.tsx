@@ -1,10 +1,10 @@
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { useDLE } from "~/data";
-import { A, Button, H1, Input, P } from "~/primitives";
-import { FormPage } from "./form";
+import { A, Button, Input, P } from "~/primitives";
+import { Field, FormHeader, FormPage } from "./form";
 import { useLogin } from "./logic";
 import { OidcLogin } from "./oidc";
 import { PasswordInput } from "./password-input";
@@ -27,51 +27,53 @@ export const RegisterPage = () => {
 	if (info?.allowRegister === false) {
 		return (
 			<FormPage apiUrl={apiUrl}>
-				<OidcLogin apiUrl={apiUrl} />
-				<H1 className="pb-4">{t("login.register")}</H1>
-				<P className="mb-6">
+				<FormHeader title={t("login.register")} />
+				<P>
 					{t(
 						Object.values(info.oidc).length > 0
 							? "login.register-disabled-oidc"
 							: "login.register-disabled",
 					)}
 				</P>
-				<P>
-					<Trans i18nKey="login.or-login">
-						Have an account already?
-						<A href="/login">Log in</A>.
-					</Trans>
-				</P>
+				<OidcLogin apiUrl={apiUrl} />
+				<A href="/login" className="self-center text-sm dark:text-purple-300">
+					{t("login.login")}
+				</A>
 			</FormPage>
 		);
 	}
 
 	return (
 		<FormPage apiUrl={apiUrl}>
-			<H1 className="pb-4">{t("login.register")}</H1>
+			<FormHeader
+				title={t("login.register-title")}
+				description={t("login.register-description")}
+				mode="register"
+				apiUrl={apiUrl}
+			/>
 			<OidcLogin apiUrl={apiUrl} />
-			<P className="pl-2">{t("login.username")}</P>
-			<Input
-				autoComplete="username"
-				onChangeText={(value) => setUsername(value)}
-				autoFocus={Platform.isTV}
-			/>
-
-			<P className="pt-2 pl-2">{t("login.email")}</P>
-			<Input autoComplete="email" onChangeText={(value) => setEmail(value)} />
-
-			<P className="pt-2 pl-2">{t("login.password")}</P>
-			<PasswordInput
-				autoComplete="new-password"
-				onChangeText={(value) => setPassword(value)}
-			/>
-
-			<P className="pt-2 pl-2">{t("login.confirm")}</P>
-			<PasswordInput
-				autoComplete="new-password"
-				onChangeText={(value) => setConfirm(value)}
-			/>
-
+			<Field label={t("login.username")}>
+				<Input
+					autoComplete="username"
+					onChangeText={(value) => setUsername(value)}
+					autoFocus={Platform.isTV}
+				/>
+			</Field>
+			<Field label={t("login.email")}>
+				<Input autoComplete="email" onChangeText={(value) => setEmail(value)} />
+			</Field>
+			<Field label={t("login.password")}>
+				<PasswordInput
+					autoComplete="new-password"
+					onChangeText={(value) => setPassword(value)}
+				/>
+			</Field>
+			<Field label={t("login.confirm")}>
+				<PasswordInput
+					autoComplete="new-password"
+					onChangeText={(value) => setConfirm(value)}
+				/>
+			</Field>
 			{password !== confirm && (
 				<P className="text-red-500 dark:text-red-500">
 					{t("login.password-no-match")}
@@ -92,14 +94,8 @@ export const RegisterPage = () => {
 					if (error) return;
 					router.replace("/");
 				}}
-				className="m-2 my-6 w-60 self-center"
+				className="h-12 shadow-lg shadow-accent/40"
 			/>
-			<P>
-				<Trans i18nKey="login.or-login">
-					Have an account already?
-					<A href="/login">Log in</A>.
-				</Trans>
-			</P>
 		</FormPage>
 	);
 };

@@ -4,10 +4,11 @@ import { Platform, View } from "react-native";
 import { z } from "zod/v4";
 import { useDLE } from "~/data";
 import { RetryableError } from "~/models/retryable-error";
-import { Button, H1, Input, Link, P } from "~/primitives";
+import { Button, Input, Link, P } from "~/primitives";
 import { useToken } from "~/providers/account-context";
 import { defaultApiUrl } from "~/providers/account-provider";
 import { storeValue, useStoreValue } from "~/providers/settings";
+import { FormHeader, FormPage } from "./form";
 import { addGuestAccount } from "./logic";
 import { OidcLogin } from "./oidc";
 
@@ -53,60 +54,53 @@ export const ServerUrlPage = () => {
 	const { t } = useTranslation();
 
 	return (
-		<View className="m-6 flex-1 justify-between">
-			<H1>{t("login.server")}</H1>
-			<View className="justify-center">
-				<Input
-					defaultValue={serverUrl}
-					onChangeText={setApiUrl}
-					autoCorrect={false}
-					autoCapitalize="none"
-					autoFocus={Platform.isTV}
+		<FormPage apiUrl={resolvedUrl ?? undefined}>
+			<FormHeader title={t("login.server")} />
+			<Input
+				defaultValue={serverUrl}
+				onChangeText={setApiUrl}
+				autoCorrect={false}
+				autoCapitalize="none"
+				autoFocus={Platform.isTV}
+			/>
+			{!!_apiUrl && !resolvedUrl && (
+				<P className="text-red-500 dark:text-red-500">
+					{error
+						? error.message === "offline"
+							? t("errors.invalid-server")
+							: error.message
+						: t("misc.loading")}
+				</P>
+			)}
+			<View className="flex-row gap-3">
+				<Button
+					text={t("login.login")}
+					as={Link}
+					href="/login"
+					onPress={() => storeValue("loginServer", resolvedUrl)}
+					disabled={resolvedUrl == null}
+					className="flex-1"
 				/>
-				{!!_apiUrl && !resolvedUrl && (
-					<P className="self-center text-red-500 dark:text-red-500">
-						{error
-							? error.message === "offline"
-								? t("errors.invalid-server")
-								: error.message
-							: t("misc.loading")}
-					</P>
-				)}
+				<Button
+					text={t("login.register")}
+					as={Link}
+					href="/register"
+					onPress={() => storeValue("loginServer", resolvedUrl)}
+					disabled={resolvedUrl == null}
+					className="flex-1"
+				/>
 			</View>
-			<View className="mb-2">
-				<View className="flex-row gap-4">
-					<Button
-						text={t("login.login")}
-						as={Link}
-						href="/login"
-						onPress={() => storeValue("loginServer", resolvedUrl)}
-						disabled={resolvedUrl == null}
-						className="flex-1"
-					/>
-					<Button
-						text={t("login.register")}
-						as={Link}
-						href="/register"
-						onPress={() => storeValue("loginServer", resolvedUrl)}
-						disabled={resolvedUrl == null}
-						className="flex-1"
-					/>
-				</View>
-				{info?.allowGuests && (
-					<Button
-						text={t("login.guest")}
-						as={Link}
-						href="/"
-						replace
-						onPress={() =>
-							addGuestAccount(resolvedUrl!, info.guestClaims ?? {})
-						}
-						disabled={resolvedUrl == null}
-						className="mt-4"
-					/>
-				)}
-			</View>
-			<View />
-		</View>
+			{info?.allowGuests && (
+				<Button
+					text={t("login.guest")}
+					as={Link}
+					href="/"
+					replace
+					onPress={() => addGuestAccount(resolvedUrl!, info.guestClaims ?? {})}
+					className="bg-slate-500/20 highlighted:bg-slate-500/40"
+					textClassName="text-slate-900 dark:text-slate-100"
+				/>
+			)}
+		</FormPage>
 	);
 };

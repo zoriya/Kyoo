@@ -12,14 +12,15 @@ export const OidcLogin = ({ apiUrl }: { apiUrl: string }) => {
 			query={OidcLogin.query(apiUrl)}
 			Render={(info) => (
 				<>
-					<View className="my-2 items-center">
+					<View scrollSnapAlign="center" className="gap-2">
 						{Object.entries(info.oidc).map(([id, provider], index) => (
 							<Button
 								as={Link}
 								key={id}
 								href={provider.connect}
 								replace
-								className="w-full sm:w-3/4"
+								className="h-12 bg-white highlighted:bg-slate-100 native:highlighted:bg-slate-100"
+								textClassName="font-semibold text-slate-900 dark:text-slate-900"
 								hasTVPreferredFocus={index === 0}
 								left={
 									provider.logo ? (
@@ -34,19 +35,21 @@ export const OidcLogin = ({ apiUrl }: { apiUrl: string }) => {
 							/>
 						))}
 					</View>
-					{Object.keys(info.oidc).length > 0 && <HRP text={t("misc.or")} />}
+					{Object.keys(info.oidc).length > 0 && (
+						<HRP text={t("login.or-password")} />
+					)}
 				</>
 			)}
 			Loader={() => (
 				<>
-					<View className="my-2 items-center">
+					<View className="gap-2">
 						{[...Array(3)].map((_, i) => (
-							<Button key={i} className="w-full sm:w-3/4">
+							<Button key={i}>
 								<Skeleton />
 							</Button>
 						))}
 					</View>
-					<HRP text={t("misc.or")} />
+					<HRP text={t("login.or-password")} />
 				</>
 			)}
 		/>

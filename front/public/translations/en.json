@@ -441,6 +441,14 @@
 	"login": {
 		"login": "Login",
 		"register": "Register",
+		"welcome": "Welcome back",
+		"welcome-description": "Pick up right where you left off.",
+		"library": "From this server’s library",
+		"shuffle": "Show another title",
+		"change-server": "Change",
+		"or-password": "or with a password",
+		"register-title": "Create your account",
+		"register-description": "Accounts live on this server. An admin may need to approve yours.",
 		"guest": "Continue as guest",
 		"guest-name": "Guest",
 		"guest-forbidden": "This instance of kyoo does not allow guests.",
@@ -460,8 +468,9 @@
 		"register-disabled": "Registrations are disabled.",
 		"register-disabled-oidc": "Password registration is disabled. Use OIDC.",
 		"device": {
-			"instructions": "On your phone or computer, go to {{url}} (Settings > Sessions > Login a TV) and enter this code:",
-			"or-login": "Or login/register"
+			"title": "Sign in with your phone",
+			"instructions": "On your phone, go to {{url}} (Sessions > Login a TV) and enter:",
+			"or-login": "Use a password instead"
 		},
 		"switch": {
 			"title": "Who's watching?",

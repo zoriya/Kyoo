@@ -178,6 +178,7 @@ const ApiKeysHeader = ({ create }: { create: () => void }) => {
 				onPress={create}
 				className="h-10 self-start border border-outline bg-transparent pr-4 pl-3.5 highlighted:bg-slate-500/15"
 				textClassName="text-sm font-medium text-slate-900 dark:text-slate-100"
+				iconClassName="fill-slate-900 dark:fill-slate-100"
 			/>
 			<View className="flex-row items-center gap-4 rounded-t-2xl border-b border-outline bg-card px-5 py-3.5">
 				<SubP className="flex-1 text-xs font-semibold tracking-widest uppercase">

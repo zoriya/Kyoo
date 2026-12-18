@@ -1,12 +1,12 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { useDLE } from "~/data";
-import { A, Button, H1, Input, P } from "~/primitives";
+import { A, Button, Input, P } from "~/primitives";
 import { DeviceLoginPage } from "./device";
-import { FormPage } from "./form";
-import { useLogin } from "./logic";
+import { Field, FormHeader, FormPage } from "./form";
+import { addGuestAccount, useLogin } from "./logic";
 import { OidcLogin } from "./oidc";
 import { PasswordInput } from "./password-input";
 import { useLoginServer } from "./server-url";
@@ -28,20 +28,27 @@ export const LoginPage = () => {
 
 	return (
 		<FormPage apiUrl={apiUrl}>
-			<H1 className="pb-4">{t("login.login")}</H1>
+			<FormHeader
+				title={t("login.welcome")}
+				description={t("login.welcome-description")}
+				mode={info?.allowRegister !== false ? "login" : undefined}
+				apiUrl={apiUrl}
+			/>
 			<OidcLogin apiUrl={apiUrl} />
-			<P className="pl-2">{t("login.username")}</P>
-			<Input
-				autoComplete="username"
-				onChangeText={(value) => setUsername(value)}
-				autoCapitalize="none"
-				autoFocus={Platform.isTV}
-			/>
-			<P className="pt-2 pl-2">{t("login.password")}</P>
-			<PasswordInput
-				autoComplete="password"
-				onChangeText={(value) => setPassword(value)}
-			/>
+			<Field label={t("login.username")}>
+				<Input
+					autoComplete="username"
+					onChangeText={(value) => setUsername(value)}
+					autoCapitalize="none"
+					autoFocus={Platform.isTV}
+				/>
+			</Field>
+			<Field label={t("login.password")}>
+				<PasswordInput
+					autoComplete="password"
+					onChangeText={(value) => setPassword(value)}
+				/>
+			</Field>
 			{error && <P className="text-red-500 dark:text-red-500">{error}</P>}
 			<Button
 				text={t("login.login")}
@@ -55,15 +62,17 @@ export const LoginPage = () => {
 					if (error) return;
 					router.replace("/");
 				}}
-				className="m-2 my-6 w-60 self-center"
+				className="h-12 shadow-lg shadow-accent/40"
 			/>
-			{info?.allowRegister !== false && (
-				<P>
-					<Trans i18nKey="login.or-register">
-						Don’t have an account?
-						<A href="/register">Register</A>.
-					</Trans>
-				</P>
+			{info?.allowGuests && (
+				<A
+					href="/"
+					replace
+					onPress={() => addGuestAccount(apiUrl, info.guestClaims ?? {})}
+					className="self-center text-sm dark:text-purple-300"
+				>
+					{t("login.guest")}
+				</A>
 			)}
 		</FormPage>
 	);

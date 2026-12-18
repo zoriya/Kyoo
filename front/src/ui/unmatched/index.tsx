@@ -266,6 +266,7 @@ const UnmatchedList = ({
 						}}
 						className="h-10 border border-outline bg-transparent pr-4 pl-3.5 highlighted:bg-slate-500/15"
 						textClassName="text-sm font-medium text-slate-900 dark:text-slate-100"
+						iconClassName="fill-slate-900 dark:fill-slate-100"
 					/>
 				</View>
 			}

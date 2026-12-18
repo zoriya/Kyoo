@@ -8,6 +8,7 @@ export const Segmented = <T extends string | number>({
 	value,
 	setValue,
 	outline,
+	stretch = outline,
 	className,
 }: {
 	options: { label: string; value: T }[];
@@ -15,6 +16,8 @@ export const Segmented = <T extends string | number>({
 	setValue: (value: T) => void;
 	// a bordered bar sharing the whole width, for menus
 	outline?: boolean;
+	// share the whole width between the options
+	stretch?: boolean;
 	className?: string;
 }) => {
 	return (
@@ -22,9 +25,10 @@ export const Segmented = <T extends string | number>({
 			role="radiogroup"
 			className={cn(
 				"flex-row rounded-full",
+				stretch ? "self-stretch" : "self-start",
 				outline
-					? "self-stretch overflow-hidden border border-outline"
-					: "gap-0.5 self-start bg-card p-1",
+					? "overflow-hidden border border-outline"
+					: "gap-0.5 bg-card p-1",
 				className,
 			)}
 		>
@@ -38,9 +42,10 @@ export const Segmented = <T extends string | number>({
 						"group flex-row items-center outline-0",
 						"ring-highlight focus-visible:ring-3 native:highlighted:ring-3",
 						"transition-colors tv:highlighted:scale-105",
+						stretch && "flex-1 justify-center",
 						outline
 							? cn(
-									"h-11 flex-1 justify-center highlighted:bg-slate-400/15",
+									"h-11 highlighted:bg-slate-400/15",
 									i > 0 && "border-l border-outline",
 									x.value === value &&
 										"bg-selected highlighted:bg-selected-highlight",

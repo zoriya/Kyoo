@@ -8,6 +8,7 @@ import { useNavigation, usePathname, useRouter } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
 import {
 	type ComponentProps,
+	type ComponentType,
 	useEffect,
 	useLayoutEffect,
 	useRef,
@@ -131,7 +132,7 @@ export const NavbarTitle = ({
 			{...tooltip(t("navbar.home"))}
 			{...props}
 		>
-			<View className="overflow-hidden max-sm:web:w-6">
+			<View className="overflow-hidden max-sm:web:w-[23px]">
 				<KyooLongLogo
 					color={color as string}
 					style={{ height: 24, width: (531.15 / 149) * 24 }}
@@ -342,9 +343,14 @@ export const NavbarProfile = () => {
 export const useScrollNavbar = ({
 	imageHeight,
 	tab = false,
+	Left = NavbarLeft,
+	Right = NavbarRight,
 }: {
 	imageHeight: number | SharedValue<number>;
 	tab?: boolean;
+	// the forms have no navigation, only the logo & the profile
+	Left?: ComponentType;
+	Right?: ComponentType;
 }) => {
 	const insets = useSafeAreaInsets();
 	const height = Platform.isTV
@@ -412,12 +418,12 @@ export const useScrollNavbar = ({
 				headerStyle: { backgroundColor: "transparent" },
 				headerTitle: () => (
 					<ScopedTheme theme={navTheme}>
-						<NavbarLeft />
+						<Left />
 					</ScopedTheme>
 				),
 				headerRight: () => (
 					<ScopedTheme theme={navTheme}>
-						<NavbarRight />
+						<Right />
 					</ScopedTheme>
 				),
 				headerTintColor: navTheme === "dark" ? "#e2e8f0" : (color as string),
@@ -429,17 +435,17 @@ export const useScrollNavbar = ({
 				headerStyle: { backgroundColor: navbar as string },
 				headerTitle: () => (
 					<ScopedTheme theme={theme}>
-						<NavbarLeft />
+						<Left />
 					</ScopedTheme>
 				),
 				headerRight: () => (
 					<ScopedTheme theme={theme}>
-						<NavbarRight />
+						<Right />
 					</ScopedTheme>
 				),
 				headerTintColor: color as string,
 			});
-	}, [nav, tab, focused, navbar, navTheme, theme, color]);
+	}, [nav, tab, focused, navbar, navTheme, theme, color, Left, Right]);
 
 	return {
 		scrollHandler,
