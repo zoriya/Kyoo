@@ -47,7 +47,6 @@
 			"collection": "Colecție",
 			"serie": "Serie"
 		},
-		"mediatype-tt": "Tip media",
 		"mediatypelabel": "Tip media",
 		"sortby": "Sortați după {{key}}",
 		"sortby-tt": "Sortați după",
@@ -96,7 +95,6 @@
 		"expand": "Extinde",
 		"collapse": "Colaps",
 		"edit": "Edita",
-		"or": "SAU",
 		"loading": "Încărcare"
 	},
 	"navbar": {

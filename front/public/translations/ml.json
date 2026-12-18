@@ -47,7 +47,6 @@
 			"serie": "സീരിയൽ",
 			"collection": "ശേഖരം"
 		},
-		"mediatype-tt": "മീഡിയ തരം",
 		"mediatypelabel": "മീഡിയ തരം",
 		"sortby": "{{key}} പ്രകാരം അടുക്കുക",
 		"sortby-tt": "ഇങ്ങനെ അടുക്കുക",
@@ -96,7 +95,6 @@
 		"expand": "",
 		"collapse": "",
 		"edit": "",
-		"or": "",
 		"loading": ""
 	},
 	"navbar": {

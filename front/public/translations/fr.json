@@ -135,7 +135,6 @@
 			"all": "Tous",
 			"serie": "Séries"
 		},
-		"mediatype-tt": "Type de média",
 		"mediatypelabel": "Type de média",
 		"not": "N'est pas",
 		"empty": "Aucune œuvre ne correspond à ces filtres.",
@@ -160,7 +159,6 @@
 		"expand": "Développer",
 		"collapse": "Replier",
 		"edit": "Modifier",
-		"or": "OU",
 		"loading": "Chargement en cours",
 		"delete-name": "Supprimer {{name}}",
 		"close": "Fermer",

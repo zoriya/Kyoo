@@ -47,7 +47,6 @@
 			"collection": "Coleção",
 			"serie": "Séries"
 		},
-		"mediatype-tt": "Tipo de média",
 		"mediatypelabel": "Tipo de média",
 		"sortby": "Ordenar por {{key}}",
 		"sortby-tt": "Ordenar por",
@@ -96,7 +95,6 @@
 		"expand": "Expandir",
 		"collapse": "Recolher",
 		"edit": "Editar",
-		"or": "OU",
 		"loading": "A carregar"
 	},
 	"navbar": {

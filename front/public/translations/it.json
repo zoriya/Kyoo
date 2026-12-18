@@ -58,7 +58,6 @@
 			"collection": "Collezione",
 			"serie": "Serie TV"
 		},
-		"mediatype-tt": "Tipo di media",
 		"mediatypelabel": "Tipo di media"
 	},
 	"misc": {
@@ -71,7 +70,6 @@
 		"expand": "Espandi",
 		"collapse": "Collassa",
 		"edit": "Modifica",
-		"or": "O",
 		"loading": "Caricamento"
 	},
 	"navbar": {

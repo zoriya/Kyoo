@@ -70,7 +70,6 @@
 			"collection": "Verzameling",
 			"serie": "Serie"
 		},
-		"mediatype-tt": "Mediatype",
 		"mediatypelabel": "Mediatype",
 		"sortby": "Sorteer op {{key}}",
 		"sortby-tt": "Sorteer op",
@@ -119,7 +118,6 @@
 		"expand": "Klap uit",
 		"collapse": "Klap in",
 		"edit": "Wijzig",
-		"or": "OF",
 		"loading": "Laden"
 	},
 	"navbar": {
