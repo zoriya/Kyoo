@@ -37,7 +37,7 @@ const Trigger = ({
 	icon,
 	text,
 	values = [],
-	active = values.length > 0,
+	active,
 	className,
 	...props
 }: {
@@ -47,12 +47,14 @@ const Trigger = ({
 	values?: string[];
 	active?: boolean;
 } & PressableProps) => {
+	const isActive = active ?? values.length > 0;
+
 	return (
 		<PressableFeedback
 			className={cn(
 				"group h-10 flex-row items-center gap-2 overflow-hidden rounded-full border pr-3 pl-3.5 outline-0",
 				"ring-highlight transition-colors focus-visible:ring-3",
-				active
+				isActive
 					? "border-accent bg-selected highlighted:bg-selected-highlight"
 					: "border-transparent bg-white/60 dark:border-outline dark:bg-transparent highlighted:bg-white dark:highlighted:bg-slate-500/15",
 				"tv:h-11 tv:border-0 tv:bg-slate-50/12 tv:pr-4 tv:pl-2.5 tv:highlighted:scale-105 tv:highlighted:bg-accent",
@@ -64,14 +66,14 @@ const Trigger = ({
 				icon={icon}
 				className={cn(
 					"h-4.5 w-4.5 tv:fill-slate-200 tv:dark:fill-slate-200",
-					active && "fill-accent dark:fill-purple-300",
+					isActive && "fill-accent dark:fill-purple-300",
 				)}
 			/>
 			<P
 				numberOfLines={1}
 				className={cn(
 					"max-w-60 text-sm font-medium text-slate-800 dark:text-slate-200 tv:font-headers tv:text-base tv:font-semibold tv:text-slate-200 tv:dark:text-slate-200",
-					active && "text-slate-900 dark:text-slate-50",
+					isActive && "text-slate-900 dark:text-slate-50",
 				)}
 			>
 				{values.length
