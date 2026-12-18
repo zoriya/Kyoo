@@ -416,6 +416,8 @@
 		"not-available": "{{entry}} is not available on kyoo yet, ask your server admins about it",
 		"fatal": "Fatal playback error",
 		"entry-list": "Entry list",
+		"tracks": "Audio & subtitles",
+		"subtitle-off": "Off",
 		"chapters": {
 			"skip": "Skip {{type}}",
 			"intro": "intro",

@@ -23,7 +23,7 @@ import { cn } from "~/utils";
 import { BottomScrubber } from "../scrubber";
 import { CastButton, FullscreenButton, PlayButton, VolumeSlider } from "./misc";
 import { ProgressBar, ProgressText } from "./progress";
-import { AudioMenu, QualityMenu, SubtitleMenu, VideoMenu } from "./tracks-menu";
+import { QualityMenu, TracksMenu, VideoMenu } from "./tracks-menu";
 
 export const BottomControls = ({
 	poster,
@@ -191,8 +191,7 @@ const ControlButtons = ({
 					iconClassName="fill-slate-200 dark:fill-slate-200 touch:h-5 touch:w-5"
 				/>
 				<Suspense fallback={null}>
-					<SubtitleMenu {...menuProps} />
-					<AudioMenu {...menuProps} />
+					<TracksMenu {...menuProps} />
 				</Suspense>
 				<VideoMenu {...menuProps} />
 				<QualityMenu {...menuProps} />

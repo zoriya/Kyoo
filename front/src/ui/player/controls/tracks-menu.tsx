@@ -1,47 +1,93 @@
 import ClosedCaption from "@material-symbols/svg-400/rounded/closed_caption-fill.svg";
-import MusicNote from "@material-symbols/svg-400/rounded/music_note-fill.svg";
 import SettingsIcon from "@material-symbols/svg-400/rounded/settings-fill.svg";
 import PlayerI from "@material-symbols/svg-400/rounded/smart_display.svg";
 import VideoSettings from "@material-symbols/svg-400/rounded/video_settings-fill.svg";
 import { type ComponentProps, createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform } from "react-native";
+import { Platform, type PressableProps, View } from "react-native";
 import {
 	type AndroidBackend,
 	usePlayer,
 	usePlayerState,
 } from "react-native-omni";
 import { useFetch } from "~/data";
-import { HR, IconButton, Menu, tooltip } from "~/primitives";
+import { HR, IconButton, Menu, P, tooltip } from "~/primitives";
 import { useLocalSetting } from "~/providers/settings";
 import { useDisplayName, useSubtitleName } from "~/track-utils";
 import { Info } from "~/ui/info";
 import { useQueryState } from "~/utils";
 
-type MenuProps = ComponentProps<typeof Menu<ComponentProps<typeof IconButton>>>;
+type MenuProps = ComponentProps<
+	typeof Menu<ComponentProps<typeof IconButton<PressableProps>>>
+>;
 
-export const SubtitleMenu = (props: Partial<MenuProps>) => {
+const Section = ({ label }: { label: string }) => (
+	<View className="mx-6 mt-3 mb-1 tv:mx-8">
+		<P className="font-headers text-xs font-semibold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+			{label}
+		</P>
+	</View>
+);
+
+// audio & subtitles are switched together, they share one menu
+export const TracksMenu = <Props,>(props: Partial<MenuProps> & Props) => {
 	const { t } = useTranslation();
 	const getSubtitleName = useSubtitleName();
 	const getDisplayName = useDisplayName();
 
 	const player = usePlayer();
+	const audios = usePlayerState("audios");
 	const subtitles = usePlayerState("subtitles");
+	const [playMode, setPlayMode] = useContext(PlayModeContext) ?? [];
 
 	const [slug] = useQueryState<string>("slug", undefined!);
 	const data = useFetch(Info.infoQuery(slug));
+	const directAudio = data.audios.find((x) => x.isDefault) ?? data.audios[0];
+	// browsers don't list the audio tracks of a direct play, use the info ones
+	// and switch to hls to change it
+	const infoAudios =
+		playMode === "direct" && audios.length < data.audios.length;
 
-	if (subtitles.length === 0) return null;
-
+	// always there, even with nothing to switch: it says what's playing
 	return (
 		<Menu
 			Trigger={IconButton}
 			icon={ClosedCaption}
-			{...tooltip(t("player.subtitles"), true)}
+			title={t("player.tracks")}
+			{...tooltip(t("player.tracks"), true)}
 			{...props}
 		>
 			{() => (
 				<>
+					{(infoAudios ? data.audios : audios).length > 0 && (
+						<Section label={t("player.audios")} />
+					)}
+					{infoAudios
+						? data.audios.map((x, i) => (
+								<Menu.Item
+									key={`a${x.index}`}
+									label={getDisplayName(x)}
+									selected={x === directAudio}
+									onSelect={() => {
+										if (x !== directAudio) setPlayMode?.("hls", i);
+									}}
+									// the subtitles are what's switched the most, they take the focus
+									preferFocus={false}
+								/>
+							))
+						: audios.map((x) => (
+								<Menu.Item
+									key={`a${x.id}`}
+									label={getDisplayName({
+										title: x.label,
+										language: x.language,
+									})}
+									selected={x.selected}
+									onSelect={() => player.selectAudio(x)}
+									preferFocus={false}
+								/>
+							))}
+					<Section label={t("player.subtitles")} />
 					<Menu.Item
 						label={t("player.subtitle-none")}
 						selected={!subtitles.some((x) => x.selected)}
@@ -56,7 +102,7 @@ export const SubtitleMenu = (props: Partial<MenuProps>) => {
 									);
 						return (
 							<Menu.Item
-								key={track.id}
+								key={`s${track.id}`}
 								label={
 									info
 										? getSubtitleName(info)
@@ -70,58 +116,6 @@ export const SubtitleMenu = (props: Partial<MenuProps>) => {
 							/>
 						);
 					})}
-				</>
-			)}
-		</Menu>
-	);
-};
-
-export const AudioMenu = (props: Partial<MenuProps>) => {
-	const { t } = useTranslation();
-	const getDisplayName = useDisplayName();
-
-	const player = usePlayer();
-	const tracks = usePlayerState("audios");
-	const [playMode, setPlayMode] = useContext(PlayModeContext) ?? [];
-
-	const [slug] = useQueryState<string>("slug", undefined!);
-	const data = useFetch(Info.infoQuery(slug));
-	const audios = data.audios;
-
-	const directAudio = audios.find((x) => x.isDefault) ?? audios[0];
-	// browsers don't list the audio tracks of a direct play, use the info ones
-	// and switch to hls to change it.
-	const items =
-		playMode === "direct" && tracks.length < audios.length
-			? audios.map((x, i) => ({
-					id: x.index.toString(),
-					label: getDisplayName(x),
-					selected: x === directAudio,
-					onSelect: () => {
-						if (x !== directAudio) setPlayMode?.("hls", i);
-					},
-				}))
-			: tracks.map((x) => ({
-					id: x.id,
-					label: getDisplayName({ title: x.label, language: x.language }),
-					selected: x.selected,
-					onSelect: () => player.selectAudio(x),
-				}));
-
-	if (items.length <= 1) return null;
-
-	return (
-		<Menu
-			Trigger={IconButton}
-			icon={MusicNote}
-			{...tooltip(t("player.audios"), true)}
-			{...props}
-		>
-			{() => (
-				<>
-					{items.map(({ id, ...x }) => (
-						<Menu.Item key={id} {...x} />
-					))}
 				</>
 			)}
 		</Menu>

@@ -140,6 +140,8 @@ const MenuItem = forwardRef<
 		disabled?: boolean;
 		selected?: boolean;
 		closeOnSelect?: boolean;
+		// only used on tv
+		preferFocus?: boolean;
 		className?: string;
 	} & (
 		| { onSelect: () => void; href?: undefined; download?: undefined }
@@ -156,6 +158,7 @@ const MenuItem = forwardRef<
 		download,
 		disabled,
 		closeOnSelect = true,
+		preferFocus: _,
 		className,
 		...props
 	},
