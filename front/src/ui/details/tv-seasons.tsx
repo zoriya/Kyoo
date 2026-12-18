@@ -426,14 +426,12 @@ export const SeasonsRow = ({
 	current,
 	onPlay,
 	focusInitial,
-	onEntryFocus,
 }: {
 	serie: Serie;
 	// the player: open on the entry being watched, play in place, take the focus
 	current?: Entry | null;
 	onPlay?: (videoSlug: string) => void;
 	focusInitial?: boolean;
-	onEntryFocus?: () => void;
 }) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
@@ -474,7 +472,6 @@ export const SeasonsRow = ({
 							focusInitial={focusInitial}
 							onEntryFocus={(entry, view, season) => {
 								setFocused(view);
-								onEntryFocus?.();
 								setHero(entryDetailsHero(entry, show, t));
 								if (season !== undefined) setSelected(season);
 							}}

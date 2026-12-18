@@ -1,78 +1,113 @@
 import ArrowBack from "@material-symbols/svg-400/rounded/arrow_back-fill.svg";
 import { useRouter } from "expo-router";
+import { type ComponentProps, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, type ViewProps } from "react-native";
-import type { KImage } from "~/models";
+import { Platform, View, type ViewProps } from "react-native";
+import { usePlayerState } from "react-native-omni";
 import {
 	Avatar,
-	H1,
 	IconButton,
-	Image,
 	P,
 	PressableFeedback,
-	Skeleton,
 	tooltip,
 } from "~/primitives";
 import { cn } from "~/utils";
 import { useCaster } from "../cast-session";
+import { PlayerTitle } from "./player-title";
 
 export const Back = ({
-	name,
-	kind,
-	logo,
 	showHref,
+	meta,
 	className,
 	...props
 }: {
 	showHref?: string;
-	name?: string;
-	kind?: "movie" | "serie" | "collection";
-	logo?: KImage | null;
+	meta: ComponentProps<typeof PlayerTitle>;
 } & ViewProps) => {
 	const { t } = useTranslation();
 	const router = useRouter();
 	const caster = useCaster();
 
 	return (
-		<View className={cn("flex-row items-center", className)} {...props}>
-			<IconButton
-				icon={ArrowBack}
-				as={PressableFeedback}
-				onPress={() => {
-					if (router.canGoBack()) router.back();
-					else if (showHref) router.replace(showHref);
-				}}
-				className="my-4 ml-4 touch:my-2 touch:ml-2"
-				iconClassName="fill-slate-200 touch:h-5 touch:w-5"
-				{...tooltip(t("player.back"))}
-			/>
-			{kind === "movie" && logo ? (
-				<Image
-					src={logo}
-					quality="high"
-					alt={name ?? "movie"}
-					contentFit="contain"
-					className="my-4 ml-4 h-8 w-36 rounded-none bg-transparent touch:my-2 touch:ml-3"
-				/>
-			) : name ? (
-				<H1 className="my-4 ml-4 text-2xl text-slate-200 touch:my-2 touch:ml-3 touch:text-xl">
-					{name}
-				</H1>
-			) : (
-				<Skeleton className="my-4 w-20 touch:my-2" />
+		<View
+			className={cn(
+				"flex-row items-center gap-2 px-safe-offset-4 pt-safe-offset-3 tv:px-safe-offset-16 tv:pt-safe-offset-8",
+				className,
 			)}
-			{caster && (
-				<View className="mr-4 ml-auto flex-row items-center touch:mr-2">
-					<Avatar
-						account={caster}
-						placeholder={caster.username}
-						alt={caster.username}
-						className="h-7 w-7"
-					/>
-					<P className="ml-2 text-slate-200">
-						{t("player.cast-by", { name: caster.username })}
-					</P>
-				</View>
+			{...props}
+		>
+			{!Platform.isTV && (
+				<IconButton
+					icon={ArrowBack}
+					as={PressableFeedback}
+					onPress={() => {
+						if (router.canGoBack()) router.back();
+						else if (showHref) router.replace(showHref);
+					}}
+					className="h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15"
+					iconClassName="fill-slate-50 dark:fill-slate-50"
+					{...tooltip(t("player.back"))}
+				/>
+			)}
+			{!Platform.isTV && (
+				// on phones the title lives here, the bottom is kept for the bar
+				<PlayerTitle
+					{...meta}
+					compact
+					className="ml-2 hidden shrink touch:flex"
+				/>
+			)}
+			<View className="ml-auto flex-row items-center gap-4">
+				{caster && (
+					<View className="flex-row items-center">
+						<Avatar
+							account={caster}
+							placeholder={caster.username}
+							alt={caster.username}
+							className="h-7 w-7"
+						/>
+						<P className="ml-2 text-slate-200 dark:text-slate-200">
+							{t("player.cast-by", { name: caster.username })}
+						</P>
+					</View>
+				)}
+				{Platform.isTV && <Clock />}
+			</View>
+		</View>
+	);
+};
+
+const formatTime = (date: Date) =>
+	date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+
+const Clock = () => {
+	const { t } = useTranslation();
+	const [now, setNow] = useState(() => new Date());
+	const currentTime = usePlayerState("currentTime", 15);
+	const duration = usePlayerState("duration");
+	const rate = usePlayerState("playbackRate");
+
+	useEffect(() => {
+		const interval = setInterval(() => setNow(new Date()), 15_000);
+		return () => clearInterval(interval);
+	}, []);
+
+	const left =
+		duration && Number.isFinite(duration)
+			? (duration - currentTime) / (rate || 1)
+			: null;
+
+	return (
+		<View className="items-end">
+			<P className="font-headers text-2xl font-semibold text-slate-50 tabular-nums dark:text-slate-50">
+				{formatTime(now)}
+			</P>
+			{left !== null && (
+				<P className="text-sm text-slate-400 dark:text-slate-400">
+					{t("player.ends-at", {
+						time: formatTime(new Date(now.getTime() + left * 1000)),
+					})}
+				</P>
 			)}
 		</View>
 	);

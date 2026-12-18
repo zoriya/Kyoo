@@ -2,22 +2,22 @@ import { useState } from "react";
 import type { Entry, Serie } from "~/models";
 import { SideMenu } from "~/primitives";
 import { SerieEntries } from "~/ui/details/serie";
-import { useQueryState } from "~/utils";
 
 export const EntriesMenu = ({
 	isOpen,
+	onOpen: _,
 	onClose,
 	serie,
 	current,
-	setStart,
+	onPlay,
 }: {
 	isOpen: boolean;
+	onOpen: () => void;
 	onClose: () => void;
 	serie: Serie;
 	current?: Entry;
-	setStart: (start: string | undefined) => void;
+	onPlay: (videoSlug: string) => void;
 }) => {
-	const [, setSlug] = useQueryState<string>("slug", undefined!);
 	const [season, setSeason] = useState(current?.seasonNumber ?? 1);
 
 	return (
@@ -33,11 +33,7 @@ export const EntriesMenu = ({
 				season={season}
 				setSeason={setSeason}
 				search=""
-				onPlay={(video) => {
-					setStart(undefined);
-					setSlug(video);
-					onClose();
-				}}
+				onPlay={onPlay}
 			/>
 		</SideMenu>
 	);

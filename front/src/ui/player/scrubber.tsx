@@ -160,13 +160,12 @@ export const ScrubberTooltip = ({
 
 export const Filmstrip = ({
 	seek,
-	progress,
 	chapters,
 }: {
 	seek: number;
-	progress: number;
 	chapters?: Chapter[];
 }) => {
+	const progress = usePlayerState("currentTime");
 	const [slug] = useQueryState<string>("slug", undefined!);
 	const { info, stats } = useScrubber(slug);
 	const { width } = useWindowDimensions();

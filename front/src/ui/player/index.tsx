@@ -28,7 +28,6 @@ import { Controls, LoadingIndicator } from "./controls";
 import { ErrorPopup } from "./controls/error-popup";
 import { toggleFullscreen } from "./controls/misc";
 import { PlayModeContext } from "./controls/tracks-menu";
-import { EntriesMenu } from "./entries-menu";
 import { setPlayerSource } from "./imperative";
 import { useKeyboard } from "./keyboard";
 import { useLanguagePreference } from "./language-preference";
@@ -410,7 +409,7 @@ const PlayerContent = ({
 	setPlaybackError: (error: KyooError | undefined) => void;
 	seekEnd: () => void;
 }) => {
-	const [entriesMenuOpen, setEntriesMenuOpen] = useState(false);
+	const [, setSlug] = useQueryState<string>("slug", undefined!);
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const images = data?.show ? showImages(data.show, preferOriginal) : null;
 
@@ -450,37 +449,36 @@ const PlayerContent = ({
 			<LoadingIndicator />
 			<Controls
 				showHref={data?.show?.href}
-				name={data?.show?.name ?? data?.path}
-				poster={data ? (images?.poster ?? null) : undefined}
-				showKind={data?.show?.kind}
-				showLogo={images?.logo ?? null}
-				subName={
-					entry
-						? [entryDisplayNumber(entry), entry.name]
-								.filter((x) => x)
-								.join(" - ")
-						: data?.path
+				meta={{
+					name: data?.show?.name ?? data?.path,
+					logo: images?.logo ?? null,
+					entryNumber: entry ? entryDisplayNumber(entry) : undefined,
+					entryName:
+						entry?.kind === "movie" && images?.logo
+							? undefined
+							: (entry?.name ?? undefined),
+					description: entry?.description,
+				}}
+				next={
+					data?.next?.video
+						? {
+								entryNumber: entryDisplayNumber(data.next.entry),
+								thumbnail: data.next.entry.thumbnail,
+							}
+						: null
 				}
 				chapters={info?.chapters ?? []}
 				hasPrev={!!data?.previous}
 				hasNext={!!data?.next}
 				seekEnd={seekEnd}
-				onOpenEntriesMenu={
-					data?.show?.kind === "serie"
-						? () => setEntriesMenuOpen(true)
-						: undefined
-				}
-				forceShow={!!playbackError || entriesMenuOpen}
+				serie={data?.show?.kind === "serie" ? data.show : undefined}
+				entry={entry}
+				onPlay={(video) => {
+					setStart(undefined);
+					setSlug(video);
+				}}
+				forceShow={!!playbackError}
 			/>
-			{data?.show?.kind === "serie" && (
-				<EntriesMenu
-					isOpen={entriesMenuOpen}
-					onClose={() => setEntriesMenuOpen(false)}
-					serie={data.show}
-					current={entry}
-					setStart={setStart}
-				/>
-			)}
 		</>
 	);
 };

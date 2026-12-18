@@ -1,6 +1,7 @@
 import FastForward from "@material-symbols/svg-400/rounded/fast_forward-fill.svg";
 import FastRewind from "@material-symbols/svg-400/rounded/fast_rewind-fill.svg";
 import {
+	type ReactNode,
 	useCallback,
 	useEffect,
 	useEffectEvent,
@@ -14,10 +15,12 @@ import {
 	Platform,
 	Pressable,
 	type PressableProps,
+	StyleSheet,
 	View,
 	type ViewProps,
 } from "react-native";
 import { usePlayer, usePlayerState } from "react-native-omni";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Icon, isTouchDevice, P } from "~/primitives";
 import { cn } from "~/utils";
 import { useRemoteKeys } from "../keyboard";
@@ -172,7 +175,7 @@ export const TouchControls = ({
 						seeked < 0 ? "left-0" : "right-0",
 					)}
 				>
-					<View className="items-center rounded-full bg-slate-900/40 p-4">
+					<View className="items-center rounded-full bg-black/40 p-4">
 						<Icon
 							icon={seeked < 0 ? FastRewind : FastForward}
 							className="fill-slate-200 dark:fill-slate-200"
@@ -183,8 +186,30 @@ export const TouchControls = ({
 					</View>
 				</View>
 			)}
-			{shouldShow && children}
+			<Fade visible={shouldShow}>{children}</Fade>
 		</View>
+	);
+};
+
+// fade in quick and out slowly: popping the overlay in a single frame on a
+// dark scene makes tvs with dynamic backlight flash
+const Fade = ({
+	visible,
+	children,
+}: {
+	visible: boolean;
+	children?: ReactNode;
+}) => {
+	if (!visible) return null;
+	return (
+		<Animated.View
+			entering={FadeIn.duration(220)}
+			exiting={FadeOut.duration(450)}
+			pointerEvents="box-none"
+			style={StyleSheet.absoluteFill}
+		>
+			{children}
+		</Animated.View>
 	);
 };
 

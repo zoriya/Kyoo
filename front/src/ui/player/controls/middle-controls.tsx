@@ -29,27 +29,21 @@ export const MiddleControls = ({
 		>
 			<IconButton
 				icon={SkipPrevious}
-				onPress={hasPrev ? () => player.playPrev() : undefined}
-				focusable={hasPrev}
-				className={cn(
-					"mx-8 bg-gray-800/70",
-					!hasPrev && "pointer-events-none opacity-0",
-				)}
+				onPress={() => player.playPrev()}
+				disabled={!hasPrev}
+				className={cn("mx-8 bg-black/40", !hasPrev && "opacity-35")}
 				iconClassName="h-10 w-10 fill-slate-200 dark:fill-slate-200"
 			/>
 			<PlayButton
-				className={cn("mx-8 bg-gray-800/50")}
+				className="mx-8 bg-black/40"
 				iconClassName="h-14 w-14 fill-slate-200 dark:fill-slate-200"
 				hasTVPreferredFocus={focusPlay}
 			/>
 			<IconButton
 				icon={SkipNext}
-				onPress={hasNext ? () => player.playNext() : undefined}
-				focusable={hasNext}
-				className={cn(
-					"mx-8 bg-gray-800/70",
-					!hasNext && "pointer-events-none opacity-0",
-				)}
+				onPress={() => player.playNext()}
+				disabled={!hasNext}
+				className={cn("mx-8 bg-black/40", !hasNext && "opacity-35")}
 				iconClassName="h-10 w-10 fill-slate-200 dark:fill-slate-200"
 			/>
 		</View>

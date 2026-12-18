@@ -1,3 +1,4 @@
+import ClosedCaption from "@material-symbols/svg-400/rounded/closed_caption-fill.svg";
 import MenuIcon from "@material-symbols/svg-400/rounded/menu-fill.svg";
 import SkipNext from "@material-symbols/svg-400/rounded/skip_next-fill.svg";
 import SkipPrevious from "@material-symbols/svg-400/rounded/skip_previous-fill.svg";
@@ -9,37 +10,47 @@ import {
 	View,
 	type ViewProps,
 } from "react-native";
-import { usePlayer } from "react-native-omni";
-import type { Chapter, KImage } from "~/models";
+import { usePlayer, usePlayerState } from "react-native-omni";
+import type { Chapter, Entry, Serie } from "~/models";
 import {
-	H2,
+	Button,
+	Icon,
 	IconButton,
 	type Menu,
-	Poster,
-	Skeleton,
+	P,
+	PressableFeedback,
 	tooltip,
 } from "~/primitives";
 import { cn } from "~/utils";
+import { EntriesMenu } from "../entries-menu";
 import { BottomScrubber } from "../scrubber";
 import { CastButton, FullscreenButton, PlayButton, VolumeSlider } from "./misc";
+import { PlayerTitle } from "./player-title";
 import { ProgressBar, ProgressText } from "./progress";
 import { QualityMenu, TracksMenu, VideoMenu } from "./tracks-menu";
 
 export const BottomControls = ({
-	poster,
-	name,
+	meta,
 	chapters,
 	hasPrev,
 	hasNext,
 	setMenu,
 	setSeeking,
 	hiddenSeek,
-	onOpenEntriesMenu,
+	serie,
+	entry,
+	onPlay,
+	entriesOpen,
+	setEntriesOpen,
 	className,
 	...props
 }: {
-	poster?: KImage | null;
-	name?: string;
+	meta: ComponentProps<typeof PlayerTitle>;
+	serie?: Serie;
+	entry?: Entry;
+	onPlay: (videoSlug: string) => void;
+	entriesOpen: boolean;
+	setEntriesOpen: (open: boolean) => void;
 	chapters: Chapter[];
 	hasPrev: boolean;
 	hasNext: boolean;
@@ -47,91 +58,22 @@ export const BottomControls = ({
 	setSeeking: (isSeeking: boolean) => void;
 	// the arrow that brought up the controls, the seekbar takes the focus and handles it
 	hiddenSeek?: { direction: number; held: boolean } | null;
-	onOpenEntriesMenu?: () => void;
 } & ViewProps) => {
-	const [seek, setSeek] = useState<number | null>(null);
-	const bottomSeek = Platform.OS !== "web" && !Platform.isTV && seek !== null;
-
-	return (
-		<View className={cn("flex-row p-2 touch:p-1", className)} {...props}>
-			{poster !== null && (
-				<View className="m-4 w-1/5 max-w-50 max-sm:hidden touch:w-1/6 touch:max-w-30">
-					{poster !== undefined ? (
-						<Poster
-							src={poster}
-							quality="low"
-							className="absolute bottom-0 w-full"
-						/>
-					) : (
-						<Poster.Loader className="absolute bottom-0 w-full" />
-					)}
-				</View>
-			)}
-			<View
-				className={cn(
-					"my-1 mr-4 flex-1 max-sm:ml-4 no-touch:sm:my-6",
-					poster === null && "ml-4",
-				)}
-			>
-				{!bottomSeek &&
-					(name ? (
-						<H2
-							numberOfLines={1}
-							className="pb-2 text-slate-200 touch:pb-1 touch:text-xl"
-						>
-							{name}
-						</H2>
-					) : (
-						<Skeleton className="h-8 w-1/5" />
-					))}
-				<ProgressBar
-					chapters={chapters}
-					seek={seek}
-					setSeek={setSeek}
-					setSeeking={setSeeking}
-					hasTVPreferredFocus={hiddenSeek != null}
-					seekOnFocus={hiddenSeek ?? undefined}
-				/>
-				{bottomSeek ? (
-					<BottomScrubber seek={seek} chapters={chapters} />
-				) : (
-					<ControlButtons
-						seek={seek}
-						hasPrev={hasPrev}
-						hasNext={hasNext}
-						setMenu={setMenu}
-						onOpenEntriesMenu={onOpenEntriesMenu}
-					/>
-				)}
-			</View>
-		</View>
-	);
-};
-
-const ControlButtons = ({
-	seek,
-	hasPrev,
-	hasNext,
-	setMenu,
-	onOpenEntriesMenu,
-	className,
-	...props
-}: {
-	seek: number | null;
-	hasPrev: boolean;
-	hasNext: boolean;
-	setMenu: (isOpen: boolean) => void;
-	onOpenEntriesMenu?: () => void;
-	className?: string;
-}) => {
 	const { t } = useTranslation();
 	const player = usePlayer();
-
+	const [seek, setSeek] = useState<number | null>(null);
+	// phones swap the buttons for a strip of frames while seeking
+	const bottomSeek = Platform.OS !== "web" && seek !== null;
+	const openEntries = serie && (() => setEntriesOpen(true));
 	const menuProps = {
 		onMenuOpen: () => setMenu(true),
 		onMenuClose: () => setMenu(false),
-		className: "mr-4 touch:mr-5",
-		iconClassName: "fill-slate-200 dark:fill-slate-200 touch:h-5 touch:w-5",
+	};
+	const menu = {
+		...menuProps,
+		className:
+			"h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15 touch:h-9 touch:w-9 touch:bg-slate-50/15",
+		iconClassName: "fill-slate-50 dark:fill-slate-50",
 	} satisfies Partial<
 		ComponentProps<
 			typeof Menu<ComponentProps<typeof IconButton<PressableProps>>>
@@ -140,68 +82,164 @@ const ControlButtons = ({
 
 	return (
 		<View
-			className={cn("flex-1 flex-row flex-wrap justify-between", className)}
+			className={cn("px-safe-offset-8 pb-safe-offset-2", className)}
 			{...props}
 		>
-			<View className="flex-row items-center">
-				<View className="flex-row touch:hidden">
-					{hasPrev && (
-						<IconButton
-							icon={SkipPrevious}
-							onPress={() => player.playPrev()}
-							className="mr-4"
-							iconClassName="fill-slate-200 dark:fill-slate-200"
-							{...tooltip(t("player.previous"), true)}
-						/>
-					)}
-					<PlayButton
-						className="mr-4"
-						iconClassName="fill-slate-200 dark:fill-slate-200"
+			{!bottomSeek && (
+				<PlayerTitle {...meta} className="mb-3 touch:hidden" />
+			)}
+			<View className="flex-row items-center gap-4">
+				<ProgressText seek={seek} className="min-w-12" />
+				<View className="flex-1">
+					<ProgressBar
+						chapters={chapters}
+						seek={seek}
+						setSeek={setSeek}
+						setSeeking={setSeeking}
+						hasTVPreferredFocus={hiddenSeek != null}
+						seekOnFocus={hiddenSeek ?? undefined}
 					/>
-					{hasNext && (
-						<IconButton
-							icon={SkipNext}
-							onPress={() => player.playNext()}
-							className="mr-4"
-							iconClassName="fill-slate-200 dark:fill-slate-200"
-							{...tooltip(t("player.next"), true)}
-						/>
-					)}
-					{Platform.OS === "web" && (
-						<VolumeSlider iconClassName="fill-slate-200 dark:fill-slate-200" />
-					)}
 				</View>
 				<ProgressText
 					seek={seek}
-					className="mx-2 text-slate-300 dark:text-slate-300"
+					remaining
+					className="min-w-12 text-right text-slate-300 dark:text-slate-300"
 				/>
 			</View>
-			<View className="flex-row">
-				{onOpenEntriesMenu && (
-					<IconButton
-						icon={MenuIcon}
-						onPress={onOpenEntriesMenu}
-						className="mr-4 touch:mr-5"
-						iconClassName="fill-slate-200 dark:fill-slate-200 touch:h-5 touch:w-5"
-						{...tooltip(t("player.entry-list"), true)}
-					/>
-				)}
-				<CastButton
-					className="mr-4 touch:mr-5"
-					iconClassName="fill-slate-200 dark:fill-slate-200 touch:h-5 touch:w-5"
+			{bottomSeek ? (
+				<BottomScrubber seek={seek} chapters={chapters} />
+			) : (
+				<View className="mt-1 h-13 flex-row items-center justify-between touch:mt-2">
+					<View className="flex-row items-center gap-1">
+						<View className="flex-row items-center gap-1 touch:hidden">
+							<PlayButton
+								className="h-11 w-11 items-center justify-center bg-slate-50/15 p-0 highlighted:bg-slate-50/15"
+								iconClassName="h-7 w-7 fill-slate-50 dark:fill-slate-50"
+							/>
+							<IconButton
+								icon={SkipPrevious}
+								onPress={() => player.playPrev()}
+								disabled={!hasPrev}
+								className={cn(
+									"h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15",
+									!hasPrev && "opacity-35 highlighted:bg-transparent",
+								)}
+								iconClassName="fill-slate-50 dark:fill-slate-50"
+								{...(hasPrev && tooltip(t("player.previous"), true))}
+							/>
+							<IconButton
+								icon={SkipNext}
+								onPress={() => player.playNext()}
+								disabled={!hasNext}
+								className={cn(
+									"h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15",
+									!hasNext && "opacity-35 highlighted:bg-transparent",
+								)}
+								iconClassName="fill-slate-50 dark:fill-slate-50"
+								{...(hasNext && tooltip(t("player.next"), true))}
+							/>
+							{Platform.OS === "web" && (
+								<VolumeSlider iconClassName="fill-slate-50 dark:fill-slate-50" />
+							)}
+						</View>
+						{openEntries && (
+							<Button
+								icon={MenuIcon}
+								text={t("player.episodes")}
+								onPress={openEntries}
+								className="hidden h-9 border-0 bg-slate-50/15 py-0 pr-4 pl-3 touch:flex"
+								textClassName="text-sm text-slate-50 dark:text-slate-50"
+								iconClassName="fill-slate-50 dark:fill-slate-50"
+							/>
+						)}
+					</View>
+					<View className="flex-row items-center gap-1 touch:gap-2">
+						{openEntries && (
+							<IconButton
+								icon={MenuIcon}
+								onPress={openEntries}
+								className="h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15 touch:hidden"
+								iconClassName="fill-slate-50 dark:fill-slate-50"
+								{...tooltip(t("player.episodes"), true)}
+							/>
+						)}
+						<Suspense fallback={null}>
+							<TracksMenu {...menuProps} Trigger={TracksTrigger} />
+						</Suspense>
+						<VideoMenu {...menu} />
+						<QualityMenu {...menu} />
+						<CastButton
+							className="h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15 touch:h-9 touch:w-9 touch:bg-slate-50/15"
+							iconClassName="fill-slate-50 dark:fill-slate-50"
+						/>
+						{Platform.OS === "web" && (
+							<FullscreenButton
+								className="h-10 w-10 items-center justify-center p-0 highlighted:bg-slate-50/15 touch:hidden"
+								iconClassName="fill-slate-50 dark:fill-slate-50"
+							/>
+						)}
+					</View>
+				</View>
+			)}
+			{serie && (
+				<EntriesMenu
+					isOpen={entriesOpen}
+					onOpen={() => setEntriesOpen(true)}
+					onClose={() => setEntriesOpen(false)}
+					serie={serie}
+					current={entry}
+					onPlay={(video) => {
+						setEntriesOpen(false);
+						onPlay(video);
+					}}
 				/>
-				<Suspense fallback={null}>
-					<TracksMenu {...menuProps} />
-				</Suspense>
-				<VideoMenu {...menuProps} />
-				<QualityMenu {...menuProps} />
-				{Platform.OS === "web" && (
-					<FullscreenButton
-						className="mr-4 touch:mr-5"
-						iconClassName="fill-slate-200 dark:fill-slate-200 touch:h-5 touch:w-5"
-					/>
-				)}
-			</View>
+			)}
 		</View>
+	);
+};
+
+const TracksTrigger = ({
+	className,
+	children: _,
+	...props
+}: PressableProps) => {
+	const { t } = useTranslation();
+	const audios = usePlayerState("audios");
+	const subtitles = usePlayerState("subtitles");
+	const audioLang = audios.find((x) => x.selected)?.language;
+	const audio =
+		audioLang && audioLang !== "und"
+			? audioLang.split("-")[0].toUpperCase()
+			: null;
+	const sub = subtitles.find((x) => x.selected);
+	const subtitle = sub
+		? sub.language && sub.language !== "und"
+			? sub.language.split("-")[0].toUpperCase()
+			: sub.label
+		: null;
+
+	return (
+		<PressableFeedback
+			className={cn(
+				"group flex-row items-center justify-center rounded-full outline-0",
+				"no-touch:h-10 no-touch:w-10 no-touch:highlighted:bg-slate-50/15",
+				"touch:h-9 touch:gap-2 touch:bg-slate-50/15 touch:pr-3.5 touch:pl-2.5",
+				"focus-visible:outline-3 focus-visible:outline-highlight",
+				className as string,
+			)}
+			{...props}
+		>
+			<Icon icon={ClosedCaption} className="fill-slate-50 dark:fill-slate-50" />
+			{subtitle && (
+				<P className="absolute top-0.5 right-0 rounded bg-slate-50 px-1 font-headers text-[9px] font-semibold text-slate-950 touch:hidden dark:text-slate-950">
+					{subtitle}
+				</P>
+			)}
+			<P className="hidden font-headers text-xs font-semibold text-slate-50 touch:flex dark:text-slate-50">
+				{[audio, subtitle ?? t("player.subtitle-off")]
+					.filter((x) => x)
+					.join(" · ")}
+			</P>
+		</PressableFeedback>
 	);
 };
