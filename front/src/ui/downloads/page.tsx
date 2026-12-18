@@ -42,7 +42,7 @@ const DownloadLine = ({ download }: { download: Download }) => {
 				className={cn(
 					"mr-2 shrink-0 rounded",
 					movie ? "w-12" : "w-1/4 max-w-60",
-					"ring-accent group-highlighted:ring-3",
+					"ring-highlight group-highlighted:ring-3",
 					download.status !== "done" && "opacity-50",
 				)}
 			>
@@ -117,7 +117,7 @@ export const DownloadsPage = () => {
 									<Poster
 										src={show.poster}
 										quality="low"
-										className="mr-4 w-12 ring-accent group-highlighted:ring-3"
+										className="mr-4 w-12 ring-highlight group-highlighted:ring-3"
 									/>
 									<H3 className="flex-1 group-highlighted:underline">
 										{show.name}

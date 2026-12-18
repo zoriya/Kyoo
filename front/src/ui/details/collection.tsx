@@ -53,7 +53,7 @@ const CollectionItem = ({ item, upNext }: { item: Show; upNext: boolean }) => {
 							src={showImages(item, preferOriginal).poster}
 							quality="low"
 							alt=""
-							className="w-full rounded-lg ring-accent md:rounded-[10px] group-highlighted:ring-3"
+							className="w-full rounded-lg ring-highlight md:rounded-[10px] group-highlighted:ring-3"
 						/>
 					</View>
 					<View
@@ -172,7 +172,7 @@ export const CollectionDetails = () => {
 			: undefined;
 
 	return (
-		<View className="flex-1 bg-background web:has-[.bg-elevated]:bg-linear-to-b web:from-dark web:from-50% web:to-elevated web:to-50%">
+		<View className="flex-1 bg-background web:from-dark web:from-50% web:to-elevated web:to-50% web:has-[.bg-elevated]:bg-linear-to-b">
 			<HeaderBackground {...headerProps} />
 			<InfiniteFetch
 				query={CollectionDetails.query(slug)}

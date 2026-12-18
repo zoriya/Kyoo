@@ -41,7 +41,7 @@ export const CollectionCard = ({
 				<Link
 					href={collection.href}
 					aria-label={collection.name}
-					className="absolute inset-0 rounded-2xl ring-accent outline-0 ring-inset max-md:rounded-[14px] highlighted:ring-3"
+					className="absolute inset-0 rounded-2xl ring-highlight outline-0 ring-inset max-md:rounded-[14px] highlighted:ring-3"
 				/>
 				<View pointerEvents="none" className="min-w-0 gap-1.5 xl:flex-1">
 					<P className="text-xs font-semibold tracking-[.12em] text-[#d9b3ff] uppercase dark:text-[#d9b3ff]">
@@ -122,7 +122,7 @@ const CollectionPosters = ({
 							aria-label={x.name}
 							{...tooltip(x.name)}
 							className={cn(
-								"rounded-lg ring-accent outline-0 web:pointer-events-auto",
+								"rounded-lg ring-highlight outline-0 web:pointer-events-auto",
 								x.id === current
 									? "ring-2 ring-accent-bright ring-offset-2 ring-offset-background"
 									: "highlighted:ring-2",

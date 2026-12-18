@@ -67,7 +67,7 @@ export const CharacterCard = ({
 					// android antialiases the rounded clip of each layer on its own, what's
 					// under the caption bleeds through its edges: keep it the caption's color
 					{...(Platform.OS !== "web" && { imageStyle: { bottom: rem(2) } })}
-					className="w-full rounded-lg bg-slate-950 ring-accent group-highlighted:ring-3"
+					className="w-full rounded-lg bg-slate-950 ring-highlight group-highlighted:ring-3"
 				>
 					<View className="absolute -inset-x-px -bottom-px flex-row items-end bg-linear-to-t from-slate-950 from-30% to-transparent px-2 pt-7 pb-2">
 						{badge && (

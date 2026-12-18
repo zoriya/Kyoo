@@ -157,7 +157,7 @@ export const Hero = ({ data }: { data: Show }) => {
 									text={t(
 										`show.watchlistStatus.${data.watchStatus?.status ?? "null"}`,
 									)}
-									className="h-12 min-w-12 bg-slate-900/10 px-3 outline-accent md:px-4 xl:bg-slate-50/15 dark:bg-slate-50/15 highlighted:bg-gray-400/50 highlighted:ring-0 highlighted:outline-3"
+									className="h-12 min-w-12 bg-slate-900/10 px-3 outline-highlight md:px-4 xl:bg-slate-50/15 dark:bg-slate-50/15 highlighted:bg-gray-400/50 highlighted:ring-0 highlighted:outline-3"
 									textClassName="font-medium text-slate-700 max-lg:hidden xl:text-white dark:text-slate-200 xl:dark:text-white"
 									iconClassName="mx-0 lg:mr-2 fill-slate-600 xl:fill-white dark:fill-slate-200 xl:dark:fill-white"
 								/>

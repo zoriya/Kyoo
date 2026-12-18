@@ -201,7 +201,7 @@ const StreamCard = ({
 		<View
 			className={cn(
 				"group rounded-md bg-card p-4 outline-0",
-				"ring-accent highlighted:ring-3",
+				"ring-highlight highlighted:ring-3",
 			)}
 		>
 			<Image

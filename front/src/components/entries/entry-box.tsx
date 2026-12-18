@@ -110,92 +110,93 @@ export const EntryBox = ({
 					transitionDuration: "160ms",
 				}}
 			>
-				<ThumbnailBackground
-					src={thumbnail}
-					quality="low"
-					alt=""
-					className={cn(
-						"aspect-video w-full rounded-[10px]",
-						"ring-highlight transition-shadow duration-150 group-highlighted:ring-3",
-						!videos.length && "grayscale",
-					)}
-				>
-					{Platform.OS === "android" && !Platform.isTV && (
-						<PressableFeedback
-							onPress={() =>
-								videos.length > 1
-									? onSelectVideos()
-									: !moreOpened && href && router.push(href)
-							}
-							onLongPress={() => setMoreOpened(true)}
-							className="absolute inset-0 z-10"
-						/>
-					)}
-					{watchedPercent >= 100 ? (
-						<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
-							<Icon
-								icon={Check}
-								className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
+				<View className="overflow-hidden rounded-[10px] ring-highlight transition-shadow duration-150 group-highlighted:ring-3">
+					<ThumbnailBackground
+						src={thumbnail}
+						quality="low"
+						alt=""
+						className={cn(
+							"aspect-video w-full rounded-[10px]",
+							!videos.length && "grayscale",
+						)}
+					>
+						{Platform.OS === "android" && !Platform.isTV && (
+							<PressableFeedback
+								onPress={() =>
+									videos.length > 1
+										? onSelectVideos()
+										: !moreOpened && href && router.push(href)
+								}
+								onLongPress={() => setMoreOpened(true)}
+								className="absolute inset-0 z-10"
 							/>
-						</View>
-					) : (
-						<ItemProgress watchPercent={watchedPercent} />
-					)}
-					{badge && (
-						<View
-							className={cn(
-								"absolute top-0 left-0 m-1.5 rounded-full px-2 py-0.5",
-								badge === "movie" ? "bg-accent" : "bg-gray-950/70",
-							)}
-						>
-							<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
-								{t(`show.badge.${badge}`)}
-							</P>
-						</View>
-					)}
-					{!videos.length && (
-						<View className="absolute bottom-0 left-0 m-1.5 flex-row items-center gap-1 rounded-full bg-gray-950/70 px-2 py-0.5">
-							<Icon
-								icon={CloudOff}
-								className="h-3 w-3 fill-slate-50 dark:fill-slate-50"
-							/>
-							<P className="text-xs font-semibold text-slate-50 dark:text-slate-50">
-								{t("show.notAvailable")}
-							</P>
-						</View>
-					)}
-					<DownloadedBadge
-						videoIds={videos.map((x) => x.id)}
-						className="top-0 left-0 m-1"
-					/>
-					{(moreOpened || (highlighted && Platform.OS === "web")) && (
-						<EntryContext
-							id={id}
-							kind={kind}
-							slug={slug}
-							serieSlug={serieSlug}
-							videoSlug={videos.length === 1 ? videos[0].slug : null}
-							onSelectVideos={videos.length > 1 ? onSelectVideos : undefined}
-							name={
-								kind === "movie" || !number
-									? (name ?? t("show.episodeNoMetadata"))
-									: `${name ?? t("show.episodeNoMetadata")} ${number}`
-							}
-							subtitle={description}
-							thumbnail={thumbnail}
-							href={href}
-							watchedPercent={watchedPercent}
-							isOpen={moreOpened}
-							setOpen={setMoreOpened}
-							className={cn(
-								"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
-								"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
-								moreOpened && "opacity-100",
-							)}
-							iconClassName="fill-slate-200 dark:fill-slate-200"
+						)}
+						{watchedPercent >= 100 ? (
+							<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
+								<Icon
+									icon={Check}
+									className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
+								/>
+							</View>
+						) : (
+							<ItemProgress watchPercent={watchedPercent} />
+						)}
+						{badge && (
+							<View
+								className={cn(
+									"absolute top-0 left-0 m-1.5 rounded-full px-2 py-0.5",
+									badge === "movie" ? "bg-accent" : "bg-gray-950/70",
+								)}
+							>
+								<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
+									{t(`show.badge.${badge}`)}
+								</P>
+							</View>
+						)}
+						{!videos.length && (
+							<View className="absolute bottom-0 left-0 m-1.5 flex-row items-center gap-1 rounded-full bg-gray-950/70 px-2 py-0.5">
+								<Icon
+									icon={CloudOff}
+									className="h-3 w-3 fill-slate-50 dark:fill-slate-50"
+								/>
+								<P className="text-xs font-semibold text-slate-50 dark:text-slate-50">
+									{t("show.notAvailable")}
+								</P>
+							</View>
+						)}
+						<DownloadedBadge
+							videoIds={videos.map((x) => x.id)}
+							className="top-0 left-0 m-1"
 						/>
-					)}
-				</ThumbnailBackground>
+						{(moreOpened || (highlighted && Platform.OS === "web")) && (
+							<EntryContext
+								id={id}
+								kind={kind}
+								slug={slug}
+								serieSlug={serieSlug}
+								videoSlug={videos.length === 1 ? videos[0].slug : null}
+								onSelectVideos={videos.length > 1 ? onSelectVideos : undefined}
+								name={
+									kind === "movie" || !number
+										? (name ?? t("show.episodeNoMetadata"))
+										: `${name ?? t("show.episodeNoMetadata")} ${number}`
+								}
+								subtitle={description}
+								thumbnail={thumbnail}
+								href={href}
+								watchedPercent={watchedPercent}
+								isOpen={moreOpened}
+								setOpen={setMoreOpened}
+								className={cn(
+									"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
+									"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+									moreOpened && "opacity-100",
+								)}
+								iconClassName="fill-slate-200 dark:fill-slate-200"
+							/>
+						)}
+					</ThumbnailBackground>
+				</View>
 			</Animated.View>
 			<View
 				className="mt-2.5 w-full tv:h-20"

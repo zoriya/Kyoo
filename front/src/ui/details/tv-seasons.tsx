@@ -124,6 +124,7 @@ const EntriesRow = ({
 		season: number | undefined,
 	) => void;
 }) => {
+	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const list = useRef<LegendListRef>(null);
 	const [pivot, setPivot] = useState(
@@ -285,8 +286,19 @@ const EntriesRow = ({
 							<EntryBox
 								{...entryMap(item, preferOriginal)}
 								ref={i === focusIndex ? initialRef : undefined}
-								name={item.name}
-								description={null}
+								name={
+									item.kind === "movie"
+										? item.name
+										: `${entryDisplayNumber(item)} · ${item.name ?? t("show.episodeNoMetadata")}`
+								}
+								number={null}
+								description={[
+									displayRuntime(item.runtime),
+									item.kind === "movie" && item.airDate?.getFullYear(),
+								]
+									.filter((x) => x)
+									.join(" · ")}
+								runtime={null}
 								onFocus={(e) => {
 									onEntryFocus(
 										item,

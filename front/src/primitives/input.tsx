@@ -62,7 +62,7 @@ export const Input = ({
 		<View
 			className={cn(
 				"shrink flex-row content-center items-center rounded-xl bg-slate-500/12 px-3.5 py-2.5",
-				"ring-accent focus-within:ring-2",
+				"ring-highlight focus-within:ring-2",
 				focused && "ring-2",
 				containerClassName,
 			)}
