@@ -208,8 +208,8 @@ export const BrowseSettings = ({
 	const apply = (next: Partial<Filter>) =>
 		setFilter(buildFilter({ ...parsed, ...next }));
 
-	// the type collapses into a menu on phones, leaving room for the filters
-	const wide = useBreakpointValue({ xs: Platform.isTV, md: true });
+	// the type collapses into a menu on phones & tvs, leaving room for the filters
+	const wide = useBreakpointValue({ xs: false, md: !Platform.isTV });
 
 	return (
 		<View

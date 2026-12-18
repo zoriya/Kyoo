@@ -40,7 +40,8 @@ export const Header = ({
 				{link && !Platform.isTV && (
 					<A
 						href={link.href}
-						className="mb-0.5 ml-auto text-sm font-semibold dark:text-purple-300"
+						className="mb-0.5 ml-auto"
+						textClassName="text-sm font-semibold dark:text-purple-300"
 					>
 						{link.label}
 					</A>

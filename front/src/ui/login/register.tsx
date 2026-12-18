@@ -36,7 +36,11 @@ export const RegisterPage = () => {
 					)}
 				</P>
 				<OidcLogin apiUrl={apiUrl} />
-				<A href="/login" className="self-center text-sm dark:text-purple-300">
+				<A
+					href="/login"
+					className="self-center"
+					textClassName="text-sm dark:text-purple-300"
+				>
 					{t("login.login")}
 				</A>
 			</FormPage>

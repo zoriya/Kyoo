@@ -38,7 +38,7 @@ export const OfflineBanner = () => {
 						{t("misc.offline")}
 					</P>
 					{canDownload && (
-						<A href="/downloads" className="font-medium uppercase">
+						<A href="/downloads" textClassName="font-medium uppercase">
 							{t("downloads.title")}
 						</A>
 					)}

@@ -480,6 +480,7 @@
 		},
 		"switch": {
 			"title": "Who's watching?",
+			"open": "Switch account",
 			"hint": "Long press an account to logout.",
 			"logout-confirmation": "Logout {{username}} from this device?"
 		}

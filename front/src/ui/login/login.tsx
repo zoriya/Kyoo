@@ -69,7 +69,8 @@ export const LoginPage = () => {
 					href="/"
 					replace
 					onPress={() => addGuestAccount(apiUrl, info.guestClaims ?? {})}
-					className="self-center text-sm dark:text-purple-300"
+					className="self-center"
+					textClassName="text-sm dark:text-purple-300"
 				>
 					{t("login.guest")}
 				</A>
