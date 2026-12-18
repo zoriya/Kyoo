@@ -2,7 +2,7 @@ import Add from "@material-symbols/svg-400/rounded/add-fill.svg";
 import OpenInNew from "@material-symbols/svg-400/rounded/open_in_new-fill.svg";
 import SearchIcon from "@material-symbols/svg-400/rounded/search-fill.svg";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, useWindowDimensions, View } from "react-native";
 import { InfiniteFetch, type QueryIdentifier, useMutation } from "~/data";
@@ -162,6 +162,7 @@ export const AddPage = ({
 		initialKind ?? (allowLibrary ? "library" : "movie"),
 	);
 	const [selected, setSelected] = useState<string | null>(null);
+	const listQuery = useDeferredValue(query);
 
 	const addShow = useMutation((item: SearchMovie | SearchSerie) => ({
 		method: "POST",
@@ -198,97 +199,87 @@ export const AddPage = ({
 		invalidate: ["api", "videos", "unmatched"],
 	}));
 
-	if (kind !== "library" && query.length === 0) {
-		return (
-			<Modal icon={icon ?? Add} title={title ?? t("admin.add.title")}>
-				<AddHeader
-					query={query}
-					setQuery={setQuery}
-					kind={kind}
-					setKind={setKind}
-					allowLibrary={allowLibrary}
-				/>
-				<P className="self-center py-8 text-center">
-					{t("admin.add.typeToSearch")}
-				</P>
-			</Modal>
-		);
-	}
-
+	// the header lives outside the list so a refetch never remounts its input
 	return (
 		<Modal
 			icon={icon ?? Add}
 			title={title ?? t("admin.add.title")}
 			scroll={false}
 		>
-			<InfiniteFetch
-				style={Platform.OS === "web" ? undefined : { maxHeight: height * 0.7 }}
-				layout={{
-					layout: "grid",
-					gap: 8,
-					numColumns: { xs: 2, sm: 3, md: 4 },
-					size: rem(50),
-				}}
-				// the modal's margin, its header only cancels the list's gap
-				contentContainerStyle={{ paddingLeft: rem(6), paddingRight: rem(6) }}
-				query={
-					(kind === "library"
-						? AddPage.libraryQuery(query)
-						: AddPage.query(kind, query)) as QueryIdentifier<
-						SearchMovie | SearchSerie | Show
-					>
-				}
-				Header={
-					<AddHeader
-						query={query}
-						setQuery={setQuery}
-						kind={kind}
-						setKind={setKind}
-						allowLibrary={allowLibrary}
-						className="px-2"
-					/>
-				}
-				Empty={<EmptyView message={t("admin.add.noResults")} />}
-				Render={({ item }) => (
-					<SearchResultItem
-						name={item.name}
-						subtitle={getDisplayDate(item)}
-						poster={
-							typeof item.poster === "string"
-								? {
-										id: item.poster,
-										source: item.poster,
-										blurhash: "",
-										low: item.poster,
-										medium: item.poster,
-										high: item.poster,
-									}
-								: item.poster
-						}
-						externalHref={
-							item.kind.startsWith("search")
-								? Object.values(item.externalId)
-										.flatMap((ids) => ids.map((x) => x.link))
-										.filter((x) => x)[0]
-								: null
-						}
-						onSelect={async () => {
-							setSelected(item.id);
-							if (item.kind.startsWith("search")) {
-								if (onSearchSelect)
-									await onSearchSelect(item as SearchMovie | SearchSerie);
-								else await addShow.mutate(item as SearchMovie | SearchSerie);
-							} else {
-								await matchExisting.mutate(item as Show);
-							}
-							setSelected(null);
-							if (router.canGoBack()) router.back();
-						}}
-						isPending={selected === item.id}
-					/>
-				)}
-				Loader={SearchResultItem.Loader}
+			<AddHeader
+				query={query}
+				setQuery={setQuery}
+				kind={kind}
+				setKind={setKind}
+				allowLibrary={allowLibrary}
+				className="px-6"
 			/>
+			{kind !== "library" && listQuery.length === 0 ? (
+				<P className="self-center py-8 text-center">
+					{t("admin.add.typeToSearch")}
+				</P>
+			) : (
+				<InfiniteFetch
+					style={
+						Platform.OS === "web" ? undefined : { maxHeight: height * 0.7 }
+					}
+					layout={{
+						layout: "grid",
+						gap: 8,
+						numColumns: { xs: 2, sm: 3, md: 4 },
+						size: rem(50),
+					}}
+					// the modal's margin
+					contentContainerStyle={{ paddingLeft: rem(6), paddingRight: rem(6) }}
+					query={
+						(kind === "library"
+							? AddPage.libraryQuery(listQuery)
+							: AddPage.query(kind, listQuery)) as QueryIdentifier<
+							SearchMovie | SearchSerie | Show
+						>
+					}
+					Empty={<EmptyView message={t("admin.add.noResults")} />}
+					Render={({ item }) => (
+						<SearchResultItem
+							name={item.name}
+							subtitle={getDisplayDate(item)}
+							poster={
+								typeof item.poster === "string"
+									? {
+											id: item.poster,
+											source: item.poster,
+											blurhash: "",
+											low: item.poster,
+											medium: item.poster,
+											high: item.poster,
+										}
+									: item.poster
+							}
+							externalHref={
+								item.kind.startsWith("search")
+									? Object.values(item.externalId)
+											.flatMap((ids) => ids.map((x) => x.link))
+											.filter((x) => x)[0]
+									: null
+							}
+							onSelect={async () => {
+								setSelected(item.id);
+								if (item.kind.startsWith("search")) {
+									if (onSearchSelect)
+										await onSearchSelect(item as SearchMovie | SearchSerie);
+									else await addShow.mutate(item as SearchMovie | SearchSerie);
+								} else {
+									await matchExisting.mutate(item as Show);
+								}
+								setSelected(null);
+								if (router.canGoBack()) router.back();
+							}}
+							isPending={selected === item.id}
+						/>
+					)}
+					Loader={SearchResultItem.Loader}
+				/>
+			)}
 		</Modal>
 	);
 };
