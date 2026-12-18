@@ -31,7 +31,7 @@ export const Preference = ({
 			className="flex-1 flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4"
 			{...props}
 		>
-			<View className="shrink grow basis-56 flex-row items-center gap-4">
+			<View className="min-w-56 shrink grow basis-56 flex-row items-center gap-4">
 				{customIcon ?? (
 					<View className="h-9 w-9 items-center justify-center rounded-full bg-slate-500/15">
 						<Icon

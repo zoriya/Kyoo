@@ -1,5 +1,6 @@
 import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
 import CloudOff from "@material-symbols/svg-400/rounded/videocam_off.svg";
+import { useRouter } from "expo-router";
 import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -17,6 +18,7 @@ import {
 	Image,
 	Link,
 	P,
+	PressableFeedback,
 	rem,
 	Skeleton,
 	SubP,
@@ -70,6 +72,7 @@ export const EntryBox = ({
 	const [focused, setFocused] = useState(false);
 	const [highlighted, highlight] = useHighlighted();
 	const { t } = useTranslation();
+	const router = useRouter();
 	const right =
 		runtime && watchedPercent > 0 && watchedPercent < 100
 			? t("show.minLeft", {
@@ -94,8 +97,9 @@ export const EntryBox = ({
 				setFocused(false);
 				highlight.onBlur(e);
 			}}
-			{...(Platform.isTV && { android_ripple: undefined })}
-			className={cn("group tv:w-72 w-82 p-1 outline-0", className)}
+			// the thumbnail has its own ripple, the text shouldn't flash
+			android_ripple={undefined}
+			className={cn("group w-82 p-1 outline-0 tv:w-72", className)}
 			{...props}
 		>
 			<Animated.View
@@ -116,6 +120,17 @@ export const EntryBox = ({
 						!videos.length && "grayscale",
 					)}
 				>
+					{Platform.OS === "android" && !Platform.isTV && (
+						<PressableFeedback
+							onPress={() =>
+								videos.length > 1
+									? onSelectVideos()
+									: !moreOpened && href && router.push(href)
+							}
+							onLongPress={() => setMoreOpened(true)}
+							className="absolute inset-0 z-10"
+						/>
+					)}
 					{watchedPercent >= 100 ? (
 						<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
 							<Icon
@@ -161,7 +176,11 @@ export const EntryBox = ({
 							serieSlug={serieSlug}
 							videoSlug={videos.length === 1 ? videos[0].slug : null}
 							onSelectVideos={videos.length > 1 ? onSelectVideos : undefined}
-							name={name ?? t("show.episodeNoMetadata")}
+							name={
+								kind === "movie" || !number
+									? (name ?? t("show.episodeNoMetadata"))
+									: `${name ?? t("show.episodeNoMetadata")} ${number}`
+							}
 							subtitle={description}
 							thumbnail={thumbnail}
 							href={href}
@@ -179,7 +198,7 @@ export const EntryBox = ({
 				</ThumbnailBackground>
 			</Animated.View>
 			<View
-				className="tv:h-20 mt-2.5 w-full"
+				className="mt-2.5 w-full tv:h-20"
 				style={{
 					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
 				}}
@@ -213,7 +232,7 @@ export const EntryBox = ({
 
 EntryBox.Loader = (props: object) => {
 	return (
-		<View className="tv:w-72 h-full w-82 p-1" {...props}>
+		<View className="h-full w-82 p-1 tv:w-72" {...props}>
 			<Image.Loader className="aspect-video w-full rounded-[10px]" />
 			<Skeleton className="mt-2.5 w-1/2" />
 			<Skeleton className="h-3 w-4/5" />

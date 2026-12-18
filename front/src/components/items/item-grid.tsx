@@ -12,6 +12,7 @@ import {
 	P,
 	Poster,
 	PosterBackground,
+	PressableFeedback,
 	rem,
 	Skeleton,
 	SubP,
@@ -91,7 +92,8 @@ export const ItemGrid = ({
 				setFocused(true);
 			}}
 			onBlur={() => setFocused(false)}
-			{...(Platform.isTV && { android_ripple: undefined })}
+			// the poster has its own ripple, the title shouldn't flash
+			android_ripple={undefined}
 			className={cn(
 				"group p-1 outline-0",
 				horizontal && "h-full w-36 md:w-52 tv:w-32",
@@ -115,6 +117,13 @@ export const ItemGrid = ({
 						"ring-highlight transition-shadow duration-150 group-highlighted:ring-3",
 					)}
 				>
+					{Platform.OS === "android" && !Platform.isTV && (
+						<PressableFeedback
+							onPress={() => !moreOpened && router.push(href)}
+							onLongPress={() => setMoreOpened(true)}
+							className="absolute inset-0 z-10"
+						/>
+					)}
 					<ItemWatchStatus
 						watchStatus={watchStatus}
 						availableCount={availableCount}
@@ -126,7 +135,18 @@ export const ItemGrid = ({
 							<ItemProgress watchPercent={watchPercent} />
 						)}
 					<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
-					{(Platform.OS === "web" || moreOpened) && (
+					{Platform.OS !== "web" && moreOpened && (
+						<ShowContext
+							id={id}
+							kind={kind}
+							slug={slug}
+							name={name}
+							isOpen={moreOpened}
+							setOpen={setMoreOpened}
+							className="native:hidden"
+						/>
+					)}
+					{Platform.OS === "web" && (
 						<View
 							className={cn(
 								"absolute inset-x-0 bottom-0 flex-row items-end gap-1.5 px-2 pt-10 pb-2",
