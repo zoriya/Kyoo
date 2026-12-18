@@ -50,7 +50,7 @@ export const Button = <AsProps = PressableProps>({
 				"rounded-full bg-accent py-2.5 pr-6 pl-4 outline-0",
 				"ring-highlight transition-[filter,box-shadow] highlighted:brightness-115",
 				"focus-visible:ring-3 native:highlighted:bg-accent-highlight native:highlighted:ring-3",
-				disabled && "bg-slate-500/60",
+				disabled && "opacity-50",
 				className,
 			)}
 			{...(props as AsProps)}

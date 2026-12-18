@@ -1,10 +1,7 @@
-import Admin from "@material-symbols/svg-400/rounded/admin_panel_settings.svg";
 import Register from "@material-symbols/svg-400/rounded/app_registration.svg";
 import Close from "@material-symbols/svg-400/rounded/close.svg";
-import Key from "@material-symbols/svg-400/rounded/key.svg";
 import Login from "@material-symbols/svg-400/rounded/login.svg";
 import Logout from "@material-symbols/svg-400/rounded/logout.svg";
-import Play from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import Settings from "@material-symbols/svg-400/rounded/settings.svg";
 import { useNavigation, usePathname, useRouter } from "expo-router";
@@ -71,28 +68,11 @@ export const NavbarLeft = () => {
 					<NavbarLink href="/profiles/me" label={t("navbar.profile")} />
 				)}
 				{account?.isAdmin && (
-					<Menu Trigger={NavbarLink} match="/admin" label={t("navbar.admin")}>
-						<Menu.Item
-							label={t("admin.unmatched.label")}
-							icon={Search}
-							href="/admin/unmatched"
-						/>
-						<Menu.Item
-							label={t("admin.streams.title")}
-							icon={Play}
-							href="/admin/streams"
-						/>
-						<Menu.Item
-							label={t("admin.users.label")}
-							icon={Admin}
-							href="/admin/users"
-						/>
-						<Menu.Item
-							label={t("admin.apikeys.label")}
-							icon={Key}
-							href="/admin/apikeys"
-						/>
-					</Menu>
+					<NavbarLink
+						href="/admin/unmatched"
+						match="/admin"
+						label={t("navbar.admin")}
+					/>
 				)}
 			</View>
 		</View>

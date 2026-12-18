@@ -1,9 +1,6 @@
 import Add from "@material-symbols/svg-400/rounded/add-fill.svg";
-import MovieIcon from "@material-symbols/svg-400/rounded/movie-fill.svg";
 import OpenInNew from "@material-symbols/svg-400/rounded/open_in_new-fill.svg";
 import SearchIcon from "@material-symbols/svg-400/rounded/search-fill.svg";
-import TVIcon from "@material-symbols/svg-400/rounded/tv-fill.svg";
-import Library from "@material-symbols/svg-400/rounded/video_library-fill.svg";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,8 +8,7 @@ import { Platform, Pressable, useWindowDimensions, View } from "react-native";
 import { InfiniteFetch, type QueryIdentifier, useMutation } from "~/data";
 import { type KImage, SearchMovie, SearchSerie, Show } from "~/models";
 import {
-	HR,
-	type Icon,
+	Icon,
 	IconButton,
 	Input,
 	Link,
@@ -20,13 +16,12 @@ import {
 	P,
 	PosterBackground,
 	rem,
+	Segmented,
 	Skeleton,
 	Spinner,
 	SubP,
-	Tabs,
-	tooltip,
 } from "~/primitives";
-import { getDisplayDate, useQueryState } from "~/utils";
+import { cn, getDisplayDate, useQueryState } from "~/utils";
 import { EmptyView } from "../empty-view";
 
 const SearchResultItem = ({
@@ -48,12 +43,12 @@ const SearchResultItem = ({
 		<Pressable
 			onPress={onSelect}
 			disabled={isPending}
-			className="group items-center p-1 outline-0"
+			className="group p-1 outline-0"
 		>
 			<PosterBackground
 				src={poster}
 				quality="medium"
-				className="w-full ring-accent group-highlighted:ring-3"
+				className="w-full rounded-[10px] shadow-lg shadow-black/20 ring-highlight transition-shadow group-highlighted:ring-3"
 			>
 				{isPending && (
 					<View className="absolute inset-0 items-center justify-center bg-black/50">
@@ -65,28 +60,29 @@ const SearchResultItem = ({
 						icon={OpenInNew}
 						as={Link}
 						href={externalHref}
-						iconClassName="h-5 w-5 fill-slate-200 dark:fill-slate-200"
+						className="absolute top-1.5 right-1.5 bg-slate-950/50 highlighted:bg-slate-950/70"
+						iconClassName="h-4.5 w-4.5 fill-slate-50 dark:fill-slate-50"
 					/>
 				)}
 			</PosterBackground>
 			<P
-				numberOfLines={subtitle ? 1 : 2}
-				className="text-center group-highlighted:underline"
+				numberOfLines={2}
+				className="mt-2.5 text-sm leading-5 font-semibold text-slate-900 transition-colors dark:text-slate-100 group-highlighted:text-link!"
 			>
 				{name}
 			</P>
-			{subtitle && <SubP className="text-center">{subtitle}</SubP>}
+			{subtitle && <SubP className="mt-0.5 text-xs">{subtitle}</SubP>}
 		</Pressable>
 	);
 };
 
 SearchResultItem.Loader = () => {
 	return (
-		<View className="w-full items-center p-1">
-			<View className="aspect-2/3 w-full overflow-hidden rounded">
+		<View className="w-full p-1">
+			<View className="aspect-2/3 w-full overflow-hidden rounded-[10px]">
 				<Skeleton variant="custom" className="h-full w-full" />
 			</View>
-			<Skeleton className="mt-1" />
+			<Skeleton className="mt-2.5" />
 			<Skeleton className="w-1/2" />
 		</View>
 	);
@@ -98,50 +94,43 @@ const AddHeader = ({
 	kind,
 	setKind,
 	allowLibrary,
+	className,
 }: {
 	query: string;
 	setQuery: (q: string) => void;
 	kind: "library" | "movie" | "serie";
 	setKind: (k: "library" | "movie" | "serie") => void;
 	allowLibrary: boolean;
+	className?: string;
 }) => {
 	const { t } = useTranslation();
 
 	return (
-		<View className="gap-3 p-4">
-			<View className="flex-1 flex-wrap content-center items-center gap-2 sm:flex-row">
-				<Input
-					value={query}
-					onChangeText={setQuery}
-					placeholder={t("admin.add.searchPlaceholder")}
-					left={
-						<IconButton icon={SearchIcon} {...tooltip(t("navbar.search"))} />
-					}
-					containerClassName="flex-1"
-				/>
-				<Tabs
-					value={kind}
-					setValue={setKind}
-					tabs={[
-						allowLibrary && {
-							icon: Library,
-							label: t("admin.add.library"),
-							value: "library",
-						},
-						{
-							icon: MovieIcon,
-							label: t("admin.add.movies"),
-							value: "movie",
-						},
-						{
-							icon: TVIcon,
-							label: t("admin.add.series"),
-							value: "serie",
-						},
-					]}
-				/>
-			</View>
-			<HR />
+		<View
+			className={cn(
+				"flex-wrap gap-3 pt-1 pb-4 sm:flex-row sm:items-center",
+				className,
+			)}
+		>
+			<Input
+				value={query}
+				onChangeText={setQuery}
+				placeholder={t("admin.add.searchPlaceholder")}
+				left={<Icon icon={SearchIcon} className="mr-2 h-5 w-5" />}
+				containerClassName="min-w-60 flex-1 rounded-full py-2"
+				className="text-sm"
+			/>
+			<Segmented
+				value={kind}
+				setValue={setKind}
+				options={[
+					...(allowLibrary
+						? [{ label: t("admin.add.library"), value: "library" as const }]
+						: []),
+					{ label: t("admin.add.movies"), value: "movie" as const },
+					{ label: t("admin.add.series"), value: "serie" as const },
+				]}
+			/>
 		</View>
 	);
 };
@@ -240,6 +229,8 @@ export const AddPage = ({
 					numColumns: { xs: 2, sm: 3, md: 4 },
 					size: rem(50),
 				}}
+				// the modal's margin, its header only cancels the list's gap
+				contentContainerStyle={{ paddingLeft: rem(6), paddingRight: rem(6) }}
 				query={
 					(kind === "library"
 						? AddPage.libraryQuery(query)
@@ -254,6 +245,7 @@ export const AddPage = ({
 						kind={kind}
 						setKind={setKind}
 						allowLibrary={allowLibrary}
+						className="px-2"
 					/>
 				}
 				Empty={<EmptyView message={t("admin.add.noResults")} />}

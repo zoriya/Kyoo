@@ -1,4 +1,4 @@
-import { Slot } from "expo-router";
+import { Slot, usePathname } from "expo-router";
 import { TopTabs } from "expo-router/js-top-tabs";
 import {
 	type NavigationProp,
@@ -8,8 +8,10 @@ import {
 } from "expo-router/react-navigation";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform } from "react-native";
-import { useCSSVariable, useResolveClassNames } from "uniwind";
+import { Platform, ScrollView, View } from "react-native";
+import { useResolveClassNames } from "uniwind";
+import { H1, Link, P } from "~/primitives";
+import { cn } from "~/utils";
 
 export const unstable_settings = {
 	anchor: "unmatched",
@@ -18,10 +20,18 @@ export const unstable_settings = {
 export default function AdminTabsLayout() {
 	const { t } = useTranslation();
 	const navigation = useNavigation<NavigationProp<ParamListBase>>();
-	const accent = useCSSVariable("--color-accent");
-	const { color: activeColor } = useResolveClassNames("text-slate-100");
-	const { color: inactiveColor } = useResolveClassNames("text-slate-400");
-	const { color: borderColor } = useResolveClassNames("border-slate-700");
+	const { backgroundColor: navbar } = useResolveClassNames(
+		"bg-card dark:bg-background",
+	);
+	const { color: activeColor } = useResolveClassNames(
+		"text-slate-900 dark:text-slate-100",
+	);
+	const { color: inactiveColor } = useResolveClassNames(
+		"text-slate-500 dark:text-slate-400",
+	);
+	const { color: borderColor } = useResolveClassNames(
+		"border-slate-300 dark:border-slate-700",
+	);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -37,13 +47,13 @@ export default function AdminTabsLayout() {
 		}, [navigation]),
 	);
 
-	if (Platform.OS === "web") return <Slot />;
+	if (Platform.OS === "web") return <AdminWebLayout />;
 
 	return (
 		<TopTabs
 			screenOptions={{
 				tabBarStyle: {
-					backgroundColor: accent as string,
+					backgroundColor: navbar as string,
 					borderBottomColor: borderColor as string,
 				},
 				tabBarIndicatorStyle: {
@@ -80,3 +90,51 @@ export default function AdminTabsLayout() {
 		</TopTabs>
 	);
 }
+
+const tabs = ["unmatched", "streams", "users", "apikeys"] as const;
+
+const AdminWebLayout = () => {
+	const { t } = useTranslation();
+	const current = usePathname().split("/")[2];
+
+	return (
+		<View className="w-full max-w-7xl flex-1 self-center">
+			<View className="gap-6 px-2 pt-8 md:px-8">
+				<H1 className="text-4xl font-bold">{t("navbar.admin")}</H1>
+				<ScrollView
+					horizontal
+					showsHorizontalScrollIndicator={false}
+					role="tablist"
+					className="grow-0 border-b border-outline"
+				>
+					{tabs.map((x) => (
+						<Link
+							key={x}
+							href={`/admin/${x}`}
+							replace
+							role="tab"
+							aria-selected={current === x}
+							className={cn(
+								"group h-12 justify-center border-b-3 px-4 outline-0",
+								"ring-highlight focus-visible:ring-3",
+								current === x ? "border-accent-bright" : "border-transparent",
+							)}
+						>
+							<P
+								className={cn(
+									"text-sm font-semibold transition-colors group-highlighted:text-slate-900 dark:group-highlighted:text-slate-50",
+									current === x && "text-slate-900 dark:text-slate-50",
+								)}
+							>
+								{t(
+									x === "streams" ? "admin.streams.title" : `admin.${x}.label`,
+								)}
+							</P>
+						</Link>
+					))}
+				</ScrollView>
+			</View>
+			<Slot />
+		</View>
+	);
+};

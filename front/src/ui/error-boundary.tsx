@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import type { KyooError } from "~/models";
 import { RetryableError } from "~/models/retryable-error";
-import { Button, H1, P } from "~/primitives";
+import { Button, H1, Modal, P } from "~/primitives";
 import "~/global-styles";
 import "~/fonts.web.css";
 import { Header, SafeAreaProviderCompat } from "expo-router/react-navigation";
@@ -33,6 +33,15 @@ export function LayoutErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 	return <ErrorView error={error} retry={retry} />;
+}
+
+export function ModalErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+	const { t } = useTranslation();
+	return (
+		<Modal title={t("errors.title")}>
+			<ErrorView error={error} retry={retry} />
+		</Modal>
+	);
 }
 
 function ErrorView({ error, retry }: ErrorBoundaryProps) {

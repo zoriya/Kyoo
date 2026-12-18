@@ -1,7 +1,7 @@
 import { SerieRemapModal } from "~/ui/admin";
 import { NeedPermission } from "~/ui/need-permission";
 
-export { ErrorBoundary } from "~/ui/error-boundary";
+export { ModalErrorBoundary as ErrorBoundary } from "~/ui/error-boundary";
 
 export default function RemapRoute() {
 	return (
