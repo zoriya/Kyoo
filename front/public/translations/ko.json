@@ -64,7 +64,6 @@
 			"collection": "컬렉션",
 			"serie": "시리즈"
 		},
-		"mediatype-tt": "콘텐츠 유형",
 		"mediatypelabel": "콘텐츠 유형",
 		"sortby": "{{key}} 기준으로 정렬",
 		"sortby-tt": "정렬 기준",
@@ -114,7 +113,6 @@
 		"expand": "확장",
 		"collapse": "접기",
 		"edit": "수정",
-		"or": "또는",
 		"loading": "불러오는 중",
 		"delete-name": "{{name}} 삭제"
 	},

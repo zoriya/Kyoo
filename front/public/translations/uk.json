@@ -53,7 +53,6 @@
 			"createdAt": "Дата додавання",
 			"rating": "Рейтинг"
 		},
-		"mediatype-tt": "Тип медіа",
 		"mediatypelabel": "Тип медіа",
 		"mediatypekey": {
 			"all": "Усе",
@@ -72,7 +71,6 @@
 		"expand": "Розгорнути",
 		"collapse": "Згорнути",
 		"edit": "Редагувати",
-		"or": "АБО",
 		"loading": "Завантаження"
 	},
 	"navbar": {

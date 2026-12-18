@@ -181,7 +181,6 @@
 			"collection": "Kolekcja",
 			"serie": "Seriale"
 		},
-		"mediatype-tt": "Typ",
 		"mediatypelabel": "Typ"
 	},
 	"misc": {
@@ -189,7 +188,6 @@
 		"expand": "Rozwiń",
 		"collapse": "Zwiń",
 		"edit": "Edytuj",
-		"or": "LUB",
 		"loading": "Wczytuję",
 		"settings": "Ustawienia",
 		"prev-page": "Wstecz",

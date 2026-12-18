@@ -47,7 +47,6 @@
 			"collection": "சேகரிப்பு",
 			"serie": "தொடர்"
 		},
-		"mediatype-tt": "ஊடக வகை",
 		"mediatypelabel": "ஊடக வகை",
 		"sortby": "{{key} by ஆல் வரிசைப்படுத்தவும்",
 		"sortby-tt": "வரிசைப்படுத்தவும்",
@@ -96,7 +95,6 @@
 		"expand": "விரிவாக்கு",
 		"collapse": "சரிவு",
 		"edit": "தொகு",
-		"or": "அல்லது",
 		"loading": "ஏற்றுகிறது"
 	},
 	"navbar": {

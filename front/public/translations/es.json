@@ -47,7 +47,6 @@
 			"collection": "Colección",
 			"serie": "Programas de TV"
 		},
-		"mediatype-tt": "Tipos de medios",
 		"mediatypelabel": "Tipo de medio",
 		"sortby": "Ordenar por {{key}}",
 		"sortby-tt": "Ordenar por",
@@ -96,7 +95,6 @@
 		"expand": "Agrandar",
 		"collapse": "Expandir",
 		"edit": "Modificar",
-		"or": "O",
 		"loading": "Cargando"
 	},
 	"navbar": {

@@ -75,7 +75,6 @@
 			"movie": "Filmler",
 			"serie": "Diziler"
 		},
-		"mediatype-tt": "İçeriğin Türü",
 		"mediatypelabel": "İçeriğin Türü"
 	},
 	"misc": {
@@ -88,7 +87,6 @@
 		"expand": "Genişlet",
 		"collapse": "Daralt",
 		"edit": "Düzenle",
-		"or": "ya da",
 		"loading": "Yükleniyor",
 		"delete-name": "{{name}} sil"
 	},

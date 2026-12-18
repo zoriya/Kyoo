@@ -47,7 +47,6 @@
 			"collection": "",
 			"serie": ""
 		},
-		"mediatype-tt": "",
 		"mediatypelabel": "",
 		"sortby": "",
 		"sortby-tt": "",
@@ -96,7 +95,6 @@
 		"expand": "",
 		"collapse": "",
 		"edit": "",
-		"or": "",
 		"loading": ""
 	},
 	"navbar": {

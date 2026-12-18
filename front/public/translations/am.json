@@ -64,7 +64,6 @@
 			"collection": "ስብስብ",
 			"serie": "ተከታታይ ድራማ"
 		},
-		"mediatype-tt": "የሚዲያ ዓይነት",
 		"mediatypelabel": "የሚዲያ ዓይነት",
 		"sortby": "በ{{key}} ደርድር",
 		"sortby-tt": "ደርድር",
@@ -114,7 +113,6 @@
 		"expand": "አስፋ",
 		"collapse": "ይሰብስቡ",
 		"edit": "ያስተካክሉ",
-		"or": "ወይም",
 		"loading": "በመጫን ላይ...",
 		"delete-name": "{{name}}ን ይሰርዙ"
 	},

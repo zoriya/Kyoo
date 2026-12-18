@@ -75,7 +75,6 @@
 			"collection": "Col·lecció",
 			"serie": "Sèries"
 		},
-		"mediatype-tt": "Tipus de contingut",
 		"mediatypelabel": "Tipus de contingut",
 		"sortby": "Ordena per {{key}}",
 		"sortby-tt": "Ordena per",
@@ -138,7 +137,6 @@
 		"expand": "Desplega",
 		"collapse": "Replega",
 		"edit": "Edita",
-		"or": "O",
 		"loading": "S'està carregant"
 	},
 	"navbar": {

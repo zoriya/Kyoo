@@ -47,7 +47,6 @@
 			"collection": "المجموعة",
 			"serie": "مسلسلات"
 		},
-		"mediatype-tt": "نوع الوسائط",
 		"mediatypelabel": "نوع الوسائط",
 		"sortby": "ترتيب حسب {{key}}",
 		"sortby-tt": "ترتيب حسب",
@@ -96,7 +95,6 @@
 		"expand": "توسيع",
 		"collapse": "طي",
 		"edit": "تعديل",
-		"or": "أو",
 		"loading": "جارٍ التحميل"
 	},
 	"navbar": {

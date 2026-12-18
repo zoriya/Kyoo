@@ -75,7 +75,6 @@
 			"collection": "コレクション",
 			"serie": "シリーズ"
 		},
-		"mediatype-tt": "メディア形式",
 		"mediatypelabel": "メディア形式",
 		"sortby": "{{key}}順",
 		"sortby-tt": "並べ替え",
@@ -138,7 +137,6 @@
 		"expand": "",
 		"collapse": "",
 		"edit": "",
-		"or": "",
 		"loading": ""
 	},
 	"navbar": {

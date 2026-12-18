@@ -75,7 +75,6 @@
 			"collection": "Sammlungen",
 			"serie": "Serien"
 		},
-		"mediatype-tt": "Medientyp",
 		"mediatypelabel": "Medientyp",
 		"not": "Nicht"
 	},
@@ -89,7 +88,6 @@
 		"expand": "Ausklappen",
 		"collapse": "Einklappen",
 		"edit": "Bearbeiten",
-		"or": "ODER",
 		"loading": "Lädt",
 		"delete-name": "{{name}} löschen"
 	},
