@@ -246,13 +246,15 @@ export const EntryList = ({
 										}
 									: undefined
 							}
-							onSelectVideos={(download) =>
-								onSelectVideos?.({
-									displayNumber: entryDisplayNumber(item),
-									name: item.name,
-									videos: item.videos!,
-									download,
-								})
+							onSelectVideos={
+								onSelectVideos &&
+								((download) =>
+									onSelectVideos({
+										displayNumber: entryDisplayNumber(item),
+										name: item.name,
+										videos: item.videos!,
+										download,
+									}))
 							}
 						/>
 					)}

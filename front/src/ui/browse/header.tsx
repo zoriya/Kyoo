@@ -214,7 +214,7 @@ export const BrowseSettings = ({
 	return (
 		<View
 			className={cn(
-				"border-outline not-tv:bg-card not-tv:pb-3 dark:not-tv:border-b dark:not-tv:bg-background",
+				"not-tv:z-10 not-tv:bg-card not-tv:pb-3 not-tv:shadow-lg not-tv:shadow-black/10 dark:not-tv:bg-background dark:not-tv:shadow-black/40",
 				className,
 			)}
 		>

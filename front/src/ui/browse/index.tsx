@@ -1,5 +1,7 @@
 import SearchOff from "@material-symbols/svg-400/rounded/search_off.svg";
-import { useDeferredValue } from "react";
+import { useNavigation } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
+import { useDeferredValue, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
@@ -28,6 +30,15 @@ export const BrowsePage = () => {
 	const listSortOrd = useDeferredValue(sortOrd);
 	const listSearch = useDeferredValue(search);
 	const padding = useBreakpointValue({ xs: rem(2), md: rem(8) });
+
+	const nav = useNavigation();
+	const focused = useIsFocused();
+	useLayoutEffect(() => {
+		if (!focused) return;
+		const stack = nav.getParent();
+		stack?.setOptions({ headerShadowVisible: false });
+		return () => stack?.setOptions({ headerShadowVisible: true });
+	}, [nav, focused]);
 
 	return (
 		<View className="flex-1">

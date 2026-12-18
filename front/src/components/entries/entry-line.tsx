@@ -44,6 +44,7 @@ export const EntryLine = ({
 	className,
 	onSelectVideos,
 	videos = [],
+	onPress,
 	...props
 }: {
 	id: string;
@@ -83,7 +84,6 @@ export const EntryLine = ({
 		<FocusGroup autoFocus focusable trapFocusLeft trapFocusRight>
 			<Link
 				href={moreOpened || multi || !videos?.length ? null : href}
-				onPress={multi ? () => onSelectVideos?.() : undefined}
 				onLongPress={() => setMoreOpened(true)}
 				ref={setSelf}
 				// @ts-expect-error tvos also accepts refs, not only node handles
@@ -97,6 +97,8 @@ export const EntryLine = ({
 					className,
 				)}
 				{...props}
+				// callers' onPress only plays a single video, open the picker for multiple
+				onPress={multi && onSelectVideos ? () => onSelectVideos() : onPress}
 			>
 				<View className="flex-row flex-wrap items-start gap-x-4 md:relative md:min-h-31.5 md:pl-60">
 					<View className="w-32 shrink-0 overflow-hidden rounded-lg ring-accent md:absolute md:top-0 md:left-0 md:w-56 group-highlighted:ring-3">

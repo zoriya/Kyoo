@@ -198,8 +198,7 @@ const SearchBar = ({ value, onChangeText, ...props }: TextInputProps) => {
 			<IconButton
 				icon={Search}
 				onPress={() => setOpen(true)}
-				className="h-10 w-10 items-center justify-center border border-slate-900/5 bg-white/70 dark:border-slate-50/15 dark:bg-slate-950/40 web:backdrop-blur-md"
-				iconClassName="h-5 w-5 fill-slate-700 dark:fill-slate-200"
+				iconClassName="fill-slate-700 dark:fill-slate-200"
 				{...tooltip(t("navbar.search"))}
 			/>
 		);
