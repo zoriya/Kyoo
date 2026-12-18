@@ -476,9 +476,8 @@ const PlayerContent = ({
 				<EntriesMenu
 					isOpen={entriesMenuOpen}
 					onClose={() => setEntriesMenuOpen(false)}
-					showSlug={data.show.slug}
-					season={entry?.seasonNumber ?? 1}
-					currentEntrySlug={entry?.slug}
+					serie={data.show}
+					current={entry}
 					setStart={setStart}
 				/>
 			)}
