@@ -45,6 +45,7 @@ export const EntryBox = ({
 	videos = [],
 	badge,
 	onSelectVideos,
+	onPress,
 	onFocus,
 	className,
 	...props
@@ -64,6 +65,8 @@ export const EntryBox = ({
 	videos: Entry["videos"];
 	badge: "movie" | "ova" | "special" | null;
 	onSelectVideos: (download?: boolean) => void;
+	onPress?: () => void;
+	hasTVPreferredFocus?: boolean;
 	onFocus?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
 	ref?: Ref<ViewInstance>;
 	className?: string;
@@ -82,8 +85,8 @@ export const EntryBox = ({
 
 	return (
 		<Link
-			href={moreOpened || videos.length > 1 ? undefined : href}
-			onPress={videos.length > 1 ? () => onSelectVideos() : undefined}
+			href={moreOpened || videos.length > 1 || onPress ? undefined : href}
+			onPress={videos.length > 1 ? () => onSelectVideos() : onPress}
 			onLongPress={() => setMoreOpened(true)}
 			// android can't focus disabled views
 			disabled={false}

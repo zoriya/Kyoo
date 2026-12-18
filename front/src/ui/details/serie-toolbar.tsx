@@ -18,6 +18,7 @@ import {
 	tooltip,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { cn } from "~/utils";
 import { SeasonHeader } from "./season";
 
 const SeasonMenu = ({ slug, season }: { slug: string; season: number }) => {
@@ -117,14 +118,27 @@ export const Toolbar = ({
 	season: number | undefined;
 	setSeason: (season: number) => void;
 	search: string;
-	setSearch: (q: string) => void;
+	// without it, only the seasons are shown (the player's episode list)
+	setSearch?: (q: string) => void;
 }) => {
 	const { t } = useTranslation();
 
 	return (
-		<View className="bg-background pt-10 pb-3 max-md:pt-6">
+		<View
+			className={cn(
+				"bg-background pb-3",
+				setSearch ? "pt-10 max-md:pt-6" : "pt-4",
+			)}
+		>
 			<View className="w-full max-w-7xl self-center px-4 md:px-10">
-				<View className="-mx-3 gap-3 border-b border-outline px-3 pb-3 max-lg:flex-col-reverse lg:flex-row lg:items-center">
+				<View
+					className={cn(
+						"-mx-3 gap-3 border-b border-outline px-3 pb-3",
+						setSearch
+							? "max-lg:flex-col-reverse lg:flex-row lg:items-center"
+							: "flex-row items-center",
+					)}
+				>
 					{!search && (
 						<Suspense
 							fallback={
@@ -147,27 +161,34 @@ export const Toolbar = ({
 							<Seasons slug={slug} season={season} setSeason={setSeason} />
 						</Suspense>
 					)}
-					<View className="flex-row items-center gap-3 lg:ml-auto">
-						<Input
-							value={search}
-							onChangeText={setSearch}
-							placeholder={t("show.searchIn", { name })}
-							aria-label={t("show.searchIn", { name })}
-							left={<Icon icon={SearchIcon} className="mr-2 h-4.5 w-4.5" />}
-							right={
-								search ? (
-									<IconButton
-										icon={Close}
-										onPress={() => setSearch("")}
-										className="p-1"
-										iconClassName="h-4 w-4"
-										{...tooltip(t("search.clear"))}
-									/>
-								) : null
-							}
-							containerClassName="h-10 flex-1 rounded-full border-0 bg-card py-0 pr-2 pl-3.5 lg:w-75 lg:flex-none"
-							className="text-sm"
-						/>
+					<View
+						className={cn(
+							"flex-row items-center gap-3",
+							setSearch ? "lg:ml-auto" : "ml-auto",
+						)}
+					>
+						{setSearch && (
+							<Input
+								value={search}
+								onChangeText={setSearch}
+								placeholder={t("show.searchIn", { name })}
+								aria-label={t("show.searchIn", { name })}
+								left={<Icon icon={SearchIcon} className="mr-2 h-4.5 w-4.5" />}
+								right={
+									search ? (
+										<IconButton
+											icon={Close}
+											onPress={() => setSearch("")}
+											className="p-1"
+											iconClassName="h-4 w-4"
+											{...tooltip(t("search.clear"))}
+										/>
+									) : null
+								}
+								containerClassName="h-10 flex-1 rounded-full border-0 bg-card py-0 pr-2 pl-3.5 lg:w-75 lg:flex-none"
+								className="text-sm"
+							/>
+						)}
 						{season !== undefined && <SeasonMenu slug={slug} season={season} />}
 					</View>
 				</View>

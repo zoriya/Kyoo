@@ -111,11 +111,16 @@ const SeasonMarker = ({
 
 const EntriesRow = ({
 	serie,
+	next,
 	ref,
 	initialRef,
 	onEntryFocus,
+	onPlay,
+	focusInitial,
 }: {
 	serie: Serie;
+	// the entry the row opens on
+	next: Entry | null | undefined;
 	ref: Ref<{ jump: (season: Season) => void }>;
 	initialRef: (v: ViewInstance | null) => void;
 	onEntryFocus: (
@@ -123,13 +128,13 @@ const EntriesRow = ({
 		view: ViewInstance | null,
 		season: number | undefined,
 	) => void;
+	onPlay?: (videoSlug: string) => void;
+	focusInitial?: boolean;
 }) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const list = useRef<LegendListRef>(null);
-	const [pivot, setPivot] = useState(
-		(serie.nextEntry ?? serie.firstEntry)?.order,
-	);
+	const [pivot, setPivot] = useState(next?.order);
 	const after = useInfiniteDLE(EntriesRow.query(serie.slug, pivot, false));
 	const before = useInfiniteDLE(EntriesRow.query(serie.slug, pivot, true));
 	const specials = useInfiniteDLE({
@@ -286,6 +291,7 @@ const EntriesRow = ({
 							<EntryBox
 								{...entryMap(item, preferOriginal)}
 								ref={i === focusIndex ? initialRef : undefined}
+								hasTVPreferredFocus={focusInitial && i === focusIndex}
 								name={
 									item.kind === "movie"
 										? item.name
@@ -299,6 +305,11 @@ const EntriesRow = ({
 									.filter((x) => x)
 									.join(" · ")}
 								runtime={null}
+								onPress={
+									onPlay && item.videos?.length
+										? () => onPlay(item.videos![0].slug)
+										: undefined
+								}
 								onFocus={(e) => {
 									onEntryFocus(
 										item,
@@ -324,7 +335,17 @@ const EntriesRow = ({
 					</View>
 				)}
 			/>
-			<EntrySelect entry={picking} onClose={() => setPicking(null)} />
+			<EntrySelect
+				entry={picking}
+				onClose={() => setPicking(null)}
+				onPlay={
+					onPlay &&
+					((slug) => {
+						setPicking(null);
+						onPlay(slug);
+					})
+				}
+			/>
 		</>
 	);
 };
@@ -373,20 +394,22 @@ const SeasonTabs = ({
 	if (seasons.length <= 1) return null;
 
 	return (
-		<Tabs
-			className="px-10"
-			tabClassName="bg-slate-50/15"
-			tabs={seasons.map((x) => ({
-				label:
-					x.seasonNumber === 0
-						? t("show.specials")
-						: t("show.season", { number: x.seasonNumber }),
-				value: x.seasonNumber,
-				subtitle: `${x.entriesCount}`,
-			}))}
-			value={selected}
-			setValue={(x) => onSelect(seasons.find((s) => s.seasonNumber === x)!)}
-		/>
+		<View className="flex-row">
+			<Tabs
+				className="px-10"
+				tabClassName="bg-slate-50/15"
+				tabs={seasons.map((x) => ({
+					label:
+						x.seasonNumber === 0
+							? t("show.specials")
+							: t("show.season", { number: x.seasonNumber }),
+					value: x.seasonNumber,
+					subtitle: `${x.entriesCount}`,
+				}))}
+				value={selected}
+				setValue={(x) => onSelect(seasons.find((s) => s.seasonNumber === x)!)}
+			/>
+		</View>
 	);
 };
 
@@ -398,13 +421,26 @@ const TabsLoader = () => (
 	</View>
 );
 
-export const SeasonsRow = ({ serie }: { serie: Serie }) => {
+export const SeasonsRow = ({
+	serie,
+	current,
+	onPlay,
+	focusInitial,
+	onEntryFocus,
+}: {
+	serie: Serie;
+	// the player: open on the entry being watched, play in place, take the focus
+	current?: Entry | null;
+	onPlay?: (videoSlug: string) => void;
+	focusInitial?: boolean;
+	onEntryFocus?: () => void;
+}) => {
 	const { t } = useTranslation();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const setHero = useSetHero();
 	const show = detailsHero(serie, preferOriginal, t);
 
-	const next = serie.nextEntry ?? serie.firstEntry;
+	const next = current ?? serie.nextEntry ?? serie.firstEntry;
 	const [season, setSelected] = useState(next?.seasonNumber ?? undefined);
 	const row = useRef<{ jump: (season: Season) => void }>(null);
 	const [focused, setFocused] = useState<ViewInstance | null>(null);
@@ -431,10 +467,14 @@ export const SeasonsRow = ({ serie }: { serie: Serie }) => {
 					<FocusGroup destinations={target ? [target] : []}>
 						<EntriesRow
 							serie={serie}
+							next={next}
 							ref={row}
 							initialRef={setInitial}
+							onPlay={onPlay}
+							focusInitial={focusInitial}
 							onEntryFocus={(entry, view, season) => {
 								setFocused(view);
+								onEntryFocus?.();
 								setHero(entryDetailsHero(entry, show, t));
 								if (season !== undefined) setSelected(season);
 							}}
