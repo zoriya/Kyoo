@@ -54,7 +54,9 @@ export const Tabs = <T,>({
 				horizontal
 				showsHorizontalScrollIndicator={false}
 				role="tablist"
-				contentContainerClassName="gap-2"
+				// room for the focus ring, the scroll view clips it otherwise
+				className="-m-0.5"
+				contentContainerClassName="gap-2 p-0.5"
 				onScroll={(e) => setOffset(e.nativeEvent.contentOffset.x)}
 				scrollEventThrottle={16}
 				onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
