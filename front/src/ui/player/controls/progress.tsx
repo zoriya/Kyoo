@@ -1,7 +1,7 @@
-import { type CSSProperties, useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform, type TextProps, useWindowDimensions } from "react-native";
 import { usePlayer, usePlayerState } from "react-native-omni";
-import { useResolveClassNames } from "uniwind";
 import { useDLE } from "~/data";
 import type { Chapter } from "~/models";
 import { P, Slider, Tooltip } from "~/primitives";
@@ -37,11 +37,37 @@ export const ProgressBar = ({
 	const progress = usePlayerState("currentTime", refreshInterval);
 	const buffer = usePlayerState("buffered");
 
+	const { t } = useTranslation();
 	const [hoverProgress, setHoverProgress] = useState<number | null>(null);
 	const [layout, setLayout] = useState({ x: 0, y: 0, width: 0, height: 0 });
-	// there is no hover on tv, preview where the seek mode will land instead
-	const tooltipProgress = hoverProgress ?? (Platform.isTV ? seek : null);
-	const percent = tooltipProgress! / (data?.durationSeconds ?? 1);
+	const percent = hoverProgress! / (data?.durationSeconds ?? 1);
+
+	const duration = data?.durationSeconds;
+	const segments = useMemo(() => {
+		const ret: { start: number; end: number; label?: string }[] = [];
+		if (!chapters?.length || !duration) return ret;
+		let at = 0;
+		// hermes has no toSorted (checked on the chromecast: "undefined is not a function")
+		for (const chapter of [...chapters].sort(
+			(a, b) => a.startTime - b.startTime,
+		)) {
+			const start = Math.max(chapter.startTime, at);
+			const end = Math.min(chapter.endTime, duration);
+			if (end <= start) continue;
+			if (start > at) ret.push({ start: at, end: start });
+			ret.push({
+				start,
+				end,
+				label:
+					chapter.type !== "content"
+						? t(`settings.playback.chapterSkip.types.${chapter.type}`)
+						: undefined,
+			});
+			at = end;
+		}
+		if (at < duration) ret.push({ start: at, end: duration });
+		return ret;
+	}, [chapters, duration, t]);
 
 	return (
 		<>
@@ -71,54 +97,83 @@ export const ProgressBar = ({
 				}}
 				onHover={setHoverProgress}
 				onMeasure={setLayout}
-				markers={chapters?.map((x) => x.startTime)}
+				segments={segments}
 				hasTVPreferredFocus={Platform.isTV && hasTVPreferredFocus}
 				// @ts-expect-error dataSet is web only and not typed
 				dataSet={{ tooltipId: "progress-scrubber" }}
 			/>
 			<Tooltip
 				id={"progress-scrubber"}
-				isOpen={tooltipProgress !== null}
-				// not a real fix, we should fix it upstream
-				place={percent > 0.8 ? "top-end" : "top"}
+				isOpen={hoverProgress !== null}
+				place="top"
+				// window coordinates, the clamp below works with those
+				positionStrategy="fixed"
+				middlewares={tooltipMiddlewares}
 				position={{
 					x: layout.x + layout.width * percent,
 					y: layout.y,
 				}}
 				render={() =>
-					tooltipProgress !== null ? (
+					hoverProgress !== null ? (
 						<ScrubberTooltip
-							seconds={tooltipProgress}
+							seconds={hoverProgress}
+							progress={progress}
 							chapters={chapters}
 							scrubber={scrubber}
 						/>
 					) : null
 				}
 				opacity={1}
-				style={{
-					padding: 0,
-					...(useResolveClassNames(
-						cn("rounded bg-slate-200"),
-					) as CSSProperties),
-				}}
+				noArrow
+				style={{ padding: 0, background: "transparent" }}
 			/>
 		</>
 	);
 };
 
+// always above the bar, kept inside the window. the default flips it to a side
+// when it overflows on the left or right.
+const tooltipMiddlewares = [
+	{
+		name: "above",
+		fn: ({
+			x,
+			y,
+			rects,
+		}: {
+			x: number;
+			y: number;
+			rects: { floating: { width: number } };
+		}) => ({
+			x: Math.max(8, Math.min(x, window.innerWidth - rects.floating.width - 8)),
+			y: y - 16,
+		}),
+	},
+];
+
 export const ProgressText = ({
 	seek,
+	remaining,
 	className,
 	...props
-}: { seek?: number | null } & TextProps) => {
+}: { seek?: number | null; remaining?: boolean } & TextProps) => {
 	const progress = usePlayerState("currentTime");
 	const [slug] = useQueryState<string>("slug", undefined!);
 	const { data } = useDLE(Info.infoQuery(slug));
+	const time = seek ?? progress;
+	const duration = data?.durationSeconds;
 
 	return (
-		<P className={cn("text-center", className)} {...props}>
-			{toTimerString(seek ?? progress, data?.durationSeconds)} :{" "}
-			{toTimerString(data?.durationSeconds)}
+		<P
+			className={cn(
+				"font-headers text-sm font-semibold text-slate-200 tabular-nums dark:text-slate-200 tv:text-base",
+				className,
+			)}
+			{...props}
+		>
+			{remaining
+				? `−${toTimerString(duration !== undefined ? Math.max(0, duration - time) : undefined, duration)}`
+				: toTimerString(time, duration)}
 		</P>
 	);
 };
