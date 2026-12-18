@@ -4,7 +4,6 @@
 		"recommended-description": "Picked at random from the library",
 		"picked": "Picked for you",
 		"news": "New on the server",
-		"news-description": "Latest episodes and movies added",
 		"watchlist": "Continue watching",
 		"info": "More info",
 		"browse-genre": "Browse {{genre, lowercase}}",
@@ -137,7 +136,6 @@
 			"collection": "Collection",
 			"serie": "Series"
 		},
-		"mediatype-tt": "Media Type",
 		"mediatypelabel": "Media Type",
 		"sortby": "Sort by {{key}}",
 		"sortby-tt": "Sort by",
@@ -221,7 +219,6 @@
 		"close": "Close",
 		"done": "Done",
 		"save": "Save",
-		"or": "OR",
 		"loading": "Loading",
 		"offline": "You're offline",
 		"andMore": "+{{count}} more"
