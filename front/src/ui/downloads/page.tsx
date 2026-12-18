@@ -1,3 +1,4 @@
+import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,7 +42,7 @@ const DownloadLine = ({ download }: { download: Download }) => {
 				className={cn(
 					"mr-2 shrink-0 rounded",
 					movie ? "w-12" : "w-1/4 max-w-60",
-					"ring-accent group-highlighted:ring-3",
+					"ring-highlight group-highlighted:ring-3",
 					download.status !== "done" && "opacity-50",
 				)}
 			>
@@ -95,7 +96,14 @@ export const DownloadsPage = () => {
 		<ScrollView contentContainerStyle={{ paddingBottom: insets.bottom }}>
 			<Container className="py-4">
 				<H1 className="text-3xl">{t("downloads.title")}</H1>
-				{downloads.length === 0 && <EmptyView message={t("downloads.empty")} />}
+				{downloads.length === 0 && (
+					<EmptyView
+						icon={DownloadIcon}
+						title={t("downloads.empty-title")}
+						message={t("downloads.empty")}
+						action={{ text: t("downloads.empty-action"), href: "/browse" }}
+					/>
+				)}
 				{[...shows.values()].map((items, i) => {
 					const show = items[0].video.show;
 					return (
@@ -109,7 +117,7 @@ export const DownloadsPage = () => {
 									<Poster
 										src={show.poster}
 										quality="low"
-										className="mr-4 w-12 ring-accent group-highlighted:ring-3"
+										className="mr-4 w-12 ring-highlight group-highlighted:ring-3"
 									/>
 									<H3 className="flex-1 group-highlighted:underline">
 										{show.name}

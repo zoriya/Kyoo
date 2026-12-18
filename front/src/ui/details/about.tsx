@@ -75,7 +75,7 @@ const Item = ({ href, children }: { href: string; children: string }) => {
 	return (
 		<A
 			href={href}
-			className="text-sm leading-7 text-slate-800 dark:text-slate-200"
+			textClassName="text-sm leading-7 text-slate-800 dark:text-slate-200"
 		>
 			{children}
 		</A>

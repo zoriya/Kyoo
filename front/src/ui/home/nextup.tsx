@@ -28,12 +28,13 @@ export const NextupList = () => {
 	if (!account) {
 		return (
 			<Header title={t("home.watchlist")}>
-				<View className="items-center justify-center px-4">
+				<View className="items-center justify-center px-4 tv:items-start tv:px-9">
 					<P>{t("home.watchlistLogin")}</P>
 					<Button
 						as={Link}
 						href={Platform.OS === "web" ? "/login" : "/server"}
 						text={t("login.login")}
+						onFocus={() => setHero(undefined)}
 						className="my-4 w-full max-w-md"
 					/>
 				</View>

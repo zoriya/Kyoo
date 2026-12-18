@@ -1,64 +1,43 @@
 import { schema } from "@data-client/rest";
+import Check from "@material-symbols/svg-400/rounded/check.svg";
 import MoreVert from "@material-symbols/svg-400/rounded/more_vert.svg";
 import MovieInfo from "@material-symbols/svg-400/rounded/movie_info.svg";
 import Play from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import Refresh from "@material-symbols/svg-400/rounded/refresh.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
-import { useDeferredValue, useMemo, useState } from "react";
+import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
-	InfiniteFetch,
+	InfiniteView,
 	type QueryIdentifier,
 	useDLE,
+	useInfiniteFetch,
 	useMutation,
 } from "~/data";
 import { Paged, ScanRequest, Video } from "~/models";
 import {
 	Button,
-	DottedSeparator,
 	HR,
+	Icon,
 	IconButton,
 	Input,
 	Link,
 	Menu,
 	P,
+	PressableFeedback,
 	rem,
 	Skeleton,
 	SubP,
 	tooltip,
+	useBreakpointValue,
 } from "~/primitives";
 import { cn, useQueryState } from "~/utils";
+import { Badge } from "../admin/users";
 import { EmptyView } from "../empty-view";
 import { NeedPermission } from "../need-permission";
 
-const ScanStatusBadge = ({
-	status,
-}: {
-	status: "pending" | "running" | "failed" | null;
-}) => {
-	const { t } = useTranslation();
-	if (!status) return null;
-
-	return (
-		<View
-			className={cn(
-				"rounded-md px-2 py-0.5",
-				status === "pending" && "bg-card",
-				status === "running" && "bg-accent/20",
-				status === "failed" && "bg-popover",
-			)}
-		>
-			<P className={cn("text-xs", status === "running" && "text-accent")}>
-				{status === "pending" && t("admin.unmatched.status-pending")}
-				{status === "running" && t("admin.unmatched.status-running")}
-				{status === "failed" && t("admin.unmatched.status-failed")}
-			</P>
-		</View>
-	);
-};
-
-const VideoItem = ({
+const FileRow = ({
 	item,
 	scanStatus,
 }: {
@@ -68,55 +47,71 @@ const VideoItem = ({
 	const { t } = useTranslation();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const episodes = item.guess.episodes;
+	const status = scanStatus?.status;
 
 	return (
-		<View className="group flex-row">
-			<Link
-				href={menuOpen ? undefined : `/watch/${item.id}`}
-				onLongPress={() => setMenuOpen(true)}
-				className="flex-1 flex-row"
-			>
-				<View className="w-20 items-center">
-					<IconButton
-						icon={Play}
-						iconClassName="fill-accent"
-						{...tooltip(t("show.play"), true)}
-					/>
-					<ScanStatusBadge status={scanStatus?.status ?? null} />
-				</View>
-				<View className="mr-4 flex-1">
-					<P className="flex-1 text-sm wrap-anywhere">{item.path}</P>
-					<View className="mt-1 flex-row flex-wrap items-center gap-2">
-						<SubP className="font-semibold">{item.guess.title}</SubP>
-						{item.guess.kind && (
-							<View className="rounded bg-card px-1.5 py-0.5">
-								<SubP className="text-xs">{item.guess.kind}</SubP>
-							</View>
-						)}
-						{episodes.length > 0 && (
-							<SubP className="font-semibold">
-								{episodes
-									.map((x) => `S${x.season ?? "?"}E${x.episode}`)
-									.join(", ")}
-							</SubP>
-						)}
-						{item.version > 1 && <SubP>v{item.version}</SubP>}
-					</View>
-					{scanStatus?.status === "failed" && scanStatus.error && (
-						<View className="mt-2 rounded bg-card p-2">
-							<SubP className="text-xs" numberOfLines={3}>
-								{scanStatus.error.message}
-							</SubP>
-						</View>
-					)}
-				</View>
-			</Link>
+		<View className="flex-row items-center gap-3.5 px-5 py-3">
 			<IconButton
-				icon={Search}
+				icon={Play}
 				as={Link}
-				href={`/admin/match/${item.id}?q=${item.guess.title}`}
-				{...tooltip(t("admin.unmatched.match"))}
+				href={`/watch/${item.id}`}
+				className="h-10 w-10 items-center justify-center bg-slate-500/15"
+				iconClassName="h-4.5 w-4.5 fill-link dark:fill-link"
+				{...tooltip(t("show.play"))}
 			/>
+			<View className="min-w-0 flex-1 gap-0.5">
+				<P className="text-sm font-semibold wrap-anywhere text-slate-900 dark:text-slate-50">
+					{item.path.split("/").pop()}
+				</P>
+				<SubP numberOfLines={1} className="text-[12.5px]">
+					{item.path.split("/").slice(0, -1).join("/")}
+				</SubP>
+				{status === "failed" && scanStatus?.error && (
+					<SubP
+						numberOfLines={2}
+						className="text-xs text-rose-600 dark:text-rose-300"
+					>
+						{scanStatus.error.message}
+					</SubP>
+				)}
+			</View>
+			<View className="shrink flex-row flex-wrap justify-end gap-1.5">
+				{episodes.map((x) => (
+					<Badge
+						key={`${x.season}-${x.episode}`}
+						text={
+							x.season !== null
+								? `S${x.season}:E${x.episode}`
+								: t("admin.unmatched.episode", { number: x.episode })
+						}
+						className="bg-slate-500/20"
+					/>
+				))}
+				{episodes.some((x) => x.season === null) && (
+					<Badge
+						text={t("admin.unmatched.season-unknown")}
+						className="bg-amber-500/20"
+						textClassName="text-amber-700 dark:text-amber-200"
+					/>
+				)}
+				{item.version > 1 && (
+					<Badge text={`v${item.version}`} className="bg-slate-500/20" />
+				)}
+			</View>
+			{status && (
+				<Badge
+					text={t(`admin.unmatched.status-${status}`)}
+					className={cn(
+						status === "failed" && "bg-rose-500/20",
+						status === "running" && "bg-accent/25",
+						status === "pending" && "bg-slate-500/20",
+					)}
+					textClassName={cn(
+						status === "failed" && "text-rose-700 dark:text-rose-200",
+						status === "running" && "text-accent dark:text-purple-200",
+					)}
+				/>
+			)}
 			<Menu
 				Trigger={IconButton}
 				icon={MoreVert}
@@ -140,150 +135,178 @@ const VideoItem = ({
 	);
 };
 
-VideoItem.Loader = () => {
-	return (
-		<View className="flex-row px-2">
-			<View className="w-20 items-center">
-				<IconButton icon={Play} iconClassName="fill-accent" />
-				<Skeleton className="h-3 w-3/5" />
-			</View>
-			<View className="flex-1 justify-center">
-				<Skeleton className="h-4 w-3/4" />
-				<View className="mt-2 flex-row gap-2">
-					<Skeleton className="h-4 w-1/4" />
-					<Skeleton className="h-4 w-12" />
-				</View>
-			</View>
-		</View>
-	);
-};
-
-const ScanProgress = ({ data }: { data: ScanRequest[] | undefined }) => {
+// files of the same guess are matched together, like the scanner sees them
+const GuessGroup = ({
+	title,
+	videos,
+	scanMap,
+}: {
+	title: string;
+	videos: Video[];
+	scanMap: Map<string, ScanRequest>;
+}) => {
 	const { t } = useTranslation();
-	if (!data) return null;
-
-	const running = data.filter((x) => x.status === "running").length;
-	const pending = data.filter((x) => x.status === "pending").length;
-	const failed = data.filter((x) => x.status === "failed").length;
-
-	if (running === 0 && pending === 0 && failed === 0) return null;
-
-	const parts: { label: string; accent?: boolean }[] = [];
-	if (running > 0)
-		parts.push({
-			label: t("admin.unmatched.progress-running", { count: running }),
-			accent: true,
-		});
-	if (pending > 0)
-		parts.push({
-			label: t("admin.unmatched.progress-pending", { count: pending }),
-		});
-	if (failed > 0)
-		parts.push({
-			label: t("admin.unmatched.progress-failed", { count: failed }),
-		});
-
 	return (
-		<View className="flex-row flex-wrap items-center">
-			{parts.map((part, i) => (
-				<View key={part.label} className="flex-row items-center">
-					{i > 0 && <DottedSeparator />}
-					<SubP className={cn(part.accent && "text-accent")}>{part.label}</SubP>
+		<View className="mb-4 overflow-hidden rounded-2xl bg-card">
+			<View className="flex-row flex-wrap items-center gap-3 border-b border-outline px-5 py-3.5">
+				<View className="min-w-48 flex-1 gap-0.5">
+					<SubP className="text-xs font-semibold tracking-widest uppercase">
+						{t("admin.unmatched.guess")}
+					</SubP>
+					<P className="font-semibold text-slate-900 dark:text-slate-50">
+						{title}
+					</P>
 				</View>
+				<SubP className="text-[13px]">
+					{t("admin.unmatched.files", { count: videos.length })}
+				</SubP>
+				<Button
+					as={Link}
+					href={`/admin/match/${videos[0].id}?q=${title}${videos.length > 1 ? `&all=${encodeURIComponent(title)}` : ""}`}
+					text={
+						videos.length > 1
+							? t("admin.unmatched.match-all", { count: videos.length })
+							: t("admin.unmatched.match")
+					}
+					className="px-4 py-2"
+					textClassName="text-[13px] font-semibold text-slate-50 dark:text-slate-50"
+				/>
+			</View>
+			{videos.map((x) => (
+				<FileRow key={x.id} item={x} scanStatus={scanMap.get(x.id) ?? null} />
 			))}
 		</View>
 	);
 };
 
-const UnmatchedHeader = ({
-	search,
-	setSearch,
+const statuses = ["failed", "pending", "running"] as const;
+
+const UnmatchedList = ({
+	source,
 	scanData,
 }: {
-	search: string;
-	setSearch: (q: string) => void;
+	source?: ReturnType<typeof useInfiniteFetch<Video>>;
 	scanData: ScanRequest[] | undefined;
 }) => {
 	const { t } = useTranslation();
+	const [search, setSearch] = useQueryState("q", "");
+	const padding = useBreakpointValue({ xs: rem(2), md: rem(8) });
+	const [status, setStatus] = useState<(typeof statuses)[number] | null>(null);
 	const rescan = useMutation(() => ({
 		method: "PUT",
 		path: ["scanner", "scan"],
 	}));
 
+	const scanMap = useMemo(() => {
+		const map = new Map<string, ScanRequest>();
+		for (const request of scanData ?? []) {
+			for (const videoId of request.videos) map.set(videoId, request);
+		}
+		return map;
+	}, [scanData]);
+	const groups = useMemo(() => {
+		if (!source) return undefined;
+		const ret = new Map<string, Video[]>();
+		for (const x of source.items) {
+			if (status && scanMap.get(x.id)?.status !== status) continue;
+			ret.set(x.guess.title, [...(ret.get(x.guess.title) ?? []), x]);
+		}
+		return [...ret].map(([title, videos]) => ({ id: title, title, videos }));
+	}, [source, status, scanMap]);
+
 	return (
-		<View className="m-2 mt-4 flex-1 gap-4">
-			<View className="flex-1 flex-row flex-wrap items-center justify-between gap-3">
-				<Input
-					value={search}
-					onChangeText={setSearch}
-					placeholder={t("admin.unmatched.search")}
-					right={<IconButton icon={Search} {...tooltip(t("navbar.search"))} />}
-				/>
-				<View className="flex-row items-center gap-2">
-					<ScanProgress data={scanData} />
+		<InfiniteView
+			source={{
+				fetchNextPage: () => false,
+				hasNextPage: false,
+				isFetching: !source,
+				refetch: () => {},
+				isRefetching: false,
+				...source,
+				items: groups,
+			}}
+			layout={{ layout: "vertical", numColumns: 1, size: rem(60), gap: 0 }}
+			contentContainerStyle={{ paddingLeft: padding, paddingRight: padding }}
+			Header={
+				<View className="flex-row flex-wrap items-center gap-2.5 pt-6 pb-6">
+					<Input
+						value={search}
+						onChangeText={setSearch}
+						placeholder={t("admin.unmatched.search")}
+						left={<Icon icon={Search} className="mr-2 h-5 w-5" />}
+						containerClassName="w-80 max-w-full rounded-full py-2"
+						className="text-sm"
+					/>
+					{statuses.map((x) => (
+						<PressableFeedback
+							key={x}
+							onPress={() => setStatus(status === x ? null : x)}
+							role="checkbox"
+							aria-checked={status === x}
+							className={cn(
+								"h-9 justify-center rounded-full border px-3.5 outline-0",
+								"ring-highlight transition-colors focus-visible:ring-3",
+								status === x
+									? "border-accent bg-selected highlighted:bg-selected-highlight"
+									: "border-outline highlighted:bg-slate-500/15",
+							)}
+						>
+							<P className="text-[13px] font-medium">
+								{`${t(`admin.unmatched.status-${x}`)} · ${
+									scanData?.filter((r) => r.status === x).length ?? 0
+								}`}
+							</P>
+						</PressableFeedback>
+					))}
+					<View className="flex-1" />
 					<Button
 						text={t("admin.unmatched.rescan")}
 						icon={Refresh}
 						onPress={async () => {
 							await rescan.mutate();
 						}}
+						className="h-10 border border-outline bg-transparent pr-4 pl-3.5 highlighted:bg-slate-500/15"
+						textClassName="text-sm font-medium text-slate-900 dark:text-slate-100"
+						iconClassName="fill-slate-900 dark:fill-slate-100"
 					/>
 				</View>
-			</View>
-			<HR />
-		</View>
+			}
+			Render={({ item }) => (
+				<GuessGroup title={item.title} videos={item.videos} scanMap={scanMap} />
+			)}
+			Loader={() => (
+				<View className="mb-4 h-40 rounded-2xl bg-card">
+					<Skeleton className="m-5 h-5 w-1/3" />
+				</View>
+			)}
+			Empty={
+				<EmptyView
+					icon={Check}
+					title={t("admin.unmatched.empty")}
+					message={t("admin.unmatched.empty-description")}
+				/>
+			}
+		/>
 	);
 };
 
-const UnmatchedList = ({
-	scanData,
-}: {
-	scanData: ScanRequest[] | undefined;
-}) => {
-	const { t } = useTranslation();
-	const [search, setSearch] = useQueryState("q", "");
-	const listSearch = useDeferredValue(search);
-
-	const scanMap = useMemo(() => {
-		if (!scanData) return new Map<string, ScanRequest>();
-		const map = new Map<string, ScanRequest>();
-		for (const request of scanData) {
-			for (const videoId of request.videos) {
-				map.set(videoId, request);
-			}
-		}
-		return map;
-	}, [scanData]);
-
+const UnmatchedFetch = (props: { scanData: ScanRequest[] | undefined }) => {
+	const [search] = useQueryState("q", "");
 	return (
-		<InfiniteFetch
-			query={UnmatchedPage.query(listSearch)}
-			layout={{
-				layout: "vertical",
-				numColumns: 1,
-				size: rem(25),
-				gap: rem(0),
-			}}
-			Header={
-				<UnmatchedHeader
-					search={search}
-					setSearch={setSearch}
-					scanData={scanData}
-				/>
-			}
-			Render={({ item }) => (
-				<VideoItem item={item} scanStatus={scanMap.get(item.id) ?? null} />
-			)}
-			Loader={() => <VideoItem.Loader />}
-			Divider
-			Empty={<EmptyView message={t("admin.unmatched.empty")} />}
+		<UnmatchedList
+			source={useInfiniteFetch(UnmatchedPage.query(useDeferredValue(search)))}
+			{...props}
 		/>
 	);
 };
 
 const UnmatchedScans = () => {
 	const { data } = useDLE(UnmatchedPage.scanQuery(), { returnError: true });
-	return <UnmatchedList scanData={data?.items} />;
+	return (
+		<Suspense fallback={<UnmatchedList scanData={data?.items} />}>
+			<UnmatchedFetch scanData={data?.items} />
+		</Suspense>
+	);
 };
 
 export const UnmatchedPage = () => {

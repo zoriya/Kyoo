@@ -25,6 +25,9 @@ export const TranslationsProvider = ({ children }: { children: ReactNode }) => {
 					loadPath: "/translations/{{lng}}.json",
 				},
 			});
+		i18n.services.formatter?.add("lowercase", (value, lng) =>
+			value.toLocaleLowerCase(lng),
+		);
 		i18n.services.resourceStore.data = getServerData("translations");
 		return i18n;
 	}, []);

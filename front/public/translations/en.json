@@ -1,9 +1,12 @@
 {
 	"home": {
 		"recommended": "Recommended",
-		"news": "News",
+		"recommended-description": "Picked at random from the library",
+		"picked": "Picked for you",
+		"news": "New on the server",
 		"watchlist": "Continue watching",
-		"info": "See more",
+		"info": "More info",
+		"browse-genre": "Browse {{genre, lowercase}}",
 		"spotlight": "Spotlight",
 		"none": "No episodes",
 		"watchlistLogin": "To keep track of what you watched or plan to watch, you need to login.",
@@ -104,6 +107,7 @@
 		"searchNone": "No episode matches “{{query}}”",
 		"next": "Next",
 		"thisMovie": "This movie",
+		"thisSerie": "This series",
 		"titleCount_one": "{{count}}{{more}} title",
 		"titleCount_other": "{{count}}{{more}} titles",
 		"moreTitles_one": "title",
@@ -132,7 +136,6 @@
 			"collection": "Collection",
 			"serie": "Series"
 		},
-		"mediatype-tt": "Media Type",
 		"mediatypelabel": "Media Type",
 		"sortby": "Sort by {{key}}",
 		"sortby-tt": "Sort by",
@@ -156,11 +159,17 @@
 		"order": "Order",
 		"not": "Not",
 		"clear-filters": "Clear filters",
-		"empty": "No show matches these filters."
+		"watchStatus": "Watch status",
+		"empty": "No show matches these filters.",
+		"empty-title": "No matches",
+		"clear-search": "Clear search"
 	},
 	"profile": {
 		"history": "History",
 		"watchlist": "Watchlist",
+		"empty": "Nothing here yet",
+		"empty-description": "Shows you start, or mark as planned, land here.",
+		"empty-action": "See recently added",
 		"statuses": {
 			"all": "All",
 			"completed": "Completed",
@@ -210,7 +219,6 @@
 		"close": "Close",
 		"done": "Done",
 		"save": "Save",
-		"or": "OR",
 		"loading": "Loading",
 		"offline": "You're offline",
 		"andMore": "+{{count}} more"
@@ -221,6 +229,7 @@
 		"profile": "Profile",
 		"download": "Download",
 		"search": "Search",
+		"search-placeholder": "Search movies, series…",
 		"login": "Login",
 		"admin": "Admin"
 	},
@@ -342,6 +351,8 @@
 			"description": "Created {{createdDate}} - Last used {{lastUsed}}",
 			"current": "Current session",
 			"revoke": "Revoke",
+			"last-used": "Last used {{date}}",
+			"revoke-others": "Sign out all other sessions",
 			"device": {
 				"label": "Login a TV",
 				"description": "Enter the code displayed on your TV to log it into your account.",
@@ -358,6 +369,10 @@
 			"open-profile": "Open your {{provider}} profile",
 			"link": "Link",
 			"delete": "Unlink your kyoo's account with your {{provider}} account"
+		},
+		"danger": {
+			"label": "Danger zone",
+			"description": "Removes your watch history and watchlist from this server. This can't be undone."
 		},
 		"about": {
 			"label": "About",
@@ -429,6 +444,14 @@
 	"login": {
 		"login": "Login",
 		"register": "Register",
+		"welcome": "Welcome back",
+		"welcome-description": "Pick up right where you left off.",
+		"library": "From this server’s library",
+		"shuffle": "Show another title",
+		"change-server": "Change",
+		"or-password": "or with a password",
+		"register-title": "Create your account",
+		"register-description": "Accounts live on this server. An admin may need to approve yours.",
 		"guest": "Continue as guest",
 		"guest-name": "Guest",
 		"guest-forbidden": "This instance of kyoo does not allow guests.",
@@ -448,11 +471,13 @@
 		"register-disabled": "Registrations are disabled.",
 		"register-disabled-oidc": "Password registration is disabled. Use OIDC.",
 		"device": {
-			"instructions": "On your phone or computer, go to {{url}} (Settings > Sessions > Login a TV) and enter this code:",
-			"or-login": "Or login/register"
+			"title": "Sign in with your phone",
+			"instructions": "On your phone, go to {{url}} (Sessions > Login a TV) and enter:",
+			"or-login": "Use a password instead"
 		},
 		"switch": {
 			"title": "Who's watching?",
+			"open": "Switch account",
 			"hint": "Long press an account to logout.",
 			"logout-confirmation": "Logout {{username}} from this device?"
 		}
@@ -460,6 +485,8 @@
 	"downloads": {
 		"title": "Downloads",
 		"empty": "Nothing downloaded yet, start browsing for something you like",
+		"empty-title": "Nothing downloaded yet",
+		"empty-action": "Browse the library",
 		"error": "Error: {{error}}",
 		"delete": "Delete item",
 		"deleteMessage": "Do you want to remove this item from your local storage?",
@@ -481,6 +508,7 @@
 		}
 	},
 	"errors": {
+		"title": "Error",
 		"connection": "Could not connect to the kyoo's server",
 		"connection-tips": "Troubleshooting tips:\n - Are you connected to internet?\n - Is your kyoo's server online?\n - Have your account been banned?",
 		"unknown": "Unknown error",
@@ -529,8 +557,12 @@
 			"table": {
 				"username": "Username",
 				"lastSeen": "Last seen",
-				"oidc": "OIDC"
-			}
+				"oidc": "Sign-in"
+			},
+			"password": "Password",
+			"search": "Search users",
+			"count_one": "{{count}} user",
+			"count_other": "{{count}} users"
 		},
 		"apikeys": {
 			"label": "API keys",
@@ -560,9 +592,16 @@
 			"empty": "No issue found. All your items are registered."
 		},
 		"unmatched": {
+			"episode": "Episode {{number}}",
+			"guess": "Scanner’s guess",
+			"files_one": "{{count}} file",
+			"files_other": "{{count}} files",
+			"match-all": "Match all {{count}}",
+			"season-unknown": "Season unknown",
 			"label": "Unmatched",
 			"rescan": "Rescan Library",
 			"empty": "All videos are matched!",
+			"empty-description": "The scanner found a show for every video. New files appear here if it can't.",
 			"search": "Search videos...",
 			"match": "Match",
 			"match-file": "Match {{file}}",
@@ -577,6 +616,7 @@
 			"title": "Streams",
 			"subtitle": "Currently playing videos and active transcodes.",
 			"empty": "No stream is running right now.",
+			"empty-title": "Nothing playing",
 			"guest": "Guest",
 			"viewers": "Viewers",
 			"noActiveViewer": "No active viewer",

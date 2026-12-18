@@ -1,11 +1,10 @@
 import { useRouter } from "expo-router";
-import type { ReactNode, Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import {
 	Linking,
 	Platform,
 	Pressable,
 	type PressableProps,
-	type TextProps,
 	type ViewInstance,
 } from "react-native";
 import { useResolveClassNames } from "uniwind";
@@ -47,31 +46,31 @@ export function useLinkTo({
 }
 
 export const A = ({
-	href,
-	replace,
-	download,
 	children,
 	className,
+	textClassName,
 	...props
-}: TextProps & {
-	href?: string | null;
-	replace?: boolean;
-	download?: boolean;
+}: Omit<ComponentProps<typeof Link>, "children"> & {
 	children: ReactNode;
+	textClassName?: string;
 }) => {
-	const linkProps = useLinkTo({ href, replace, download });
-
 	return (
-		<P
-			{...linkProps}
-			className={cn(
-				"text-accent select-text dark:text-accent highlighted:underline",
-				className,
-			)}
+		<Link
 			{...props}
+			// the pressable can be wider than the text, highlight the text instead
+			android_ripple={undefined}
+			className={cn("group outline-0", className)}
 		>
-			{children}
-		</P>
+			<P
+				className={cn(
+					"-mx-1 rounded-md px-1 text-accent dark:text-accent",
+					"group-highlighted:bg-slate-500/25 group-highlighted:underline",
+					textClassName,
+				)}
+			>
+				{children}
+			</P>
+		</Link>
 	);
 };
 

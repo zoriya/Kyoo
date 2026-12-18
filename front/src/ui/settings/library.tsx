@@ -2,7 +2,7 @@ import Collections from "@material-symbols/svg-400/rounded/collections_bookmark.
 import Translate from "@material-symbols/svg-400/rounded/translate.svg";
 import { useTranslation } from "react-i18next";
 import { PreferOriginal } from "~/models/utils/images";
-import { Select } from "~/primitives";
+import { Segmented, Switch } from "~/primitives";
 import { Preference, SettingsContainer, useSetting } from "./base";
 
 export const LibrarySettings = () => {
@@ -19,12 +19,10 @@ export const LibrarySettings = () => {
 				label={t("settings.library.showCollectionItems.label")}
 				description={t("settings.library.showCollectionItems.description")}
 			>
-				<Select
+				<Switch
 					label={t("settings.library.showCollectionItems.label")}
-					value={showCollectionItems ? "on" : "off"}
-					onValueChange={(value) => setShowCollectionItems(value === "on")}
-					values={["on", "off"]}
-					getLabel={(key) => t(`settings.library.showCollectionItems.${key}`)}
+					value={showCollectionItems}
+					setValue={setShowCollectionItems}
 				/>
 			</Preference>
 			<Preference
@@ -32,12 +30,14 @@ export const LibrarySettings = () => {
 				label={t("settings.library.preferOriginal.label")}
 				description={t("settings.library.preferOriginal.description")}
 			>
-				<Select
-					label={t("settings.library.preferOriginal.label")}
+				<Segmented
+					options={PreferOriginal.options.map((x) => ({
+						label: t(`settings.library.preferOriginal.${x}`),
+						value: x,
+					}))}
 					value={preferOriginal}
-					onValueChange={setPreferOriginal}
-					values={PreferOriginal.options}
-					getLabel={(key) => t(`settings.library.preferOriginal.${key}`)}
+					setValue={setPreferOriginal}
+					className="bg-background"
 				/>
 			</Preference>
 		</SettingsContainer>

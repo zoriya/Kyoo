@@ -1,4 +1,5 @@
 import "react-native-get-random-values";
+import "./providers/intl.compile";
 import { Platform } from "react-native";
 
 // stolen from https://github.com/jimmywarting/groupby-polyfill/blob/main/lib/polyfill.js

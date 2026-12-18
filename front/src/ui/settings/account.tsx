@@ -3,7 +3,6 @@ import Mail from "@material-symbols/svg-400/outlined/mail.svg";
 import Password from "@material-symbols/svg-400/outlined/password.svg";
 import AccountCircle from "@material-symbols/svg-400/rounded/account_circle-fill.svg";
 import Delete from "@material-symbols/svg-400/rounded/delete.svg";
-import Logout from "@material-symbols/svg-400/rounded/logout.svg";
 import * as ImagePicker from "expo-image-picker";
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,20 +19,17 @@ import {
 	useAlert,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import { useDeleteAccount, useLogout } from "../login/logic";
+import { useDeleteAccount } from "../login/logic";
 import { PasswordInput } from "../login/password-input";
-import { Preference, SettingsContainer } from "./base";
+import { PrefButton, Preference, SettingsContainer } from "./base";
 
 export const AccountSettings = () => {
 	const account = useAccount()!;
-	const alert = useAlert();
 	const [openPopup, setOpenPopup] = useState<
 		"username" | "email" | "password" | null
 	>(null);
 	const close = () => setOpenPopup(null);
 	const { t } = useTranslation();
-	const logout = useLogout();
-	const deleteAccount = useDeleteAccount();
 
 	const { mutate: edit } = useMutation((update: Partial<User>) => ({
 		method: "PATCH",
@@ -59,55 +55,29 @@ export const AccountSettings = () => {
 	}));
 
 	return (
-		<SettingsContainer
-			title={t("settings.account.label")}
-			extra={
-				<View className="mt-4 flex-row gap-4">
-					<Button
-						icon={Logout}
-						text={t("login.logout")}
-						onPress={() => logout()}
-						className="flex-1"
-					/>
-					<Button
-						icon={Delete}
-						text={t("login.delete")}
-						onPress={async () => {
-							alert({
-								title: t("login.delete"),
-								message: t("login.delete-confirmation"),
-								buttons: [
-									{ text: t("misc.cancel"), style: "cancel" },
-									{
-										text: t("misc.delete"),
-										onPress: deleteAccount,
-										style: "destructive",
-									},
-								],
-							});
-						}}
-						className="flex-1"
-					/>
-				</View>
-			}
-		>
-			<Preference
-				icon={Username}
-				label={t("settings.account.username.label")}
-				description={account.username}
-			>
-				<Button
+		<SettingsContainer title={t("settings.account.label")}>
+			<Preference icon={Username} label={t("settings.account.username.label")}>
+				<P numberOfLines={1} className="shrink text-sm">
+					{account.username}
+				</P>
+				<PrefButton
 					text={t("misc.edit")}
 					onPress={() => setOpenPopup("username")}
 				/>
 			</Preference>
 			<Preference
 				icon={AccountCircle}
-				customIcon={<Avatar account={account} placeholder={account.username} />}
+				customIcon={
+					<Avatar
+						account={account}
+						placeholder={account.username}
+						className="h-9 w-9 justify-center"
+					/>
+				}
 				label={t("settings.account.avatar.label")}
 				description={t("settings.account.avatar.description")}
 			>
-				<Button
+				<PrefButton
 					text={t("misc.edit")}
 					onPress={async () => {
 						const img = await ImagePicker.launchImageLibraryAsync({
@@ -129,26 +99,28 @@ export const AccountSettings = () => {
 						await editLogo(formData);
 					}}
 				/>
-				<Button
+				<PrefButton
 					text={t("misc.delete")}
 					onPress={async () => {
 						await editLogo(null);
 					}}
 				/>
 			</Preference>
-			<Preference
-				icon={Mail}
-				label={t("settings.account.email.label")}
-				description={account.email}
-			>
-				<Button text={t("misc.edit")} onPress={() => setOpenPopup("email")} />
+			<Preference icon={Mail} label={t("settings.account.email.label")}>
+				<P numberOfLines={1} className="shrink text-sm">
+					{account.email}
+				</P>
+				<PrefButton
+					text={t("misc.edit")}
+					onPress={() => setOpenPopup("email")}
+				/>
 			</Preference>
 			<Preference
 				icon={Password}
 				label={t("settings.account.password.label")}
 				description={t("settings.account.password.description")}
 			>
-				<Button
+				<PrefButton
 					text={t("misc.edit")}
 					onPress={() => setOpenPopup("password")}
 				/>
@@ -295,5 +267,44 @@ const ChangePasswordPopup = ({
 				/>
 			</View>
 		</Popup>
+	);
+};
+
+export const DangerZone = () => {
+	const { t } = useTranslation();
+	const alert = useAlert();
+	const deleteAccount = useDeleteAccount();
+
+	return (
+		<SettingsContainer
+			title={t("settings.danger.label")}
+			cardClassName="border border-rose-500/40"
+		>
+			<Preference
+				icon={Delete}
+				label={t("login.delete")}
+				description={t("settings.danger.description")}
+			>
+				<PrefButton
+					text={t("login.delete")}
+					onPress={() =>
+						alert({
+							title: t("login.delete"),
+							message: t("login.delete-confirmation"),
+							buttons: [
+								{ text: t("misc.cancel"), style: "cancel" },
+								{
+									text: t("misc.delete"),
+									onPress: deleteAccount,
+									style: "destructive",
+								},
+							],
+						})
+					}
+					className="border border-rose-500/60 bg-transparent highlighted:bg-rose-500/15"
+					textClassName="text-rose-600 dark:text-rose-300"
+				/>
+			</Preference>
+		</SettingsContainer>
 	);
 };

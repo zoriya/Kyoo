@@ -1,14 +1,11 @@
-import ArrowDownward from "@material-symbols/svg-400/rounded/arrow_downward.svg";
-import ArrowUpward from "@material-symbols/svg-400/rounded/arrow_upward.svg";
-import CloseIcon from "@material-symbols/svg-400/rounded/close.svg";
-import Collection from "@material-symbols/svg-400/rounded/collections_bookmark.svg";
-import FilterList from "@material-symbols/svg-400/rounded/filter_list.svg";
+import Bookmark from "@material-symbols/svg-400/rounded/bookmark.svg";
+import Check from "@material-symbols/svg-400/rounded/check.svg";
+import ExpandMore from "@material-symbols/svg-400/rounded/keyboard_arrow_down.svg";
 import Movie from "@material-symbols/svg-400/rounded/movie.svg";
 import Person from "@material-symbols/svg-400/rounded/person.svg";
 import Sort from "@material-symbols/svg-400/rounded/sort.svg";
 import TheaterComedy from "@material-symbols/svg-400/rounded/theater_comedy.svg";
 import TV from "@material-symbols/svg-400/rounded/tv.svg";
-import All from "@material-symbols/svg-400/rounded/view_headline.svg";
 import type { ComponentType, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,157 +17,126 @@ import {
 } from "react-native";
 import type { SvgProps } from "react-native-svg";
 import { type QuerySchema, useDLE } from "~/data";
-import { Genre, Staff, Studio } from "~/models";
+import { Genre, Staff, Studio, WatchStatusV } from "~/models";
 import {
 	Checkbox,
 	ComboBox,
-	HR,
 	Icon,
-	IconButton,
 	Menu,
 	P,
 	PressableFeedback,
-	Radio,
+	Segmented,
 	tooltip,
+	useBreakpointValue,
 } from "~/primitives";
+import { useAccount } from "~/providers/account-context";
 import { cn } from "~/utils";
 import { availableSorts, type SortBy, type SortOrd } from "./types";
 
 const Trigger = ({
 	icon,
 	text,
-	ricon,
+	values = [],
+	active,
 	className,
 	...props
 }: {
 	icon: ComponentType<SvgProps>;
 	text: string;
-	ricon?: ComponentType<SvgProps>;
+	// the selected values, shown as "first +n" instead of the text
+	values?: string[];
+	active?: boolean;
 } & PressableProps) => {
+	const isActive = active ?? values.length > 0;
+
 	return (
 		<PressableFeedback
 			className={cn(
-				"group h-10 flex-row items-center overflow-hidden rounded-full px-3 outline-0",
-				"highlighted:bg-accent",
-				"tv:h-11 tv:bg-slate-50/12 tv:pr-4 tv:pl-2.5 tv:highlighted:scale-105 tv:highlighted:bg-accent",
+				"group h-10 flex-row items-center gap-2 overflow-hidden rounded-full border pr-3 pl-3.5 outline-0",
+				"ring-highlight transition-colors focus-visible:ring-3",
+				isActive
+					? "border-accent bg-selected highlighted:bg-selected-highlight"
+					: "border-transparent bg-white/60 dark:border-outline dark:bg-transparent highlighted:bg-white dark:highlighted:bg-slate-500/15",
+				"tv:h-11 tv:border-0 tv:bg-slate-50/12 tv:pr-4 tv:pl-2.5 tv:highlighted:scale-105 tv:highlighted:bg-accent",
 				className,
 			)}
 			{...props}
 		>
 			<Icon
 				icon={icon}
-				className="mx-1 tv:fill-slate-200 tv:dark:fill-slate-200 group-highlighted:fill-slate-200"
+				className={cn(
+					"h-4.5 w-4.5 tv:fill-slate-200 tv:dark:fill-slate-200",
+					isActive && "fill-accent dark:fill-purple-300",
+				)}
 			/>
-			<P className="tv:font-headers tv:font-semibold tv:text-slate-200 tv:dark:text-slate-200 group-highlighted:text-slate-200">
-				{text}
+			<P
+				numberOfLines={1}
+				className={cn(
+					"max-w-60 text-sm font-medium text-slate-800 dark:text-slate-200 tv:font-headers tv:text-base tv:font-semibold tv:text-slate-200 tv:dark:text-slate-200",
+					isActive && "text-slate-900 dark:text-slate-50",
+				)}
+			>
+				{values.length
+					? `${values[0]}${values.length > 1 ? ` +${values.length - 1}` : ""}`
+					: text}
 			</P>
-			{ricon && (
-				<Icon
-					icon={ricon}
-					className="ml-1 h-4 w-4 tv:fill-slate-200 tv:dark:fill-slate-200 group-highlighted:fill-slate-200"
-				/>
-			)}
+			<Icon icon={ExpandMore} className="h-4 w-4 tv:hidden" />
 		</PressableFeedback>
 	);
 };
 
-const SortTrigger = ({
-	sortBy,
-	sortOrd,
-	...props
-}: {
-	sortBy: SortBy;
-	sortOrd: SortOrd;
-	ref?: Ref<ViewInstance>;
-} & PressableProps) => {
-	const { t } = useTranslation();
-	return (
-		<Trigger
-			icon={Sort}
-			text={t(`browse.sortkey.${sortBy}`)}
-			ricon={sortOrd === "asc" ? ArrowUpward : ArrowDownward}
-			{...tooltip(t("browse.sortby-tt"))}
-			{...props}
-		/>
-	);
-};
+const mediaTypes = ["all", "movie", "serie", "collection"] as const;
 
-const MediaTypeIcons = {
-	all: All,
-	movie: Movie,
-	serie: TV,
-	collection: Collection,
-};
+const sortOrds = (sortBy: SortBy) =>
+	sortBy === "name"
+		? ([
+				["asc", "az"],
+				["desc", "za"],
+			] as const)
+		: sortBy === "rating"
+			? ([
+					["desc", "highest"],
+					["asc", "lowest"],
+				] as const)
+			: ([
+					["asc", "oldest"],
+					["desc", "newest"],
+				] as const);
 
-const MediaTypeTrigger = ({
-	mediaType,
-	...props
-}: PressableProps & { mediaType: keyof typeof MediaTypeIcons }) => {
-	const { t } = useTranslation();
-
-	return (
-		<Trigger
-			icon={MediaTypeIcons[mediaType] ?? FilterList}
-			text={t(
-				mediaType !== "all"
-					? `browse.mediatypekey.${mediaType}`
-					: "browse.mediatypelabel",
-			)}
-			{...tooltip(t("browse.mediatype-tt"))}
-			{...props}
-		/>
-	);
-};
-
-const FilterTrigger = ({
-	label,
-	values,
-	count,
-	icon,
-	...props
-}: {
-	label: string;
-	values: string[];
-	count?: number;
-	icon?: ComponentType<SvgProps>;
-} & PressableProps) => {
-	const total = count ?? values.length;
-	const rest = values.length ? total - 1 : total;
-	return (
-		<Trigger
-			icon={icon ?? FilterList}
-			text={`${values[0] ?? label}${rest > 0 ? ` +${rest}` : ""}`}
-			{...props}
-		/>
-	);
-};
-
-// filters only store slugs, fetch the first one to display its real name
-const ResourceTrigger = ({
-	path,
-	schema,
-	slugs,
-	...props
-}: {
-	path: string;
-	schema: QuerySchema<{ name: string }>;
-	slugs: string[];
-	label: string;
-	icon?: ComponentType<SvgProps>;
-} & PressableProps) => {
+// filters only store slugs, fetch them to display their real name
+const useName = (
+	path: string,
+	schema: QuerySchema<{ name: string }>,
+	slug: string | undefined,
+) => {
 	const { data } = useDLE(
-		{
-			path: ["api", path, slugs[0]],
-			schema,
-			enabled: slugs.length > 0,
-		},
+		{ path: ["api", path, slug ?? ""], schema, enabled: !!slug },
 		{ returnError: true },
 	);
+	return data?.name ?? slug;
+};
+
+const resources = {
+	studios: Studio,
+	staff: Staff,
+};
+
+const ResourceTrigger = ({
+	path,
+	slugs,
+	label,
+	...props
+}: {
+	path: keyof typeof resources;
+	slugs: string[];
+	label: string;
+	icon: ComponentType<SvgProps>;
+} & PressableProps) => {
+	const first = useName(path, resources[path], slugs[0]);
 	return (
-		<FilterTrigger
-			values={
-				slugs.length ? [data?.name ?? slugs[0], ...slugs.slice(1)] : slugs
-			}
+		<Trigger
+			text={label}
+			values={slugs.map((x, i) => (i === 0 ? first! : x))}
 			{...props}
 		/>
 	);
@@ -191,7 +157,25 @@ export const parseFilter = (filter: string) => ({
 	) as Genre[],
 	studioSlugs: parseFilterValues(filter, /studios (?:has|eq) ([a-z0-9-]+)/g),
 	staffSlugs: parseFilterValues(filter, /staff (?:has|eq) ([a-z0-9-]+)/g),
+	watchStatus: parseFilterValues(
+		filter,
+		/watchStatus eq (\w+)/g,
+	) as WatchStatusV[],
 });
+type Filter = ReturnType<typeof parseFilter>;
+
+const buildFilter = (f: Filter) =>
+	[
+		f.mediaType !== "all" && `kind eq ${f.mediaType}`,
+		...f.studioSlugs.map((x) => `studios has ${x}`),
+		...f.staffSlugs.map((x) => `staff has ${x}`),
+		...f.includedGenres.map((x) => `genres has ${x}`),
+		...f.excludedGenres.map((x) => `not genres has ${x}`),
+		f.watchStatus.length > 0 &&
+			`(${f.watchStatus.map((x) => `watchStatus eq ${x}`).join(" or ")})`,
+	]
+		.filter((x) => x)
+		.join(" and ");
 
 export const BrowseSettings = ({
 	sortBy,
@@ -199,6 +183,7 @@ export const BrowseSettings = ({
 	setSort,
 	filter,
 	setFilter,
+	searching,
 	sortRef,
 	className,
 }: {
@@ -207,262 +192,248 @@ export const BrowseSettings = ({
 	setSort: (sort: SortBy, ord: SortOrd) => void;
 	filter: string;
 	setFilter: (filter: string) => void;
+	searching?: boolean;
 	sortRef?: Ref<ViewInstance>;
 	className?: string;
 }) => {
 	const { t } = useTranslation();
-	const { mediaType, includedGenres, excludedGenres, studioSlugs, staffSlugs } =
-		parseFilter(filter);
+	const account = useAccount();
+	const parsed = parseFilter(filter);
+	const {
+		mediaType,
+		includedGenres,
+		excludedGenres,
+		studioSlugs,
+		staffSlugs,
+		watchStatus,
+	} = parsed;
+	const apply = (next: Partial<Filter>) =>
+		setFilter(buildFilter({ ...parsed, ...next }));
 
-	const applyFilters = ({
-		kind,
-		nextIncludedGenres,
-		nextExcludedGenres,
-		nextStudios,
-		nextStaff,
-	}: {
-		kind?: string;
-		nextIncludedGenres?: string[];
-		nextExcludedGenres?: string[];
-		nextStudios?: string[];
-		nextStaff?: string[];
-	}) => {
-		const clauses: string[] = [];
-		// ??= is forbidden by react-compiler (/shrug)
-		kind = kind ?? mediaType;
-		nextIncludedGenres = nextIncludedGenres ?? includedGenres;
-		nextExcludedGenres = nextExcludedGenres ?? excludedGenres;
-		nextStudios = nextStudios ?? studioSlugs;
-		nextStaff = nextStaff ?? staffSlugs;
-
-		if (kind !== "all") clauses.push(`kind eq ${kind}`);
-		for (const studio of nextStudios) clauses.push(`studios has ${studio}`);
-		for (const person of nextStaff) clauses.push(`staff has ${person}`);
-		for (const genre of nextIncludedGenres) clauses.push(`genres has ${genre}`);
-		for (const genre of nextExcludedGenres)
-			clauses.push(`not genres has ${genre}`);
-		setFilter(clauses.join(" and "));
-	};
+	// the type collapses into a menu on phones & tvs, leaving room for the filters
+	const wide = useBreakpointValue({ xs: false, md: !Platform.isTV });
 
 	return (
-		<View className={className}>
+		<View
+			className={cn(
+				"not-tv:z-10 not-tv:bg-card not-tv:pb-3 not-tv:shadow-lg not-tv:shadow-black/10 dark:not-tv:bg-background dark:not-tv:shadow-black/40",
+				className,
+			)}
+		>
 			<ScrollView
 				horizontal
-				showsHorizontalScrollIndicator={Platform.OS === "web"}
-				contentContainerClassName="items-center gap-2 p-2 tv:px-10"
+				showsHorizontalScrollIndicator={false}
+				contentContainerClassName="grow items-center gap-2.5 px-3 pt-3 md:px-9 tv:px-10"
 			>
-				{filter !== "" && (
-					<IconButton
-						icon={CloseIcon}
-						onPress={() => setFilter("")}
-						{...tooltip(t("browse.clear-filters"))}
+				{wide ? (
+					<Segmented
+						options={mediaTypes.map((x) => ({
+							label: t(`browse.mediatypekey.${x}`),
+							value: x,
+						}))}
+						value={mediaType as "all"}
+						setValue={(kind) => apply({ mediaType: kind })}
+						className="bg-white/60 dark:bg-card"
 					/>
+				) : (
+					<Menu
+						Trigger={(props: PressableProps) => (
+							<Trigger
+								icon={Movie}
+								text={t(`browse.mediatypekey.${mediaType as "all"}`)}
+								active={mediaType !== "all"}
+								{...props}
+							/>
+						)}
+						title={t("browse.mediatypelabel")}
+					>
+						{mediaTypes.map((x) => (
+							<Menu.Item
+								key={x}
+								label={t(`browse.mediatypekey.${x}`)}
+								selected={mediaType === x}
+								onSelect={() => apply({ mediaType: x })}
+							/>
+						))}
+					</Menu>
 				)}
 				<Menu
-					Trigger={SortTrigger}
-					sortBy={sortBy}
-					sortOrd={sortOrd}
+					Trigger={(props: PressableProps) => (
+						<Trigger
+							icon={TheaterComedy}
+							text={t("show.genre")}
+							values={[
+								...includedGenres.map((x) => t(`genres.${x}`)),
+								...excludedGenres.map(
+									(x) => `${t("browse.not")} ${t(`genres.${x}`)}`,
+								),
+							]}
+							{...props}
+						/>
+					)}
+					title={t("show.genre")}
+				>
+					{() =>
+						Genre.options.map((genre) => {
+							const isIncluded = includedGenres.includes(genre);
+							const isExcluded = excludedGenres.includes(genre);
+							return (
+								<Menu.Item
+									key={genre}
+									label={t(`genres.${genre}`)}
+									left={
+										<Checkbox checked={isExcluded ? "excluded" : isIncluded} />
+									}
+									closeOnSelect={false}
+									// include -> exclude -> neutral
+									onSelect={() =>
+										apply({
+											includedGenres: isIncluded
+												? includedGenres.filter((g) => g !== genre)
+												: isExcluded
+													? includedGenres
+													: [...includedGenres, genre],
+											excludedGenres: isIncluded
+												? [...excludedGenres, genre]
+												: excludedGenres.filter((g) => g !== genre),
+										})
+									}
+								/>
+							);
+						})
+					}
+				</Menu>
+				<ComboBox
+					multiple
+					label={t("show.studios")}
+					searchPlaceholder={t("navbar.search")}
+					Trigger={(props) => (
+						<ResourceTrigger
+							path="studios"
+							slugs={studioSlugs}
+							label={t("show.studios")}
+							icon={TV}
+							{...props}
+						/>
+					)}
+					query={(search) => ({
+						path: ["api", "studios"],
+						schema: Studio,
+						infinite: true,
+						params: {
+							query: search,
+						},
+					})}
+					values={studioSlugs.map((x) => ({ slug: x, name: x }))}
+					getKey={(studio) => studio.slug}
+					getLabel={(studio) => studio.name}
+					onValueChange={(items) =>
+						apply({ studioSlugs: items.map((item) => item.slug) })
+					}
+				/>
+				<ComboBox
+					multiple
+					label={t("show.staff")}
+					searchPlaceholder={t("navbar.search")}
+					Trigger={(props) => (
+						<ResourceTrigger
+							path="staff"
+							slugs={staffSlugs}
+							label={t("show.staff")}
+							icon={Person}
+							{...props}
+						/>
+					)}
+					query={(search) => ({
+						path: ["api", "staff"],
+						schema: Staff,
+						infinite: true,
+						params: {
+							query: search,
+						},
+					})}
+					values={staffSlugs.map((x) => ({ slug: x, name: x }))}
+					getKey={(member) => member.slug}
+					getLabel={(member) => member.name}
+					onValueChange={(items) =>
+						apply({ staffSlugs: items.map((item) => item.slug) })
+					}
+				/>
+				{account && (
+					<Menu
+						Trigger={(props: PressableProps) => (
+							<Trigger
+								icon={Bookmark}
+								text={t("browse.watchStatus")}
+								values={watchStatus.map((x) => t(`profile.statuses.${x}`))}
+								{...props}
+							/>
+						)}
+						title={t("browse.watchStatus")}
+					>
+						{WatchStatusV.map((x) => (
+							<Menu.Item
+								key={x}
+								label={t(`profile.statuses.${x}`)}
+								left={<Checkbox checked={watchStatus.includes(x)} />}
+								closeOnSelect={false}
+								onSelect={() =>
+									apply({
+										watchStatus: watchStatus.includes(x)
+											? watchStatus.filter((s) => s !== x)
+											: [...watchStatus, x],
+									})
+								}
+							/>
+						))}
+					</Menu>
+				)}
+				<View className="flex-1" />
+				<Menu
+					Trigger={(props: PressableProps & { ref?: Ref<ViewInstance> }) => (
+						<Trigger
+							icon={Sort}
+							text={
+								searching
+									? t("browse.sortkey.relevance")
+									: `${t(`browse.sortkey.${sortBy}`)} · ${t(`browse.sortord.${sortOrds(sortBy).find(([x]) => x === sortOrd)![1]}`)}`
+							}
+							{...tooltip(t("browse.sortby-tt"))}
+							{...props}
+						/>
+					)}
 					ref={sortRef}
 					title={t("browse.sortby-tt")}
 				>
-					{() => (
-						<>
-							{availableSorts.map((x) => (
-								<Radio
-									key={x}
-									label={t(`browse.sortkey.${x}`)}
-									selected={sortBy === x}
-									onSelect={() =>
-										setSort(
-											x,
-											x === sortBy ? sortOrd : x === "name" ? "asc" : "desc",
-										)
-									}
-								/>
-							))}
-							<P className="mx-6 mt-4 mb-2 text-sm font-medium">
-								{t("browse.order")}
-							</P>
-							<View className="mx-6 mb-4 flex-row overflow-hidden rounded-full border border-outline">
-								{(sortBy === "name"
-									? ([
-											["asc", "az"],
-											["desc", "za"],
-										] as const)
-									: sortBy === "rating"
-										? ([
-												["desc", "highest"],
-												["asc", "lowest"],
-											] as const)
-										: ([
-												["asc", "oldest"],
-												["desc", "newest"],
-											] as const)
-								).map(([x, label], i) => (
-									<PressableFeedback
-										key={x}
-										role="radio"
-										aria-checked={sortOrd === x}
-										onPress={() => setSort(sortBy, x)}
-										className={cn(
-											"h-11 flex-1 items-center justify-center outline-0 highlighted:bg-slate-400/15",
-											i > 0 && "border-l border-outline",
-											sortOrd === x &&
-												"bg-selected highlighted:bg-selected-highlight",
-										)}
-									>
-										<P
-											className={cn(
-												"text-sm",
-												sortOrd === x && "text-accent dark:text-purple-200",
-											)}
-										>
-											{t(`browse.sortord.${label}`)}
-										</P>
-									</PressableFeedback>
-								))}
-							</View>
-						</>
-					)}
+					{availableSorts.map((x) => (
+						<Menu.Item
+							key={x}
+							label={t(`browse.sortkey.${x}`)}
+							icon={sortBy === x ? Check : undefined}
+							closeOnSelect={false}
+							onSelect={() =>
+								setSort(
+									x,
+									x === sortBy ? sortOrd : x === "name" ? "asc" : "desc",
+								)
+							}
+						/>
+					))}
+					<P className="mx-6 mt-4 mb-2 text-sm font-medium">
+						{t("browse.order")}
+					</P>
+					<View className="mx-6 mb-4">
+						<Segmented
+							options={sortOrds(sortBy).map(([x, label]) => ({
+								label: t(`browse.sortord.${label}`),
+								value: x,
+							}))}
+							value={sortOrd}
+							setValue={(x) => setSort(sortBy, x)}
+							outline
+						/>
+					</View>
 				</Menu>
-				<HR orientation="vertical" className="mx-1 my-0 h-6" />
-				<View className="flex-row gap-3">
-					<Menu
-						Trigger={MediaTypeTrigger}
-						mediaType={mediaType as keyof typeof MediaTypeIcons}
-						title={t("browse.mediatypelabel")}
-					>
-						{() => (
-							<>
-								{Object.keys(MediaTypeIcons).map((x) => (
-									<Menu.Item
-										key={x}
-										label={t(
-											`browse.mediatypekey.${x as keyof typeof MediaTypeIcons}`,
-										)}
-										selected={mediaType === x}
-										icon={MediaTypeIcons[x as keyof typeof MediaTypeIcons]}
-										onSelect={() => applyFilters({ kind: x })}
-									/>
-								))}
-							</>
-						)}
-					</Menu>
-					<Menu
-						Trigger={(props: PressableProps) => (
-							<FilterTrigger
-								label={t("show.genre")}
-								values={includedGenres.map((x) => t(`genres.${x}`))}
-								count={includedGenres.length + excludedGenres.length}
-								icon={TheaterComedy}
-								{...props}
-							/>
-						)}
-						title={t("show.genre")}
-					>
-						{() => (
-							<>
-								{Genre.options.map((genre) => {
-									const isIncluded = includedGenres.includes(genre);
-									const isExcluded = excludedGenres.includes(genre);
-									return (
-										<Menu.Item
-											key={genre}
-											label={t(`genres.${genre}`)}
-											left={
-												<Checkbox
-													checked={isExcluded ? "excluded" : isIncluded}
-												/>
-											}
-											closeOnSelect={false}
-											onSelect={() => {
-												let nextIncluded = includedGenres;
-												let nextExcluded = excludedGenres;
-												if (isIncluded) {
-													// include -> exclude
-													nextIncluded = nextIncluded.filter(
-														(g) => g !== genre,
-													);
-													nextExcluded = [...nextExcluded, genre];
-												} else if (isExcluded) {
-													// exclude -> neutral
-													nextExcluded = nextExcluded.filter(
-														(g) => g !== genre,
-													);
-												} else {
-													// neutral -> include
-													nextIncluded = [...nextIncluded, genre];
-												}
-												applyFilters({
-													nextIncludedGenres: nextIncluded,
-													nextExcludedGenres: nextExcluded,
-												});
-											}}
-										/>
-									);
-								})}
-							</>
-						)}
-					</Menu>
-					<ComboBox
-						multiple
-						label={t("show.studios")}
-						searchPlaceholder={t("navbar.search")}
-						Trigger={(props) => (
-							<ResourceTrigger
-								path="studios"
-								schema={Studio}
-								slugs={studioSlugs}
-								label={t("show.studios")}
-								icon={TV}
-								{...props}
-							/>
-						)}
-						query={(search) => ({
-							path: ["api", "studios"],
-							schema: Studio,
-							infinite: true,
-							params: {
-								query: search,
-							},
-						})}
-						values={studioSlugs.map((x) => ({ slug: x, name: x }))}
-						getKey={(studio) => studio.slug}
-						getLabel={(studio) => studio.name}
-						onValueChange={(items) =>
-							applyFilters({ nextStudios: items.map((item) => item.slug) })
-						}
-					/>
-					<ComboBox
-						multiple
-						label={t("show.staff")}
-						searchPlaceholder={t("navbar.search")}
-						Trigger={(props) => (
-							<ResourceTrigger
-								path="staff"
-								schema={Staff}
-								slugs={staffSlugs}
-								label={t("show.staff")}
-								icon={Person}
-								{...props}
-							/>
-						)}
-						query={(search) => ({
-							path: ["api", "staff"],
-							schema: Staff,
-							infinite: true,
-							params: {
-								query: search,
-							},
-						})}
-						values={staffSlugs.map((x) => ({ slug: x, name: x }))}
-						getKey={(member) => member.slug}
-						getLabel={(member) => member.name}
-						onValueChange={(items) =>
-							applyFilters({ nextStaff: items.map((item) => item.slug) })
-						}
-					/>
-				</View>
 			</ScrollView>
 		</View>
 	);

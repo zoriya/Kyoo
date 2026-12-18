@@ -26,10 +26,10 @@ export const HR = ({
 
 export const HRP = ({ text }: { text: string }) => {
 	return (
-		<View className="my-2 w-full flex-row items-center">
-			<HR className="grow" />
-			<P className="uppercase">{text}</P>
-			<HR className="grow" />
+		<View className="w-full flex-row items-center gap-3">
+			<HR className="m-0 grow" />
+			<P className="text-xs text-slate-500 dark:text-slate-400">{text}</P>
+			<HR className="m-0 grow" />
 		</View>
 	);
 };

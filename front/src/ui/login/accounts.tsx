@@ -113,7 +113,7 @@ const AccountTile = ({
 				className={cn(
 					"h-40 w-40 overflow-hidden rounded-full",
 					selected && "ring-2 ring-slate-400",
-					"highlighted:scale-110 highlighted:ring-4 highlighted:ring-accent",
+					"highlighted:scale-110 highlighted:ring-4 highlighted:ring-highlight",
 				)}
 			>
 				{children}

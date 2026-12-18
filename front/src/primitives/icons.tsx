@@ -4,7 +4,6 @@ import RSvg, { type SvgProps } from "react-native-svg";
 import { withUniwind } from "uniwind";
 import { cn } from "~/utils";
 import { PressableFeedback } from "./links";
-import { P } from "./text";
 
 export type Icon = ComponentType<SvgProps>;
 
@@ -93,7 +92,7 @@ export const IconButton = <AsProps = PressableProps>({
 			className={cn(
 				"self-center overflow-hidden rounded-full p-2 outline-0",
 				"highlighted:bg-gray-400/50",
-				"outline-accent highlighted:outline-3",
+				"outline-highlight focus-visible:outline-3 native:highlighted:outline-3",
 				className,
 			)}
 			disabled={disabled}
@@ -124,7 +123,7 @@ export const IconFab = <AsProps = PressableProps>({
 			className={cn(
 				"group h-10 w-10 overflow-hidden rounded-full bg-accent p-2 outline-0",
 				"transition-transform duration-150 highlighted:scale-130",
-				"highlighted:outline-3 highlighted:outline-accent",
+				"highlighted:outline-3 highlighted:outline-highlight",
 				className,
 			)}
 			{...(props as AsProps)}
@@ -138,18 +137,5 @@ export const IconFab = <AsProps = PressableProps>({
 				)}
 			/>
 		</Container>
-	);
-};
-
-export const DottedSeparator = ({
-	className,
-	...props
-}: {
-	className?: string;
-}) => {
-	return (
-		<P className={cn("mx-1", className)} {...props}>
-			{String.fromCharCode(0x2022)}
-		</P>
 	);
 };

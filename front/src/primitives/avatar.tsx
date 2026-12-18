@@ -1,4 +1,4 @@
-import AccountCircle from "@material-symbols/svg-400/rounded/account_circle-fill.svg";
+import Person from "@material-symbols/svg-400/rounded/person-fill.svg";
 import { Image as EImage } from "expo-image";
 import { type ComponentType, useState } from "react";
 import { Platform, View, type ViewProps, type ViewStyle } from "react-native";
@@ -58,7 +58,11 @@ export const Avatar = <AsProps = ViewProps>({
 	const showImg = !!uri && failed !== uri;
 	return (
 		<Container
-			className={cn("h-6 w-6 overflow-hidden rounded-full", className)}
+			className={cn(
+				"h-6 w-6 items-center justify-center overflow-hidden rounded-full",
+				!showImg && !placeholder && "bg-slate-500/40",
+				className,
+			)}
 			style={
 				placeholder
 					? { backgroundColor: stringToColor(placeholder), ...style }
@@ -97,8 +101,8 @@ export const Avatar = <AsProps = ViewProps>({
 			)}
 			{!showImg && !placeholder && (
 				<Icon
-					icon={AccountCircle}
-					className="fill-slate-200 dark:fill-slate-200"
+					icon={Person}
+					className="h-3/5 w-3/5 fill-slate-200 dark:fill-slate-200"
 				/>
 			)}
 		</Container>

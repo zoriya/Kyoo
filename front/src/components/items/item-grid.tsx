@@ -1,22 +1,30 @@
+import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Platform, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import type { Layout } from "~/data";
 import type { KImage, WatchStatusV } from "~/models";
 import {
+	IconFab,
 	Link,
 	P,
 	Poster,
 	PosterBackground,
+	PressableFeedback,
 	rem,
 	Skeleton,
 	SubP,
-	useHighlighted,
+	tooltip,
+	useBreakpointMap,
 } from "~/primitives";
+import { useAccount } from "~/providers/account-context";
 import { DownloadedBadge } from "~/ui/downloads/button";
 import { cn } from "~/utils";
 import { ShowContext } from "./context-menus";
 import { ItemWatchStatus } from "./item-helpers";
+import { WatchListInfo } from "./watchlist-info";
 
 export const ItemProgress = ({ watchPercent }: { watchPercent: number }) => {
 	if (!watchPercent || watchPercent < 5) return null;
@@ -35,6 +43,7 @@ export const ItemProgress = ({ watchPercent }: { watchPercent: number }) => {
 export const ItemGrid = ({
 	id,
 	href,
+	playHref,
 	slug,
 	name,
 	kind,
@@ -51,6 +60,7 @@ export const ItemGrid = ({
 }: {
 	id: string;
 	href: string;
+	playHref?: string | null;
 	slug: string;
 	name: string;
 	subtitle: string | null;
@@ -64,9 +74,11 @@ export const ItemGrid = ({
 	onFocus?: () => void;
 	className?: string;
 }) => {
+	const { t } = useTranslation();
+	const router = useRouter();
+	const account = useAccount();
 	const [moreOpened, setMoreOpened] = useState(false);
 	const [focused, setFocused] = useState(false);
-	const [highlighted, highlight] = useHighlighted();
 	// a recycled list keeps the focus on a card that now shows another item
 	useEffect(() => {
 		if (focused) onFocus?.();
@@ -76,19 +88,15 @@ export const ItemGrid = ({
 		<Link
 			href={moreOpened ? undefined : href}
 			onLongPress={() => setMoreOpened(true)}
-			{...highlight}
 			onFocus={() => {
 				setFocused(true);
-				highlight.onFocus();
 			}}
-			onBlur={(e) => {
-				setFocused(false);
-				highlight.onBlur(e);
-			}}
-			{...(Platform.isTV && { android_ripple: undefined })}
+			onBlur={() => setFocused(false)}
+			// the poster has its own ripple, the title shouldn't flash
+			android_ripple={undefined}
 			className={cn(
-				"group items-center p-1 outline-0",
-				horizontal && "h-full w-50 tv:w-32",
+				"group p-1 outline-0",
+				horizontal && "h-full w-36 md:w-52 tv:w-32",
 				className,
 			)}
 			{...props}
@@ -104,8 +112,18 @@ export const ItemGrid = ({
 				<PosterBackground
 					src={poster}
 					quality="low"
-					className="w-full ring-accent group-highlighted:ring-3"
+					className={cn(
+						"w-full rounded-[10px] shadow-lg shadow-black/30",
+						"ring-highlight transition-shadow duration-150 group-highlighted:ring-3",
+					)}
 				>
+					{Platform.OS === "android" && !Platform.isTV && (
+						<PressableFeedback
+							onPress={() => !moreOpened && router.push(href)}
+							onLongPress={() => setMoreOpened(true)}
+							className="absolute inset-0 z-10"
+						/>
+					)}
 					<ItemWatchStatus
 						watchStatus={watchStatus}
 						availableCount={availableCount}
@@ -117,7 +135,7 @@ export const ItemGrid = ({
 							<ItemProgress watchPercent={watchPercent} />
 						)}
 					<DownloadedBadge showId={id} className="right-0 bottom-0 m-1.5" />
-					{(moreOpened || (highlighted && Platform.OS === "web")) && (
+					{Platform.OS !== "web" && moreOpened && (
 						<ShowContext
 							id={id}
 							kind={kind}
@@ -125,29 +143,79 @@ export const ItemGrid = ({
 							name={name}
 							isOpen={moreOpened}
 							setOpen={setMoreOpened}
+							className="native:hidden"
+						/>
+					)}
+					{Platform.OS === "web" && (
+						<View
 							className={cn(
-								"absolute top-0 right-0 bg-gray-800/70 highlighted:bg-gray-800",
-								"opacity-0 focus-visible:opacity-100 native:hidden group-highlighted:opacity-100",
+								"absolute inset-x-0 bottom-0 flex-row items-end gap-1.5 px-2 pt-10 pb-2",
+								"bg-linear-to-b from-transparent to-gray-950/90",
+								"opacity-0 transition-opacity duration-150 max-md:hidden native:hidden group-highlighted:opacity-100",
 								moreOpened && "opacity-100",
 							)}
-							iconClassName="fill-slate-200 dark:fill-slate-200"
-						/>
+						>
+							{kind !== "collection" && playHref && (
+								<IconFab
+									// a link would nest an <a> in the card's one
+									onPress={(e) => {
+										e.preventDefault();
+										router.push(playHref);
+									}}
+									icon={PlayArrow}
+									className="h-10 w-10 shadow-lg shadow-accent/50 highlighted:scale-110"
+									iconClassName="fill-slate-50 dark:fill-slate-50"
+									{...tooltip(t("show.play"))}
+								/>
+							)}
+							<View className="flex-1" />
+							{kind !== "collection" && account && (
+								<WatchListInfo
+									id={id}
+									kind={kind}
+									slug={slug}
+									status={watchStatus}
+									className="bg-slate-50/15 highlighted:bg-slate-50/30"
+									iconClassName="fill-slate-50 dark:fill-slate-50"
+								/>
+							)}
+							<ShowContext
+								id={id}
+								kind={kind}
+								slug={slug}
+								name={name}
+								showWatchlist={false}
+								isOpen={moreOpened}
+								setOpen={setMoreOpened}
+								className="bg-slate-50/15 highlighted:bg-slate-50/30"
+								iconClassName="fill-slate-50 dark:fill-slate-50"
+								horizontal
+							/>
+						</View>
 					)}
 				</PosterBackground>
 			</Animated.View>
 			<View
-				className="w-full items-center"
+				className="mt-2.5 w-full"
 				style={{
 					transform: [{ translateY: Platform.isTV && focused ? 6 : 0 }],
 				}}
 			>
 				<P
-					numberOfLines={subtitle ? 1 : 2}
-					className="text-center tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50 not-tv:group-highlighted:underline"
+					numberOfLines={2}
+					className={cn(
+						"text-sm leading-5 font-semibold text-slate-900 transition-colors max-md:text-[13px] dark:text-slate-100",
+						"not-tv:group-highlighted:text-link!",
+						"tv:group-highlighted:text-slate-50 tv:dark:group-highlighted:text-slate-50",
+					)}
 				>
 					{name}
 				</P>
-				{subtitle && <SubP className="text-center">{subtitle}</SubP>}
+				{subtitle && (
+					<SubP numberOfLines={1} className="mt-0.5 text-xs">
+						{subtitle}
+					</SubP>
+				)}
 			</View>
 		</Link>
 	);
@@ -161,22 +229,32 @@ ItemGrid.Loader = ({
 }) => {
 	return (
 		<View
-			className={cn(
-				"w-full items-center p-1",
-				horizontal && "h-full w-50 tv:w-32",
-			)}
+			className={cn("w-full p-1", horizontal && "h-full w-36 md:w-52 tv:w-32")}
 			{...props}
 		>
-			<Poster.Loader className="w-full" />
-			<Skeleton />
+			<Poster.Loader className="w-full rounded-[10px]" />
+			<Skeleton className="mt-2.5" />
 			<Skeleton className="w-1/2" />
 		</View>
 	);
 };
 
 ItemGrid.layout = {
-	size: rem(50),
-	numColumns: { xs: 3, sm: 4, md: 5, lg: 6, xl: 8 },
-	gap: { xs: rem(1), md: rem(2) },
+	size: { xs: rem(36), md: rem(52) },
+	numColumns: { xs: 3, sm: 4, md: 5, lg: 6, xl: 7 },
+	gap: { xs: rem(2), md: rem(3.5) },
 	layout: "grid",
 } satisfies Layout;
+
+// fit as many columns as cards the size of the home's rows
+export const useItemGridLayout = (padding: number) => {
+	const { width } = useWindowDimensions();
+	const { size, gap } = useBreakpointMap(ItemGrid.layout);
+	return {
+		...ItemGrid.layout,
+		numColumns: Math.max(
+			3,
+			Math.round((width - 2 * padding + gap) / (size + gap)),
+		),
+	};
+};

@@ -5,19 +5,26 @@ import { Svg } from "~/primitives";
 import { cn } from "~/utils";
 
 export const SvgWave = ({
+	vertical,
 	className,
 	...props
-}: { className?: string } & Omit<ComponentProps<typeof Svg>, "className">) => {
+}: { vertical?: boolean; className?: string } & Omit<
+	ComponentProps<typeof Svg>,
+	"className"
+>) => {
 	return (
 		<Svg
 			width="100%"
 			height="100%"
-			viewBox="0 372.979 612 52.771"
+			viewBox={vertical ? "372.979 -612 52.771 612" : "0 372.979 612 52.771"}
 			preserveAspectRatio="none"
 			className={className}
 			{...props}
 		>
-			<Path d="M0,375.175c68,-5.1,136,-0.85,204,7.948c68,9.052,136,22.652,204,24.777s136,-8.075,170,-12.878l34,-4.973v35.7h-612" />
+			<Path
+				transform={vertical ? "rotate(-90)" : undefined}
+				d="M0,375.175c68,-5.1,136,-0.85,204,7.948c68,9.052,136,22.652,204,24.777s136,-8.075,170,-12.878l34,-4.973v35.7h-612"
+			/>
 		</Svg>
 	);
 };

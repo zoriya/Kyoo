@@ -48,8 +48,10 @@ export const Button = <AsProps = PressableProps>({
 			className={cn(
 				"group flex-row items-center justify-center overflow-hidden",
 				"rounded-full bg-accent py-2.5 pr-6 pl-4 outline-0",
-				"ring-white/80 highlighted:bg-accent-highlight highlighted:ring-2",
-				disabled && "bg-slate-500/60",
+				// a filter draws the view in its own layer, clipping the ring on android
+				"ring-highlight transition-[filter,box-shadow] web:highlighted:brightness-115",
+				"focus-visible:ring-3 native:highlighted:bg-accent-highlight native:highlighted:ring-3",
+				disabled && "opacity-50",
 				className,
 			)}
 			{...(props as AsProps)}

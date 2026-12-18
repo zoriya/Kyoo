@@ -72,7 +72,7 @@ export const PlayButton = ({
 							<P className="text-purple-200 md:hidden dark:text-purple-200">
 								{"· "}
 							</P>
-							{target.percent > 5 && target.runtime
+							{target.percent > 5 && !target.completed && target.runtime
 								? t("show.minLeft", {
 										count: Math.round(
 											(target.runtime * (100 - target.percent)) / 100,

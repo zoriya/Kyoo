@@ -30,11 +30,12 @@ const HeroContext = createContext<
 	(item: any, opts?: { header?: boolean }) => void
 >(() => {});
 
+// `undefined` keeps the current item
 export const useSetHero = <
 	T extends { id: string; thumbnail: KImage | null },
 >() =>
 	useContext(HeroContext) as (
-		item: T | null,
+		item: T | null | undefined,
 		opts?: { header?: boolean },
 	) => void;
 
@@ -258,32 +259,36 @@ const Hero = <T extends { id: string; thumbnail: KImage | null }>({
 	const item = layers.current ? layers.current.item : (initial ?? null);
 	const lastKey = useRef(0);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const set = useCallback((next: T | null, opts?: { header?: boolean }) => {
-		clearTimeout(timer.current);
-		const modeChange = !!opts?.header !== headerRef.current;
-		if (modeChange) {
-			headerRef.current = !!opts?.header;
-			setOnHeader(headerRef.current);
-		}
-		const show = () => {
-			const key = lastKey.current++;
-			setLayers((l) => {
-				if (l.current && l.current.item?.id === next?.id) return l;
-				// nothing under an empty hero, the old backdrop fades out
-				if (!next) return { current: { key, item: null } };
-				// same backdrop (eg. episodes of a show): keep the layer, a second view
-				// loading the same image blanks the first one for a moment
-				if (
-					l.current?.item &&
-					l.current.item.thumbnail?.id === next.thumbnail?.id
-				)
-					return { ...l, current: { key: l.current.key, item: next } };
-				return { prev: l.current, current: { key, item: next } };
-			});
-		};
-		if (modeChange) show();
-		else timer.current = setTimeout(show, 180);
-	}, []);
+	const set = useCallback(
+		(next: T | null | undefined, opts?: { header?: boolean }) => {
+			clearTimeout(timer.current);
+			const modeChange = !!opts?.header !== headerRef.current;
+			if (modeChange) {
+				headerRef.current = !!opts?.header;
+				setOnHeader(headerRef.current);
+			}
+			const show = () => {
+				if (next === undefined) return;
+				const key = lastKey.current++;
+				setLayers((l) => {
+					if (l.current && l.current.item?.id === next?.id) return l;
+					// nothing under an empty hero, the old backdrop fades out
+					if (!next) return { current: { key, item: null } };
+					// same backdrop (eg. episodes of a show): keep the layer, a second view
+					// loading the same image blanks the first one for a moment
+					if (
+						l.current?.item &&
+						l.current.item.thumbnail?.id === next.thumbnail?.id
+					)
+						return { ...l, current: { key: l.current.key, item: next } };
+					return { prev: l.current, current: { key, item: next } };
+				});
+			};
+			if (modeChange) show();
+			else timer.current = setTimeout(show, 180);
+		},
+		[],
+	);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
 	// the backdrops under one that covers the screen aren't drawn

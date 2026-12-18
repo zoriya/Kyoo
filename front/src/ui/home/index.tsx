@@ -48,16 +48,7 @@ export const HomePage = () => {
 		<TvHero
 			Item={HeroDetails}
 			initial={spotItem}
-			header={
-				spot &&
-				spotItem && (
-					<Spotlight
-						item={spotItem}
-						href={spot.href}
-						playHref={spot.playHref}
-					/>
-				)
-			}
+			header={spot && spotItem && <Spotlight item={spotItem} show={spot} />}
 		>
 			<HeaderBackground {...headerProps} />
 			<AnimatedLegendList
@@ -104,11 +95,7 @@ export const HomePage = () => {
 				})}
 				ListHeaderComponent={
 					Platform.isTV ? undefined : spot && spotItem ? (
-						<Spotlight
-							item={spotItem}
-							href={spot.href}
-							playHref={spot.playHref}
-						/>
+						<Spotlight item={spotItem} show={spot} />
 					) : (
 						<Spotlight.Loader />
 					)
@@ -123,9 +110,9 @@ export const HomePage = () => {
 					))}
 				<Recommended />
 				{genres
-					.filter((_, i) => i >= 2 && i < 6)
+					.filter((_, i) => i >= 2 && i < 4)
 					.map((x) => (
-						<GenreGrid key={x} genre={x} />
+						<GenreGrid key={x} genre={x} className="not-tv:bg-card" />
 					))}
 				<VerticalRecommended />
 				{genres

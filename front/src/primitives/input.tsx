@@ -61,8 +61,8 @@ export const Input = ({
 	return (
 		<View
 			className={cn(
-				"shrink flex-row content-center items-center rounded-xl border border-accent p-2",
-				"ring-accent focus-within:ring-2",
+				"shrink flex-row content-center items-center rounded-xl bg-slate-500/12 px-3.5 py-2.5",
+				"ring-highlight focus-within:ring-2",
 				focused && "ring-2",
 				containerClassName,
 			)}
@@ -74,7 +74,7 @@ export const Input = ({
 				// @ts-expect-error not yet in typescript i think
 				includeFontPadding={false}
 				className={cn(
-					"min-h-6 min-w-0 flex-1 font-sans text-base text-slate-600 outline-0 dark:text-slate-400",
+					"min-h-6 min-w-0 flex-1 font-sans text-base text-slate-900 outline-0 dark:text-slate-100",
 					className,
 				)}
 				{...props}

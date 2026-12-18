@@ -1,5 +1,6 @@
 import { EntityMixin, schema } from "@data-client/rest";
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
+import TvOff from "@material-symbols/svg-400/rounded/tv_off.svg";
 import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
 import { z } from "zod/v4";
@@ -10,8 +11,6 @@ import { showImages } from "~/models/utils/images";
 import { typed } from "~/models/utils/utils";
 import {
 	Avatar,
-	Container,
-	H2,
 	Heading,
 	HR,
 	IconButton,
@@ -202,7 +201,7 @@ const StreamCard = ({
 		<View
 			className={cn(
 				"group rounded-md bg-card p-4 outline-0",
-				"ring-accent highlighted:ring-3",
+				"ring-highlight highlighted:ring-3",
 			)}
 		>
 			<Image
@@ -347,11 +346,14 @@ const StreamList = ({ streams }: { streams: Stream[] }) => {
 
 	if (streams.length === 0) {
 		return (
-			<Container className="py-4">
-				<H2 className="mb-2">{t("admin.streams.title")}</H2>
+			<View className="px-2 py-6 md:px-8">
 				<SubP className="mb-4">{t("admin.streams.subtitle")}</SubP>
-				<EmptyView message={t("admin.streams.empty")} />
-			</Container>
+				<EmptyView
+					icon={TvOff}
+					title={t("admin.streams.empty-title")}
+					message={t("admin.streams.empty")}
+				/>
+			</View>
 		);
 	}
 
@@ -363,11 +365,10 @@ const StreamList = ({ streams }: { streams: Stream[] }) => {
 			numColumns={columns}
 			ListHeaderComponent={
 				<View>
-					<H2 className="mb-2">{t("admin.streams.title")}</H2>
 					<SubP className="mb-4">{t("admin.streams.subtitle")}</SubP>
 				</View>
 			}
-			contentContainerClassName={Container.className}
+			contentContainerClassName="px-2 py-6 md:px-8"
 			keyExtractor={(item) => item.id}
 			renderItem={({ item }) => (
 				<View
@@ -408,8 +409,7 @@ StreamList.Loader = () => {
 	const columns = useBreakpointValue({ xs: 1, md: 2, xl: 3 });
 
 	return (
-		<Container className="py-4">
-			<H2 className="mb-2">{t("admin.streams.title")}</H2>
+		<View className="px-2 py-6 md:px-8">
 			<SubP className="mb-4">{t("admin.streams.subtitle")}</SubP>
 			<View className="flex-row flex-wrap">
 				{Array.from({ length: 6 }).map((_, index) => (
@@ -425,7 +425,7 @@ StreamList.Loader = () => {
 					</View>
 				))}
 			</View>
-		</Container>
+		</View>
 	);
 };
 

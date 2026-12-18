@@ -2,13 +2,12 @@ import type { ComponentProps } from "react";
 import type { Show } from "~/models";
 import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { getDisplayDate } from "~/utils";
-import { ItemGrid } from "./item-grid";
-import { ItemList } from "./item-list";
+import { ItemGrid, useItemGridLayout } from "./item-grid";
 
 export const itemMap = (
 	item: Show,
 	preferOriginal: PreferOriginal,
-): ComponentProps<typeof ItemGrid> & ComponentProps<typeof ItemList> => {
+): ComponentProps<typeof ItemGrid> => {
 	const images = showImages(item, preferOriginal);
 	return {
 		id: item.id,
@@ -17,8 +16,8 @@ export const itemMap = (
 		name: item.name,
 		subtitle: item.kind !== "collection" ? getDisplayDate(item) : null,
 		href: item.href,
+		playHref: item.kind !== "collection" ? item.playHref : null,
 		poster: images.poster,
-		banner: images.banner ?? images.thumbnail,
 		watchStatus:
 			item.kind !== "collection" ? (item.watchStatus?.status ?? null) : null,
 		watchPercent:
@@ -28,4 +27,4 @@ export const itemMap = (
 	};
 };
 
-export { ItemGrid, ItemList };
+export { ItemGrid, useItemGridLayout };

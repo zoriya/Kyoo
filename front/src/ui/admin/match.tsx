@@ -1,14 +1,36 @@
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import { useTranslation } from "react-i18next";
-import { Fetch, type QueryIdentifier } from "~/data";
+import { Fetch, type QueryIdentifier, useInfiniteDLE } from "~/data";
 import { Video } from "~/models";
 import { useQueryState } from "~/utils";
+import { UnmatchedPage } from "../unmatched";
 import { AddPage } from "./add";
+
+const MatchAll = ({ title }: { title: string }) => {
+	const { t } = useTranslation();
+	const { items, isFetching } = useInfiniteDLE(UnmatchedPage.query(title));
+	const videos = items.filter((x) => x.guess.title === title);
+
+	return (
+		<AddPage
+			icon={Search}
+			title={
+				isFetching
+					? t("misc.loading")
+					: t("admin.unmatched.match-file", { file: title })
+			}
+			videos={videos.map((x) => ({ id: x.id, episodes: x.guess.episodes }))}
+			allowLibrary
+		/>
+	);
+};
 
 export const MatchPage = () => {
 	const [id] = useQueryState("id", undefined!);
+	const [all] = useQueryState<string | undefined>("all", undefined);
 	const { t } = useTranslation();
 
+	if (all) return <MatchAll title={all} />;
 	return (
 		<Fetch
 			query={MatchPage.query(id)}

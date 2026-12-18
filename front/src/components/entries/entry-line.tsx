@@ -44,6 +44,7 @@ export const EntryLine = ({
 	className,
 	onSelectVideos,
 	videos = [],
+	onPress,
 	...props
 }: {
 	id: string;
@@ -83,7 +84,6 @@ export const EntryLine = ({
 		<FocusGroup autoFocus focusable trapFocusLeft trapFocusRight>
 			<Link
 				href={moreOpened || multi || !videos?.length ? null : href}
-				onPress={multi ? () => onSelectVideos?.() : undefined}
 				onLongPress={() => setMoreOpened(true)}
 				ref={setSelf}
 				// @ts-expect-error tvos also accepts refs, not only node handles
@@ -97,9 +97,11 @@ export const EntryLine = ({
 					className,
 				)}
 				{...props}
+				// callers' onPress only plays a single video, open the picker for multiple
+				onPress={multi && onSelectVideos ? () => onSelectVideos() : onPress}
 			>
 				<View className="flex-row flex-wrap items-start gap-x-4 md:relative md:min-h-31.5 md:pl-60">
-					<View className="w-32 shrink-0 overflow-hidden rounded-lg ring-accent md:absolute md:top-0 md:left-0 md:w-56 group-highlighted:ring-3">
+					<View className="w-32 shrink-0 overflow-hidden rounded-lg ring-highlight md:absolute md:top-0 md:left-0 md:w-56 group-highlighted:ring-3">
 						<ThumbnailBackground
 							src={thumbnail}
 							quality="low"
@@ -174,7 +176,7 @@ export const EntryLine = ({
 											onSelectVideos?.();
 										}}
 										aria-label={t("show.multiVideos")}
-										className="flex-row items-center gap-1 rounded-md bg-outline px-2 py-0.5 ring-accent outline-0 highlighted:ring-2"
+										className="flex-row items-center gap-1 rounded-md bg-outline px-2 py-0.5 ring-highlight outline-0 highlighted:ring-2"
 									>
 										<Icon
 											icon={FilterNone}

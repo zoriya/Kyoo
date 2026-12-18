@@ -74,6 +74,24 @@ export const displayRuntime = (runtime: number | null) => {
 	return `${Math.floor(runtime / 60)}h${runtime % 60}`;
 };
 
+export const relativeTime = (date: Date, language?: string) => {
+	const seconds = (date.getTime() - Date.now()) / 1000;
+	const [unit, length] = (
+		[
+			["year", 31536000],
+			["month", 2592000],
+			["week", 604800],
+			["day", 86400],
+			["hour", 3600],
+			["minute", 60],
+		] as const
+	).find(([, x]) => Math.abs(seconds) >= x) ?? ["second", 1];
+	return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(
+		Math.round(seconds / length),
+		unit,
+	);
+};
+
 // shuffle an array in place, stolen from https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
 export function shuffle<T>(array: T[]): T[] {
 	let currentIndex = array.length;

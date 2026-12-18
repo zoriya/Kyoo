@@ -11,6 +11,7 @@ import {
 	type TVRemoteEvent,
 	useTVEventHandler as useRNTVEventHandler,
 	View,
+	type ViewProps,
 } from "react-native";
 import { withUniwind } from "uniwind";
 
@@ -24,9 +25,21 @@ export const useTVEventHandler = useRNTVEventHandler as unknown as (
 
 const TVFocusGroup = withUniwind(TVFocusGuideView);
 // focus guides are useless without a remote and they steal the focus on touch devices
-export const FocusGroup = (
-	Platform.isTV ? TVFocusGroup : View
-) as typeof TVFocusGroup;
+export const FocusGroup = Platform.isTV
+	? TVFocusGroup
+	: ({
+			autoFocus: _autoFocus,
+			trapFocusUp: _up,
+			trapFocusDown: _down,
+			trapFocusLeft: _left,
+			trapFocusRight: _right,
+			// a group is a tv focus unit, on phones only its children take focus
+			focusable: _focusable,
+			destinations: _destinations,
+			...props
+		}: ComponentProps<typeof TVFocusGroup>) => {
+			return <View {...(props as ViewProps)} />;
+		};
 export type FocusGroupProps = ComponentProps<typeof FocusGroup>;
 export type FocusTrapProps = {
 	onBack?: () => void;

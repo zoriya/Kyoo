@@ -104,7 +104,11 @@ export const WatchListInfo = ({
 			return (
 				<Trigger
 					icon={BookmarkAdd}
-					onPress={() => mutation.mutate("planned")}
+					onPress={(e) => {
+						// cards hold this button inside their link
+						e?.preventDefault();
+						mutation.mutate("planned");
+					}}
 					{...tooltip(t("show.watchlistAdd"))}
 					{...props}
 				/>
@@ -113,7 +117,10 @@ export const WatchListInfo = ({
 			return (
 				<Trigger
 					icon={BookmarkAdded}
-					onPress={() => mutation.mutate(null)}
+					onPress={(e) => {
+						e?.preventDefault();
+						mutation.mutate(null);
+					}}
 					{...tooltip(t("show.watchlistRemove"))}
 					{...props}
 				/>

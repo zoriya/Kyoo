@@ -1,51 +1,99 @@
-import { useDeferredValue } from "react";
-import { ItemGrid, itemMap } from "~/components/items";
+import SearchOff from "@material-symbols/svg-400/rounded/search_off.svg";
+import { useNavigation } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
+import { useDeferredValue, useLayoutEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
 import { InfiniteFetch } from "~/data";
+import { rem, useBreakpointValue } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { EmptyView } from "~/ui/empty-view";
 import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
 import { BrowseSettings } from "./header";
 import { browseQuery, type SortBy } from "./types";
 
 export const BrowsePage = () => {
+	const { t } = useTranslation();
 	const account = useAccount();
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const showCollectionItems =
 		account?.claims.settings.showCollectionItems ?? false;
 	const [filter, setFilter] = useQueryState("filter", "");
 	const [sort, setSort] = useQueryState("sort", "name");
-	const [search] = useQueryState("q", "");
+	const [search, setSearch] = useQueryState("q", "");
 	const sortOrd = sort.startsWith("-") ? "desc" : "asc";
 	const sortBy = (sort.startsWith("-") ? sort.substring(1) : sort) as SortBy;
 	const listFilter = useDeferredValue(filter);
 	const listSortBy = useDeferredValue(sortBy);
 	const listSortOrd = useDeferredValue(sortOrd);
 	const listSearch = useDeferredValue(search);
+	const padding = useBreakpointValue({ xs: rem(2), md: rem(8) });
+
+	const nav = useNavigation();
+	const focused = useIsFocused();
+	useLayoutEffect(() => {
+		if (!focused) return;
+		const stack = nav.getParent();
+		stack?.setOptions({ headerShadowVisible: false });
+		return () => stack?.setOptions({ headerShadowVisible: true });
+	}, [nav, focused]);
 
 	return (
-		<InfiniteFetch
-			extraData={preferOriginal}
-			query={browseQuery({
-				filter: listFilter,
-				sortBy: listSortBy,
-				sortOrd: listSortOrd,
-				search: listSearch,
-				showCollectionItems,
-			})}
-			layout={ItemGrid.layout}
-			Header={
-				<BrowseSettings
-					sortBy={sortBy}
-					sortOrd={sortOrd}
-					setSort={(key, ord) => {
-						setSort(ord === "desc" ? `-${key}` : key);
-					}}
-					filter={filter}
-					setFilter={setFilter}
-				/>
-			}
-			Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
-			Loader={() => <ItemGrid.Loader />}
-		/>
+		<View className="flex-1">
+			<BrowseSettings
+				sortBy={sortBy}
+				sortOrd={sortOrd}
+				setSort={(key, ord) => {
+					setSort(ord === "desc" ? `-${key}` : key);
+				}}
+				filter={filter}
+				setFilter={setFilter}
+				searching={!!search}
+			/>
+			<InfiniteFetch
+				extraData={preferOriginal}
+				query={browseQuery({
+					filter: listFilter,
+					sortBy: listSortBy,
+					sortOrd: listSortOrd,
+					search: listSearch,
+					showCollectionItems,
+				})}
+				layout={useItemGridLayout(padding)}
+				contentContainerStyle={{
+					paddingTop: rem(6),
+					paddingBottom: rem(18),
+					paddingLeft: padding,
+					paddingRight: padding,
+				}}
+				Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
+				Empty={
+					<EmptyView
+						icon={SearchOff}
+						title={t("browse.empty-title")}
+						message={t(search ? "search.empty" : "browse.empty")}
+						action={
+							filter
+								? {
+										text: t("browse.clear-filters"),
+										onPress: () => setFilter(""),
+									}
+								: undefined
+						}
+						secondary={
+							search
+								? {
+										text: t("browse.clear-search"),
+										onPress: () => setSearch(""),
+									}
+								: undefined
+						}
+					/>
+				}
+				Loader={() => <ItemGrid.Loader />}
+			/>
+		</View>
 	);
 };

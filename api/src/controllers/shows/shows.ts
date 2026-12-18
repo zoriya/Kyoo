@@ -88,7 +88,15 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 	.get(
 		"",
 		async ({
-			query: { limit, after, query, sort, filter, ignoreInCollection },
+			query: {
+				limit,
+				after,
+				query,
+				sort,
+				filter,
+				ignoreInCollection,
+				with: relations,
+			},
 			headers: { "accept-language": languages, ...headers },
 			request: { url },
 			jwt: { sub },
@@ -107,6 +115,7 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 					filter,
 				),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });
@@ -131,6 +140,11 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 						default: true,
 					}),
 				),
+				with: t.Array(t.UnionEnum(["firstEntry", "nextEntry"]), {
+					default: [],
+					description:
+						"Include related resources in the response (series only).",
+				}),
 			}),
 			headers: t.Object({
 				"accept-language": AcceptLanguage({ autoFallback: true }),

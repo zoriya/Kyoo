@@ -13,9 +13,8 @@ import { InfiniteFetch, type QueryIdentifier, useMutation } from "~/data";
 import type { KyooError } from "~/models";
 import { typed } from "~/models/utils/utils";
 import {
+	Avatar,
 	Button,
-	Container,
-	HR,
 	Icon,
 	IconButton,
 	Input,
@@ -27,8 +26,9 @@ import {
 	Skeleton,
 	SubP,
 	tooltip,
+	useBreakpointValue,
 } from "~/primitives";
-import { cn } from "~/utils";
+import { cn, relativeTime } from "~/utils";
 import { EmptyView } from "../empty-view";
 import { NeedPermission } from "../need-permission";
 
@@ -76,10 +76,6 @@ const permissions = [
 	"scanner.add",
 ];
 
-const formatDate = (date: Date) => {
-	return `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-};
-
 const ApiKeyRow = ({
 	apikey: { id, name, createAt, lastUsed, claims, kind, isStored },
 	open,
@@ -87,7 +83,7 @@ const ApiKeyRow = ({
 	apikey: ApiKey;
 	open: () => void;
 }) => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 
 	const { mutate } = useMutation(() => ({
 		method: "DELETE",
@@ -99,27 +95,35 @@ const ApiKeyRow = ({
 	return (
 		<PressableFeedback
 			onPress={open}
-			className="flex-row items-center gap-4 px-3 py-1"
+			className="flex-row items-center gap-4 bg-card px-5 py-3 ring-highlight outline-0 transition-colors ring-inset focus-visible:ring-3 highlighted:bg-elevated"
 		>
-			<Icon icon={Key} className="h-8 w-8" />
+			<View className="h-10 w-10 items-center justify-center rounded-full bg-slate-500/15">
+				<Icon icon={Key} className="h-5 w-5 fill-link dark:fill-link" />
+			</View>
 			<View className="min-w-0 flex-1">
 				<P
 					numberOfLines={1}
-					className="font-semibold text-slate-900 dark:text-slate-200"
+					className="text-[15px] font-semibold text-slate-900 dark:text-slate-50"
 				>
 					{name}
 				</P>
 				<SubP numberOfLines={1}>{claims.permissions.join(", ")}</SubP>
 			</View>
-			<SubP className="hidden w-45 shrink-0 text-right md:flex">
-				{isStored ? formatDate(createAt) : "-"}
-			</SubP>
-			<SubP className="hidden w-45 shrink-0 text-right md:flex">
-				{isStored ? formatDate(lastUsed) : "-"}
-			</SubP>
+			<P
+				className="hidden w-45 shrink-0 text-sm md:flex"
+				{...(isStored && tooltip(createAt.toLocaleString(i18n.language)))}
+			>
+				{isStored ? relativeTime(createAt, i18n.language) : "-"}
+			</P>
+			<P
+				className="hidden w-45 shrink-0 text-sm md:flex"
+				{...(isStored && tooltip(lastUsed.toLocaleString(i18n.language)))}
+			>
+				{isStored ? relativeTime(lastUsed, i18n.language) : "-"}
+			</P>
 			{kind !== "custom" ? (
 				<View
-					className="h-12 w-12 items-center justify-center"
+					className="h-10 w-10 items-center justify-center"
 					{...tooltip(
 						kind === "env"
 							? t("admin.apikeys.env")
@@ -150,8 +154,8 @@ const ApiKeyRow = ({
 
 ApiKeyRow.Loader = () => {
 	return (
-		<View className="flex-row items-center gap-4 px-3 py-2">
-			<Icon icon={Key} className="h-8 w-8" />
+		<View className="flex-row items-center gap-4 bg-card px-5 py-3">
+			<Avatar.Loader className="h-10 w-10" />
 			<View className="flex-1 gap-1">
 				<Skeleton className="h-4 w-1/3" />
 				<Skeleton className="h-3 w-2/3" />
@@ -167,27 +171,27 @@ const ApiKeysHeader = ({ create }: { create: () => void }) => {
 	const { t } = useTranslation();
 
 	return (
-		<View className="mt-4 px-3 pt-4 pb-1">
+		<View className="gap-6 pt-6">
 			<Button
 				icon={Add}
 				text={t("admin.apikeys.create")}
 				onPress={create}
-				className="mb-4 self-end"
+				className="h-10 self-start border border-outline bg-transparent pr-4 pl-3.5 highlighted:bg-slate-500/15"
+				textClassName="text-sm font-medium text-slate-900 dark:text-slate-100"
+				iconClassName="fill-slate-900 dark:fill-slate-100"
 			/>
-			<View className="flex-row items-center gap-4 pb-2">
-				<View className="w-8" />
-				<SubP className="flex-1 font-semibold uppercase">
+			<View className="flex-row items-center gap-4 rounded-t-2xl border-b border-outline bg-card px-5 py-3.5">
+				<SubP className="flex-1 text-xs font-semibold tracking-widest uppercase">
 					{t("admin.apikeys.table.name")}
 				</SubP>
-				<SubP className="hidden w-45 shrink-0 text-right font-semibold uppercase md:flex">
+				<SubP className="hidden w-45 shrink-0 text-xs font-semibold tracking-widest uppercase md:flex">
 					{t("admin.apikeys.table.createdAt")}
 				</SubP>
-				<SubP className="hidden w-45 shrink-0 text-right font-semibold uppercase md:flex">
+				<SubP className="hidden w-45 shrink-0 text-xs font-semibold tracking-widest uppercase md:flex">
 					{t("admin.apikeys.table.lastUsed")}
 				</SubP>
-				<View className="w-12" />
+				<View className="w-10" />
 			</View>
-			<HR />
 		</View>
 	);
 };
@@ -206,24 +210,26 @@ const PermissionChip = ({
 			onPress={onPress}
 			disabled={!onPress}
 			className={cn(
-				"flex-row items-center gap-1 rounded-4xl border border-accent px-2.5 py-0.5 outline-0",
-				onPress && "highlighted:bg-accent/20",
-				selected && "bg-accent highlighted:bg-accent/80",
+				"h-8 flex-row items-center gap-1.5 rounded-full border px-3 ring-highlight outline-0 transition-colors focus-visible:ring-3",
+				selected
+					? "border-accent bg-selected highlighted:bg-selected-highlight"
+					: "border-outline",
+				onPress && !selected && "highlighted:bg-slate-500/15",
 			)}
 		>
 			{selected && (
 				<Icon
 					icon={Check}
-					className="h-4 w-4 fill-slate-200 dark:fill-slate-200"
+					className="h-4 w-4 fill-accent dark:fill-purple-300"
 				/>
 			)}
 			<P
 				className={cn(
-					"text-sm",
-					selected && "text-slate-200 dark:text-slate-200",
+					"text-[13px] font-medium text-slate-800 dark:text-slate-200",
+					selected && "text-slate-900 dark:text-slate-50",
 				)}
 			>
-				{permission}
+				{permission.split(".").slice(1).join(".") || permission}
 			</P>
 		</PressableFeedback>
 	);
@@ -236,7 +242,7 @@ const ApiKeyPopup = ({
 	apikey: ApiKey | null;
 	close: () => void;
 }) => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const [name, setName] = useState(apikey?.name ?? "");
 	const [selected, setSelected] = useState<string[]>(
 		apikey?.claims.permissions ?? ["core.read"],
@@ -267,19 +273,23 @@ const ApiKeyPopup = ({
 
 	if (token) {
 		return (
-			<Popup title={t("admin.apikeys.create")} icon={Key} close={close}>
-				<P>{t("admin.apikeys.token")}</P>
+			<Popup
+				title={t("admin.apikeys.create")}
+				icon={Key}
+				close={close}
+				containerClassName="max-w-xl"
+			>
+				<P className="text-sm">{t("admin.apikeys.token")}</P>
 				<Input
 					value={token}
 					editable={false}
 					selectTextOnFocus
-					containerClassName="my-1"
+					containerClassName="mt-3 h-11 rounded-xl"
+					className="font-mono text-sm"
 				/>
-				<Button
-					text={t("misc.close")}
-					onPress={close}
-					className="my-1 min-w-24 self-end"
-				/>
+				<View className="-mx-6 mt-6 flex-row justify-end border-t border-outline px-6 pt-5">
+					<Button text={t("misc.close")} onPress={close} className="min-w-24" />
+				</View>
 			</Popup>
 		);
 	}
@@ -289,6 +299,7 @@ const ApiKeyPopup = ({
 			title={apikey ? apikey.name : t("admin.apikeys.create")}
 			icon={Key}
 			close={close}
+			containerClassName="max-w-xl"
 		>
 			{readonly ? (
 				<SubP>
@@ -306,40 +317,63 @@ const ApiKeyPopup = ({
 					autoCapitalize="none"
 					autoCorrect={false}
 					autoFocus={!apikey}
-					containerClassName="my-1"
+					containerClassName="h-11 rounded-xl"
+					className="text-sm"
 				/>
 			)}
 			{apikey?.isStored && (
 				<View className="mt-2">
-					<SubP>{`${t("admin.apikeys.table.createdAt")}: ${formatDate(apikey.createAt)}`}</SubP>
-					<SubP>{`${t("admin.apikeys.table.lastUsed")}: ${formatDate(apikey.lastUsed)}`}</SubP>
+					<SubP>{`${t("admin.apikeys.table.createdAt")}: ${relativeTime(apikey.createAt, i18n.language)}`}</SubP>
+					<SubP>{`${t("admin.apikeys.table.lastUsed")}: ${relativeTime(apikey.lastUsed, i18n.language)}`}</SubP>
 				</View>
 			)}
-			<SubP className="mt-2 mb-1">{t("admin.apikeys.permissions")}</SubP>
-			<View className="flex-row flex-wrap gap-2">
-				{readonly && selected.length === 0 && <P>-</P>}
-				{(readonly
-					? selected
-					: [...new Set([...permissions, ...selected])]
-				).map((x) => (
-					<PermissionChip
-						key={x}
-						permission={x}
-						selected={!readonly && selected.includes(x)}
-						onPress={
-							readonly
-								? undefined
-								: () =>
-										setSelected((s) =>
-											s.includes(x) ? s.filter((p) => p !== x) : [...s, x],
-										)
-						}
-					/>
+			<SubP className="mt-5 mb-2 text-xs font-semibold tracking-widest uppercase">
+				{t("admin.apikeys.permissions")}
+			</SubP>
+			{readonly && selected.length === 0 && <P>-</P>}
+			{/* one row per group (users, core, scanner...), its actions as chips */}
+			<View className="overflow-hidden rounded-xl border border-outline">
+				{[
+					...Map.groupBy(
+						readonly ? selected : [...new Set([...permissions, ...selected])],
+						(x) => x.split(".")[0],
+					),
+				].map(([group, perms], i) => (
+					<View
+						key={group}
+						className={cn(
+							"flex-row items-center gap-4 px-4 py-2.5",
+							i > 0 && "border-t border-outline",
+						)}
+					>
+						<P className="w-20 text-sm font-semibold">{group}</P>
+						<View className="flex-1 flex-row flex-wrap gap-2">
+							{perms.map((x) => (
+								<PermissionChip
+									key={x}
+									permission={x}
+									selected={!readonly && selected.includes(x)}
+									onPress={
+										readonly
+											? undefined
+											: () =>
+													setSelected((s) =>
+														s.includes(x)
+															? s.filter((p) => p !== x)
+															: [...s, x],
+													)
+									}
+								/>
+							))}
+						</View>
+					</View>
 				))}
 			</View>
 			{others.length > 0 && (
 				<>
-					<SubP className="mt-4 mb-1">{t("admin.apikeys.claims")}</SubP>
+					<SubP className="mt-5 mb-2 text-xs font-semibold tracking-widest uppercase">
+						{t("admin.apikeys.claims")}
+					</SubP>
 					{others.map(([key, value]) => (
 						<View key={key} className="flex-row flex-wrap gap-2">
 							<P className="font-semibold">{key}:</P>
@@ -349,7 +383,7 @@ const ApiKeyPopup = ({
 				</>
 			)}
 			{error && <P className="mt-2 text-red-500">{error}</P>}
-			<View className="my-1 mt-4 flex-row flex-wrap justify-end gap-2">
+			<View className="-mx-6 mt-6 flex-row flex-wrap justify-end gap-2 border-t border-outline px-6 pt-5">
 				{apikey?.isStored && (
 					<Button
 						text={readonly ? t("admin.apikeys.lazy.revoke") : t("misc.delete")}
@@ -364,17 +398,31 @@ const ApiKeyPopup = ({
 								setError((e as KyooError).message);
 							}
 						}}
-						className="min-w-24 sm:mr-auto"
+						className="min-w-24 border border-rose-500/50 bg-transparent sm:mr-auto highlighted:bg-rose-500/15"
+						textClassName="text-rose-600 dark:text-rose-300"
+						iconClassName="fill-rose-600 dark:fill-rose-300"
 					/>
 				)}
 				{readonly ? (
-					<Button text={t("misc.close")} onPress={close} className="min-w-24" />
+					<Button
+						text={t("misc.close")}
+						onPress={close}
+						className={cn(
+							"min-w-24",
+							"border border-outline bg-transparent highlighted:bg-slate-500/15",
+						)}
+						textClassName="text-slate-900 dark:text-slate-100"
+					/>
 				) : (
 					<>
 						<Button
 							text={t("misc.cancel")}
 							onPress={close}
-							className="min-w-24"
+							className={cn(
+								"min-w-24",
+								"border border-outline bg-transparent highlighted:bg-slate-500/15",
+							)}
+							textClassName="text-slate-900 dark:text-slate-100"
 						/>
 						<Button
 							text={apikey ? t("misc.save") : t("admin.apikeys.create")}
@@ -406,6 +454,7 @@ const ApiKeyPopup = ({
 export const AdminApiKeysPage = () => {
 	const { t } = useTranslation();
 	const [popup, setPopup] = useState<ApiKey | "create" | null>(null);
+	const padding = useBreakpointValue({ xs: rem(2), md: rem(8) });
 	const close = () => setPopup(null);
 
 	return (
@@ -415,31 +464,16 @@ export const AdminApiKeysPage = () => {
 				layout={{
 					layout: "vertical",
 					numColumns: 1,
-					size: rem(19),
-					gap: 8,
+					size: rem(16),
+					gap: 0,
 				}}
-				Header={
-					<View>
-						<Container>
-							<ApiKeysHeader create={() => setPopup("create")} />
-						</Container>
-					</View>
-				}
+				contentContainerStyle={{ paddingLeft: padding, paddingRight: padding }}
+				Header={<ApiKeysHeader create={() => setPopup("create")} />}
+				Footer={<View className="mb-12 h-3 rounded-b-2xl bg-card" />}
 				Render={({ item }) => (
-					<Container>
-						<ApiKeyRow apikey={item} open={() => setPopup(item)} />
-					</Container>
+					<ApiKeyRow apikey={item} open={() => setPopup(item)} />
 				)}
-				Loader={() => (
-					<Container>
-						<ApiKeyRow.Loader />
-					</Container>
-				)}
-				Divider={() => (
-					<Container>
-						<HR />
-					</Container>
-				)}
+				Loader={() => <ApiKeyRow.Loader />}
 				Empty={<EmptyView message={t("admin.apikeys.empty")} />}
 			/>
 			{popup && (

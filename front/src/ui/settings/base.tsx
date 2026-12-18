@@ -1,10 +1,16 @@
-import { Children, Fragment, type ReactElement, type ReactNode } from "react";
-import { View } from "react-native";
+import {
+	Children,
+	type ComponentProps,
+	Fragment,
+	type ReactElement,
+	type ReactNode,
+} from "react";
+import { type PressableProps, View } from "react-native";
 import { useMutation } from "~/data";
 import { User } from "~/models";
-import { Container, FocusGroup, H1, HR, Icon, P, SubP } from "~/primitives";
+import { Button, FocusGroup, H2, Icon, P, SubP } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import type { Falsy } from "~/utils";
+import { cn, type Falsy } from "~/utils";
 
 export const Preference = ({
 	customIcon,
@@ -17,50 +23,89 @@ export const Preference = ({
 	customIcon?: ReactElement | Falsy;
 	icon: Icon;
 	label: string | ReactElement;
-	description: string | ReactElement;
+	description?: string | ReactElement | null;
 	children?: ReactNode;
 }) => {
 	return (
 		<View
-			className="m-2 flex-1 flex-row items-center justify-between"
+			className="flex-1 flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4"
 			{...props}
 		>
-			<View className="mx-4 shrink flex-row items-center gap-4">
-				{customIcon ?? <Icon icon={icon} />}
-				<View className="shrink">
-					<P>{label}</P>
-					<SubP>{description}</SubP>
+			<View className="min-w-56 shrink grow basis-56 flex-row items-center gap-4">
+				{customIcon ?? (
+					<View className="h-9 w-9 items-center justify-center rounded-full bg-slate-500/15">
+						<Icon
+							icon={icon}
+							className="h-4.5 w-4.5 fill-link dark:fill-link"
+						/>
+					</View>
+				)}
+				<View className="shrink gap-0.5">
+					<P className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+						{label}
+					</P>
+					{description && (
+						<SubP className="text-[13px] leading-5">{description}</SubP>
+					)}
 				</View>
 			</View>
-			<View className="mx-4 max-w-1/2 flex-row flex-wrap justify-end gap-2">
+			<View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
 				{children}
 			</View>
 		</View>
 	);
 };
 
+// the secondary action of a preference row (edit, revoke...)
+export const PrefButton = <AsProps = PressableProps>({
+	className,
+	textClassName,
+	iconClassName,
+	...props
+}: ComponentProps<typeof Button<AsProps>>) => (
+	<Button
+		className={cn(
+			"bg-slate-500/15 py-1.5 pr-4 pl-4 highlighted:bg-slate-500/30",
+			className,
+		)}
+		textClassName={cn(
+			"text-sm font-medium text-slate-900 dark:text-slate-100",
+			textClassName,
+		)}
+		iconClassName={cn(
+			"h-4 w-4 fill-slate-900 dark:fill-slate-100",
+			iconClassName,
+		)}
+		{...(props as any)}
+	/>
+);
+
 export const SettingsContainer = ({
 	children,
 	title,
+	cardClassName,
 	extra,
 	extraTop,
 	...props
 }: {
 	children: ReactNode;
 	title: string;
+	cardClassName?: string;
 	extra?: ReactNode;
 	extraTop?: ReactNode;
 }) => {
 	return (
-		<Container {...props}>
-			<H1 className="my-2 text-4xl">{title}</H1>
+		<View {...props}>
+			<H2 className="mb-3 font-bold">{title}</H2>
 			{extraTop}
-			<View className="rounded bg-card">
+			<View
+				className={cn("overflow-hidden rounded-2xl bg-card", cardClassName)}
+			>
 				{Children.toArray(children)
 					.filter((x) => x)
 					.map((x, i) => (
 						<Fragment key={i}>
-							{i !== 0 && <HR className="my-2" />}
+							{i !== 0 && <View className="h-px bg-outline" />}
 							<FocusGroup trapFocusLeft trapFocusRight scrollSnapAlign="center">
 								{x}
 							</FocusGroup>
@@ -72,7 +117,7 @@ export const SettingsContainer = ({
 					{extra}
 				</FocusGroup>
 			)}
-		</Container>
+		</View>
 	);
 };
 

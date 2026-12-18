@@ -1,7 +1,7 @@
 import { AddPage } from "~/ui/admin/add";
 import { NeedPermission } from "~/ui/need-permission";
 
-export { ErrorBoundary } from "~/ui/error-boundary";
+export { ModalErrorBoundary as ErrorBoundary } from "~/ui/error-boundary";
 
 export default function AddRoute() {
 	return (

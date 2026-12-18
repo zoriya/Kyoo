@@ -10,7 +10,7 @@ import langmap from "langmap";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import type { AndroidBackend } from "react-native-omni";
-import { Select } from "~/primitives";
+import { Segmented, Select } from "~/primitives";
 import { useLocalSetting } from "~/providers/settings";
 import { useLanguageName } from "~/track-utils";
 import { Preference, SettingsContainer, useSetting } from "./base";
@@ -44,12 +44,14 @@ export const PlaybackSettings = () => {
 				label={t("settings.playback.playmode.label")}
 				description={t("settings.playback.playmode.description")}
 			>
-				<Select
-					label={t("settings.playback.playmode.label")}
+				<Segmented
+					options={(["direct", "hls"] as const).map((x) => ({
+						label: t(x === "hls" ? "player.auto" : "player.direct"),
+						value: x,
+					}))}
 					value={playMode}
-					onValueChange={(value) => setDefaultPlayMode(value)}
-					values={["direct", "hls"]}
-					getLabel={(key) => t(key === "hls" ? "player.auto" : "player.direct")}
+					setValue={(value) => setDefaultPlayMode(value)}
+					className="bg-background"
 				/>
 			</Preference>
 			{Platform.OS === "android" && (

@@ -2,13 +2,14 @@ import { useController } from "@data-client/react";
 import Theme from "@material-symbols/svg-400/outlined/dark_mode.svg";
 import Language from "@material-symbols/svg-400/outlined/language.svg";
 import Android from "@material-symbols/svg-400/rounded/android.svg";
+import OpenInNew from "@material-symbols/svg-400/rounded/open_in_new.svg";
 import Public from "@material-symbols/svg-400/rounded/public.svg";
 import { useTranslation } from "react-i18next";
 import { Uniwind, useUniwind } from "uniwind";
-import { Link, Select } from "~/primitives";
+import { Link, Segmented, Select } from "~/primitives";
 import { supportedLanguages } from "~/providers/translations.compile";
 import { useLanguageName } from "~/track-utils";
-import { Preference, SettingsContainer } from "./base";
+import { PrefButton, Preference, SettingsContainer } from "./base";
 
 export const GeneralSettings = () => {
 	const { t, i18n } = useTranslation();
@@ -23,17 +24,20 @@ export const GeneralSettings = () => {
 				label={t("settings.general.theme.label")}
 				description={t("settings.general.theme.description")}
 			>
-				<Select
-					label={t("settings.general.theme.label")}
+				<Segmented
+					options={(["auto", "light", "dark"] as const).map((x) => ({
+						label: t(`settings.general.theme.${x}`),
+						value: x,
+					}))}
 					value={
-						theme.hasAdaptiveThemes ? "auto" : (theme.theme as "light" | "dark")
+						theme.hasAdaptiveThemes
+							? ("auto" as const)
+							: (theme.theme as "light" | "dark")
 					}
-					onValueChange={(value) =>
+					setValue={(value) =>
 						Uniwind.setTheme(value === "auto" ? "system" : value)
 					}
-					values={["auto", "light", "dark"]}
-					getLabel={(key) => t(`settings.general.theme.${key}`)}
-					hasTVPreferredFocus
+					className="bg-background"
 				/>
 			</Preference>
 			<Preference
@@ -61,20 +65,30 @@ export const About = () => {
 
 	return (
 		<SettingsContainer title={t("settings.about.label")}>
-			<Link href="https://github.com/zoriya/kyoo/releases/latest/download/kyoo.apk">
-				<Preference
-					icon={Android}
-					label={t("settings.about.android-app.label")}
-					description={t("settings.about.android-app.description")}
+			<Preference
+				icon={Public}
+				label={t("settings.about.git.label")}
+				description={t("settings.about.git.description")}
+			>
+				<PrefButton
+					as={Link}
+					href="https://github.com/zoriya/kyoo"
+					text="GitHub"
+					ricon={OpenInNew}
 				/>
-			</Link>
-			<Link href="https://github.com/zoriya/kyoo">
-				<Preference
-					icon={Public}
-					label={t("settings.about.git.label")}
-					description={t("settings.about.git.description")}
+			</Preference>
+			<Preference
+				icon={Android}
+				label={t("settings.about.android-app.label")}
+				description={t("settings.about.android-app.description")}
+			>
+				<PrefButton
+					as={Link}
+					href="https://github.com/zoriya/kyoo/releases/latest/download/kyoo.apk"
+					text={t("navbar.download")}
+					ricon={OpenInNew}
 				/>
-			</Link>
+			</Preference>
 		</SettingsContainer>
 	);
 };

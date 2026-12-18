@@ -291,12 +291,14 @@ const EntriesRow = ({
 										? item.name
 										: `${entryDisplayNumber(item)} · ${item.name ?? t("show.episodeNoMetadata")}`
 								}
+								number={null}
 								description={[
 									displayRuntime(item.runtime),
 									item.kind === "movie" && item.airDate?.getFullYear(),
 								]
 									.filter((x) => x)
 									.join(" · ")}
+								runtime={null}
 								onFocus={(e) => {
 									onEntryFocus(
 										item,

@@ -42,7 +42,7 @@ export const Overlay = ({
 				>
 					<Pressable
 						className={cn(
-							"w-full max-w-3xl rounded-md bg-background",
+							"w-full max-w-3xl rounded-2xl border border-outline bg-background shadow-2xl shadow-black/40",
 							"max-h-[90%] cursor-default! overflow-hidden",
 							containerClassName,
 						)}
@@ -50,14 +50,21 @@ export const Overlay = ({
 						tabIndex={-1}
 						focusable={false}
 					>
-						<View className="min-h-22 flex-row items-center gap-2 p-6 pr-16">
-							{icon && <Icon icon={icon} />}
-							<Heading>{title}</Heading>
+						<View className="flex-row items-center gap-3 px-6 pt-6 pr-16 pb-2">
+							{icon && (
+								<Icon
+									icon={icon}
+									className="h-5 w-5 fill-link dark:fill-link"
+								/>
+							)}
+							<Heading numberOfLines={1} className="shrink text-lg font-bold">
+								{title}
+							</Heading>
 						</View>
 						{scroll ? (
 							<ScrollView
 								className={cn(
-									"p-6 native:max-h-[85vh] native:shrink",
+									"px-6 pt-2 pb-6 native:max-h-[85vh] native:shrink",
 									className,
 								)}
 								{...props}
@@ -77,7 +84,7 @@ export const Overlay = ({
 							<IconButton
 								icon={Close}
 								onPress={close}
-								className="absolute top-6 right-6"
+								className="absolute top-4 right-4"
 							/>
 						)}
 					</Pressable>
