@@ -1,5 +1,5 @@
 import { Value } from "@sinclair/typebox/value";
-import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, or, type SQLWrapper, sql } from "drizzle-orm";
 import { t } from "elysia";
 import type { Sort } from "./sort";
 
@@ -19,11 +19,12 @@ type After = (string | number | boolean | Date | undefined)[];
 export const keysetPaginate = ({
 	sort,
 	after,
-	query,
+	similarity,
 }: {
 	sort: Sort | undefined;
 	after: string | undefined;
-	query?: string;
+	// the search's similarity expression, set only when searching.
+	similarity?: SQLWrapper;
 }) => {
 	if (!after || !sort) return undefined;
 	const cursor: After = JSON.parse(
@@ -37,10 +38,10 @@ export const keysetPaginate = ({
 		desc: false,
 	};
 
-	if (query) {
+	if (similarity) {
 		return or(
-			lt(sql`__similarity`, cursor[0]),
-			and(eq(sql`__similarity`, cursor[0]), gt(sort.tablePk, cursor[1])),
+			lt(similarity, cursor[0]),
+			and(eq(similarity, cursor[0]), gt(sort.tablePk, cursor[1])),
 		);
 	}
 

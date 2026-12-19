@@ -102,15 +102,14 @@ export const nextup = new Elysia({ tags: ["profiles"] })
 				...entryCol
 			} = getColumns(entries);
 
+			const similarity = query
+				? sql`word_similarity(${query}::text, ${transQ.name})`
+				: undefined;
 			const items = await db
 				.select({
 					...entryCol,
 					...getColumns(transQ),
-					__similarity: query
-						? sql`word_similarity(${query}::text, ${transQ.name})`.as(
-								"__similarity",
-							)
-						: sql`false`,
+					__similarity: similarity?.as("__similarity") ?? sql`false`,
 					__startedAt: watchlist.startedAt,
 					__createdAt: watchlist.createdAt,
 					__lastPlayedAt: watchlist.lastPlayedAt,
@@ -157,7 +156,7 @@ export const nextup = new Elysia({ tags: ["profiles"] })
 						),
 						filter,
 						query ? sql`${transQ.name} %> ${query}::text` : undefined,
-						keysetPaginate({ after, sort, query }),
+						keysetPaginate({ after, sort, similarity }),
 					),
 				)
 				.orderBy(

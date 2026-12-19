@@ -323,4 +323,26 @@ describe("search", () => {
 		expect(body.items).toBeArrayOfSize(1);
 		expect(body.items[0].slug).toBe(bubble.slug);
 	});
+	it("Paginate a search", async () => {
+		let [resp, body] = await getMovies({
+			limit: 1,
+			query: "dune",
+			langs: "en",
+		});
+		expectStatus(resp, body).toBe(200);
+		expect(body.items).toBeArrayOfSize(1);
+		const first = body.items[0].slug;
+
+		[resp, body] = await getMovies({
+			limit: 1,
+			query: "dune",
+			langs: "en",
+			after: new URL(body.next).searchParams.get("after")!,
+		});
+		expectStatus(resp, body).toBe(200);
+		expect(body.items).toBeArrayOfSize(1);
+		expect([first, body.items[0].slug].sort()).toEqual(
+			[dune.slug, dune1984.slug].sort(),
+		);
+	});
 });

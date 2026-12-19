@@ -87,6 +87,9 @@ export async function getSeasons({
 		.as("t");
 	const { pk, ...transCol } = getColumns(transQ);
 
+	const similarity = query
+		? sql`word_similarity(${query}::text, ${transQ.name})`
+		: undefined;
 	return await db
 		.select({
 			...getColumns(seasons),
@@ -100,11 +103,7 @@ export async function getSeasons({
 						eq(entries.seasonNumber, seasons.seasonNumber),
 					),
 				)})`,
-			__similarity: query
-				? sql`word_similarity(${query}::text, ${transQ.name})`.as(
-						"__similarity",
-					)
-				: sql`false`,
+			__similarity: similarity?.as("__similarity") ?? sql`false`,
 		})
 		.from(seasons)
 		.leftJoin(transQ, eq(seasons.pk, transQ.pk))
@@ -112,7 +111,7 @@ export async function getSeasons({
 			and(
 				filter,
 				query ? sql`${transQ.name} %> ${query}::text` : undefined,
-				keysetPaginate({ after, sort, query }),
+				keysetPaginate({ after, sort, similarity }),
 			),
 		)
 		.orderBy(

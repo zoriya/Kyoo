@@ -96,15 +96,14 @@ export async function getStudios({
 		)
 		.as("t");
 
+	const similarity = query
+		? sql`word_similarity(${query}::text, ${transQ.name})`
+		: undefined;
 	return await db
 		.select({
 			...getColumns(studios),
 			...getColumns(transQ),
-			__similarity: query
-				? sql`word_similarity(${query}::text, ${transQ.name})`.as(
-						"__similarity",
-					)
-				: sql`false`,
+			__similarity: similarity?.as("__similarity") ?? sql`false`,
 			...buildRelations(relations, studioRelations),
 		})
 		.from(studios)
@@ -116,7 +115,7 @@ export async function getStudios({
 			and(
 				filter,
 				query ? sql`${transQ.name} %> ${query}::text` : undefined,
-				keysetPaginate({ after, sort, query }),
+				keysetPaginate({ after, sort, similarity }),
 			),
 		)
 		.orderBy(

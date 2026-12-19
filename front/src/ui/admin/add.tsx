@@ -31,6 +31,7 @@ const SearchResultItem = ({
 	externalHref,
 	onSelect,
 	isPending,
+	disabled,
 }: {
 	name: string;
 	subtitle: string | null;
@@ -38,11 +39,12 @@ const SearchResultItem = ({
 	externalHref: string | null;
 	onSelect: () => void;
 	isPending: boolean;
+	disabled?: boolean;
 }) => {
 	return (
 		<Pressable
 			onPress={onSelect}
-			disabled={isPending}
+			disabled={isPending || disabled}
 			className="group p-1 outline-0"
 		>
 			<PosterBackground
@@ -142,6 +144,7 @@ export const AddPage = ({
 	initialKind,
 	onSearchSelect,
 	videos = [],
+	disabled,
 }: {
 	title?: string;
 	icon?: Icon;
@@ -152,6 +155,7 @@ export const AddPage = ({
 		id: string;
 		episodes: { season: number | null; episode: number }[];
 	}[];
+	disabled?: boolean;
 }) => {
 	const { t } = useTranslation();
 	const router = useRouter();
@@ -275,6 +279,7 @@ export const AddPage = ({
 								if (router.canGoBack()) router.back();
 							}}
 							isPending={selected === item.id}
+							disabled={disabled}
 						/>
 					)}
 					Loader={SearchResultItem.Loader}

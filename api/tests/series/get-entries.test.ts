@@ -98,6 +98,31 @@ describe("Get entries", () => {
 			"made-in-abyss-s1e13",
 		]);
 	});
+	it("Paginate a search", async () => {
+		const [resp, body] = await getEntries(madeInAbyss.slug, {
+			langs: "en",
+			query: "the",
+		});
+		expectStatus(resp, body).toBe(200);
+		expect(body.items.length).toBeGreaterThan(1);
+
+		const paged: string[] = [];
+		let after: string | undefined;
+		do {
+			const [resp, page] = await getEntries(madeInAbyss.slug, {
+				langs: "en",
+				query: "the",
+				limit: 1,
+				...(after && { after }),
+			});
+			expectStatus(resp, page).toBe(200);
+			paged.push(...page.items.map((x: any) => x.slug));
+			after = page.next
+				? new URL(page.next).searchParams.get("after")!
+				: undefined;
+		} while (after);
+		expect(paged).toEqual(body.items.map((x: any) => x.slug));
+	});
 	it("Get new videos", async () => {
 		const [resp, body] = await getNews({ langs: "en" });
 

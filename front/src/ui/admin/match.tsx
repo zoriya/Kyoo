@@ -20,6 +20,7 @@ const MatchAll = ({ title }: { title: string }) => {
 					: t("admin.unmatched.match-file", { file: title })
 			}
 			videos={videos.map((x) => ({ id: x.id, episodes: x.guess.episodes }))}
+			disabled={isFetching}
 			allowLibrary
 		/>
 	);
@@ -47,6 +48,7 @@ export const MatchPage = () => {
 					icon={Search}
 					title={t("misc.loading")}
 					videos={[{ id, episodes: [] }]}
+					disabled
 					allowLibrary
 				/>
 			)}

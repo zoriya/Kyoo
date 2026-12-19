@@ -6,6 +6,7 @@ import {
 	createVideo,
 	deleteVideo,
 	getGuesses,
+	getUnmatched,
 	linkVideos,
 } from "tests/helpers";
 import { expectStatus } from "tests/utils";
@@ -169,6 +170,27 @@ describe("Video get/deletion", () => {
 		expect(body.unmatched).toContain("/video/mia s1e13 unknown test.mkv");
 		expect(body.unmatched).toContain("/video/mia-unlinked.mkv");
 		expect(body.unmatched).toContain("/video/bubble-unlinked.mkv");
+	});
+
+	it("Paginate unmatched search", async () => {
+		let [resp, body] = await getUnmatched({ query: "mia", limit: 1 });
+		expectStatus(resp, body).toBe(200);
+		expect(body.items).toBeArrayOfSize(1);
+		expect(body.next).not.toBeNull();
+		const first = body.items[0].path;
+
+		[resp, body] = await getUnmatched({
+			query: "mia",
+			limit: 1,
+			after: new URL(body.next).searchParams.get("after")!,
+		});
+		expectStatus(resp, body).toBe(200);
+		expect(body.items).toBeArrayOfSize(1);
+		expect(body.items[0].path).not.toBe(first);
+		expect([first, body.items[0].path]).toContain("/video/mia-unlinked.mkv");
+		expect([first, body.items[0].path]).toContain(
+			"/video/mia s1e13 unknown test.mkv",
+		);
 	});
 
 	it("Mismatch title guess", async () => {
