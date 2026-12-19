@@ -16,41 +16,62 @@
 	<body>
 		<cast-media-player id="player"></cast-media-player>
 
-		<div id="overlay" class="overlay">
-			<div id="splash" class="splash">
-				<img class="splash-logo" src="/icon-long.svg" alt="Kyoo" />
-			</div>
+		<div id="splash" class="splash">
+			<img class="splash-logo" src="/icon-long.svg" alt="Kyoo" />
+		</div>
 
-			<div id="top-bar" class="top-bar">
-				<img class="top-logo" src="/icon.svg" alt="Kyoo" />
-				<span id="top-title" class="top-title"></span>
+		<div id="controls" class="controls">
+			<div class="scrim-top"></div>
+			<div class="scrim-bottom"></div>
+			<div class="clock">
+				<div class="clock-time"></div>
+				<div class="clock-ends"></div>
 			</div>
-
-			<div id="paused" class="paused" hidden>
-				<div class="pause-icon"><span></span><span></span></div>
-			</div>
-
-			<div id="error" class="error" hidden>
-				<img class="error-logo" src="/icon.svg" alt="Kyoo" />
-				<div id="error-title" class="error-title">Playback error</div>
-				<div id="error-message" class="error-message"></div>
-				<pre id="error-detail" class="error-detail" hidden></pre>
-			</div>
-
-			<div id="bottom-bar" class="bottom-bar">
-				<img id="poster" class="poster" alt="" hidden />
-				<div class="bottom-info">
-					<div id="title" class="title"></div>
-					<div class="progress-row">
-						<span id="time-current" class="time">00:00</span>
-						<div class="progress-track">
-							<div id="progress-buffer" class="progress-buffer"></div>
-							<div id="progress-fill" class="progress-fill"></div>
-						</div>
-						<span id="time-total" class="time">00:00</span>
+			<div class="bottom">
+				<div class="player-title">
+					<img class="logo" alt="" hidden />
+					<div class="show-name"></div>
+					<div class="entry">
+						<div class="entry-number"></div>
+						<div class="entry-name"></div>
 					</div>
 				</div>
+				<div class="progress-row">
+					<span id="time-current" class="time">00:00</span>
+					<div id="segments" class="segments"></div>
+					<span id="time-left" class="time time-left"></span>
+				</div>
 			</div>
+		</div>
+
+		<div id="idle" class="idle">
+			<div class="clock">
+				<div class="clock-time"></div>
+				<div class="clock-ends"></div>
+			</div>
+			<div class="idle-info">
+				<div class="idle-paused">Paused</div>
+				<img class="logo idle-logo" alt="" hidden />
+				<div class="show-name idle-name"></div>
+				<div id="idle-entry" class="idle-entry"></div>
+				<div id="idle-description" class="idle-description"></div>
+				<div class="idle-progress">
+					<span id="idle-current" class="time"></span>
+					<div class="idle-track"><div id="idle-fill" class="idle-fill"></div></div>
+					<span id="idle-left" class="time"></span>
+				</div>
+			</div>
+		</div>
+
+		<div id="osd" class="osd">
+			<div id="osd-icon" class="osd-icon"></div>
+		</div>
+
+		<div id="error" class="error" hidden>
+			<img class="error-logo" src="/icon.svg" alt="Kyoo" />
+			<div id="error-title" class="error-title">Playback error</div>
+			<div id="error-message" class="error-message"></div>
+			<pre id="error-detail" class="error-detail" hidden></pre>
 		</div>
 
 		<div id="loading" class="loading">

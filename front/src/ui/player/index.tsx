@@ -85,7 +85,7 @@ export const Player = () => {
 						{ prefix: `/api/videos/${slug}`, verb: "GET" },
 						{ url: "/api/ws", verb: "GET" },
 						{ prefix: `/video/${base64UrlPath(data.path)}`, verb: "GET" },
-						...[images?.poster?.id, images?.thumbnail?.id]
+						...[images?.poster?.id, images?.thumbnail?.id, images?.logo?.id]
 							.filter((id) => !!id)
 							.map((id) => ({ url: `/api/images/${id}`, verb: "GET" })),
 					],
@@ -194,7 +194,7 @@ export const Player = () => {
 				title: title ?? data.path,
 				artist: data.show?.name ?? undefined,
 				imageLink:
-					local.extras?.poster ??
+					local.extras?.thumbnail ??
 					(images?.thumbnail
 						? withPresign(`${apiUrl}${images.thumbnail.high}`, sign)
 						: undefined),
@@ -219,7 +219,11 @@ export const Player = () => {
 				}),
 			},
 			...(local.file && {
-				castFiles: { ...local.castFiles, ...local.extras?.subtitles },
+				castFiles: {
+					...local.castFiles,
+					...local.extras?.subtitles,
+					...(local.extras?.logo && { logo: local.extras.logo }),
+				},
 			}),
 		};
 	}, [

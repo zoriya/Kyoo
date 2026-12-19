@@ -54,7 +54,9 @@ export type Download = {
 	show: Show | null;
 	// what receivers can't read from the mkv, served while casting it.
 	extras?: {
-		poster: string | null;
+		thumbnail?: string | null;
+		// missing for downloads made before it was kept
+		logo?: string | null;
 		fonts: string[];
 		subtitles: Record<string, string>;
 	};
@@ -292,7 +294,7 @@ export const useDownloadVideo = () => {
 		}
 
 		// cast receivers can't extract subtitles from the mkv & the server might
-		// be unreachable while casting, keep them (and the poster...) next to it.
+		// be unreachable while casting, keep them (and the thumbnail...) next to it.
 		const dir = extrasDir(file.uri);
 		dir.create({ intermediates: true, idempotent: true });
 		const fetchExtra = (path: string, name: string) =>
@@ -307,11 +309,12 @@ export const useDownloadVideo = () => {
 				console.warn(`Could not download ${path}`, e);
 				return null;
 			});
-		const poster = video.show
-			? showImages(video.show, preferOriginal).poster
+		const images = video.show ? showImages(video.show, preferOriginal) : null;
+		const thumbnailFile = images?.thumbnail
+			? await fetchExtra(images.thumbnail.high, "thumbnail.jpg")
 			: null;
-		const posterFile = poster
-			? await fetchExtra(poster.high, "poster.jpg")
+		const logoFile = images?.logo
+			? await fetchExtra(images.logo.medium, "logo.jpg")
 			: null;
 		const fonts = await Promise.all(
 			info.fonts.map((x) => fetchExtra(x, x.split("/").pop()!)),
@@ -340,7 +343,8 @@ export const useDownloadVideo = () => {
 		}
 		update(video.id, {
 			extras: {
-				poster: posterFile?.uri ?? null,
+				thumbnail: thumbnailFile?.uri ?? null,
+				logo: logoFile?.uri ?? null,
 				fonts: fonts.flatMap((x) => (x ? [x.uri] : [])),
 				subtitles: Object.fromEntries(subtitles.filter((x) => !!x)),
 			},
