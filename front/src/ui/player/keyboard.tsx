@@ -165,11 +165,16 @@ export const useKeyboard = () => {
 
 export const useRemoteKeys = ({
 	controlsShown,
+	idle,
+	onIdlePlay,
 	showControls,
 	onHiddenSeek,
 	onHiddenSelect,
 }: {
 	controlsShown: boolean;
+	// the paused overlay is shown: a key only closes it, play resumes without the controls
+	idle: boolean;
+	onIdlePlay: () => void;
 	showControls: () => void;
 	// left/right while hidden: the seekbar comes up in seek mode and handles the arrow
 	onHiddenSeek?: (arrow: { direction: number; held: boolean }) => void;
@@ -180,6 +185,13 @@ export const useRemoteKeys = ({
 
 	useTVEventHandler(
 		useEffectEvent((event: TVEvent) => {
+			if (idle) {
+				if (event.eventKeyAction === 0) return;
+				if (["select", "play", "playPause"].includes(event.eventType))
+					onIdlePlay();
+				else showControls();
+				return;
+			}
 			// rn can send both the press (0) and the release (1), only act once
 			if (event.eventKeyAction === 0) {
 				// a hold of left/right is only sent as a long press

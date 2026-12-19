@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { usePlayerState } from "react-native-omni";
+import { z } from "zod/v4";
+import { type QuerySchema, useDLE } from "~/data";
 import type { Chapter } from "~/models";
 import { P, Sprite, SubP } from "~/primitives";
 import { useToken } from "~/providers/account-context";
-import { useQueryState } from "~/utils";
+import { cn, useQueryState } from "~/utils";
 import { toTimerString } from "./controls/progress";
 
 type Thumb = {
@@ -28,25 +30,25 @@ const parseTs = (time: string) => {
 	);
 };
 
+// the vtt is plain text, kept as is: nothing to normalize. a `key` without a
+// `pk` is how data-client allows a string response for a schema
+const Thumbnails: QuerySchema<string> & { key: string } = {
+	key: "Thumbnails",
+	normalize: (input: string) => input,
+	denormalize: (input) => input as string,
+	queryKey: () => undefined,
+	parser: z.string(),
+};
+
 export const useScrubber = (videoSlug: string) => {
-	const { apiUrl, authToken } = useToken();
-	const [thumbs, setThumbs] = useState<{ slug: string; vtt: string }>();
-	const vtt = thumbs?.slug === videoSlug ? thumbs.vtt : undefined;
-	useEffect(() => {
-		const abort = new AbortController();
-		(async () => {
-			const res = await fetch(
-				`${apiUrl}/api/videos/${videoSlug}/thumbnails.vtt`,
-				{
-					headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
-					signal: abort.signal,
-				},
-			).catch(() => null);
-			const text = res?.ok ? await res.text().catch(() => null) : null;
-			if (text) setThumbs({ slug: videoSlug, vtt: text });
-		})();
-		return () => abort.abort();
-	}, [apiUrl, authToken, videoSlug]);
+	const { apiUrl } = useToken();
+	const { data: vtt } = useDLE(
+		{
+			path: ["api", "videos", videoSlug, "thumbnails.vtt"],
+			schema: Thumbnails,
+		},
+		{ returnError: true },
+	);
 
 	const info = useMemo(() => {
 		if (!vtt) return [];
@@ -93,26 +95,37 @@ export const useScrubber = (videoSlug: string) => {
 	} as const;
 };
 
+const ChapterBadge = ({ chapter }: { chapter?: Chapter }) => {
+	const { t } = useTranslation();
+	if (!chapter || chapter.type === "content") return null;
+	return (
+		<P className="rounded-full bg-accent px-2 font-headers text-[10px] font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
+			{t(`settings.playback.chapterSkip.types.${chapter.type}`)}
+		</P>
+	);
+};
+
 export const ScrubberTooltip = ({
 	scrubber: { info, stats },
 	chapters,
 	seconds,
+	progress,
 }: {
 	scrubber: ReturnType<typeof useScrubber>;
 	chapters?: Chapter[];
 	seconds: number;
+	progress: number;
 }) => {
-	const { t } = useTranslation();
-
 	const current =
 		info.findLast((x) => x.from <= seconds * 1000 && seconds * 1000 < x.to) ??
-		info.findLast(() => true);
+		info[info.length - 1];
 	const chapter = chapters?.findLast(
 		(x) => x.startTime <= seconds && seconds < x.endTime,
 	);
+	const delta = seconds - progress;
 
 	return (
-		<View className="justify-center overflow-hidden rounded bg-slate-200">
+		<View className="items-center">
 			{current && (
 				<Sprite
 					src={current.url}
@@ -123,13 +136,97 @@ export const ScrubberTooltip = ({
 					y={current.y}
 					columns={stats!.columns}
 					rows={stats!.rows}
+					className="rounded-lg border border-slate-50/15 shadow-xl shadow-black/60"
 				/>
 			)}
-			<P className="text-center">
-				{toTimerString(seconds)} {chapter?.name && `- ${chapter.name}`}
+			<P className="mt-2 font-headers text-lg font-semibold text-slate-50 tabular-nums [text-shadow:0_1px_8px_rgb(0_0_0/0.7)] dark:text-slate-50">
+				{toTimerString(seconds)}
 			</P>
-			{chapter && chapter.type !== "content" && (
-				<SubP>{t(`player.chapters.${chapter.type}`)}</SubP>
+			<View className="flex-row items-center gap-2">
+				<SubP className="text-slate-300 tabular-nums [text-shadow:0_1px_8px_rgb(0_0_0/0.7)] dark:text-slate-300">
+					{`${delta < 0 ? "−" : "+"}${toTimerString(Math.abs(delta))}`}
+				</SubP>
+				{chapter?.type === "content" && chapter.name ? (
+					<SubP className="text-slate-300 dark:text-slate-300">
+						{chapter.name}
+					</SubP>
+				) : (
+					<ChapterBadge chapter={chapter} />
+				)}
+			</View>
+		</View>
+	);
+};
+
+export const Filmstrip = ({
+	seek,
+	chapters,
+}: {
+	seek: number;
+	chapters?: Chapter[];
+}) => {
+	const progress = usePlayerState("currentTime");
+	const [slug] = useQueryState<string>("slug", undefined!);
+	const { info, stats } = useScrubber(slug);
+	const { width } = useWindowDimensions();
+	const big = width / 4;
+	const small = width * 0.1375;
+	const delta = seek - progress;
+	const chapter = chapters?.findLast(
+		(x) => x.startTime <= seek && seek < x.endTime,
+	);
+
+	return (
+		<View className="items-center gap-4 pb-4">
+			<View className="flex-row items-center gap-3 rounded-full bg-black/75 px-5 py-1.5">
+				<P className="font-headers text-2xl font-semibold text-slate-50 tabular-nums dark:text-slate-50">
+					{toTimerString(seek)}
+				</P>
+				<SubP className="text-slate-300 tabular-nums dark:text-slate-300">
+					{`${delta < 0 ? "−" : "+"}${toTimerString(Math.abs(delta))}`}
+				</SubP>
+				<ChapterBadge chapter={chapter} />
+			</View>
+			{stats && (
+				<View className="flex-row items-center gap-4">
+					{[-3, -2, -1, 0, 1, 2, 3].map((k) => {
+						const at = seek + k * 10;
+						const w = k === 0 ? big : small;
+						if (at < 0 || at > info[info.length - 1].to / 1000)
+							return <View key={k} style={{ width: w }} />;
+						const thumb =
+							info.findLast((x) => x.from <= at * 1000 && at * 1000 < x.to) ??
+							info[info.length - 1];
+						const scale = w / stats.width;
+						return (
+							<View
+								key={k}
+								className={cn(
+									"overflow-hidden rounded-lg bg-slate-800",
+									k === 0 ? "border-3 border-accent" : "opacity-55",
+								)}
+								style={{ width: w, height: stats.height * scale }}
+							>
+								{thumb && (
+									<Sprite
+										src={thumb.url}
+										alt=""
+										width={thumb.width}
+										height={thumb.height}
+										x={thumb.x}
+										y={thumb.y}
+										columns={stats.columns}
+										rows={stats.rows}
+										style={{
+											transform: [{ scale }],
+											transformOrigin: "top left",
+										}}
+									/>
+								)}
+							</View>
+						);
+					})}
+				</View>
 			)}
 		</View>
 	);
@@ -144,7 +241,6 @@ export const BottomScrubber = ({
 }) => {
 	const [slug] = useQueryState<string>("slug", undefined!);
 	const { info, stats } = useScrubber(slug);
-	const { t } = useTranslation();
 
 	const duration = usePlayerState("duration");
 	const [viewportWidth, setViewportWidth] = useState(0);
@@ -175,7 +271,7 @@ export const BottomScrubber = ({
 
 	return (
 		<View
-			className="overflow-hidden"
+			className="overflow-hidden rounded-xl"
 			onLayout={(e) => setViewportWidth(e.nativeEvent.layout.width)}
 		>
 			<View
@@ -186,15 +282,23 @@ export const BottomScrubber = ({
 			>
 				{sprites}
 			</View>
-			<View className="absolute top-0 right-1/2 bottom-0 left-1/2 w-1 bg-slate-200" />
-			<View className="absolute inset-0 items-center">
-				<P className="rounded bg-slate-800 p-1 text-center text-slate-200 dark:text-slate-200">
-					{toTimerString(seek)}
-					{chapter && `\n${chapter.name}`}
-				</P>
-				{chapter && chapter.type !== "content" && (
-					<SubP>{t(`player.chapters.${chapter.type}`)}</SubP>
-				)}
+			<View className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-accent" />
+			<View className="absolute inset-x-0 bottom-2 items-center">
+				<View className="flex-row items-center gap-2 rounded-full bg-black/75 px-3 py-1">
+					<P className="font-headers font-semibold text-slate-50 tabular-nums dark:text-slate-50">
+						{toTimerString(seek)}
+					</P>
+					{chapter?.type === "content" && chapter.name ? (
+						<SubP
+							numberOfLines={1}
+							className="shrink text-slate-300 dark:text-slate-300"
+						>
+							{chapter.name}
+						</SubP>
+					) : (
+						<ChapterBadge chapter={chapter} />
+					)}
+				</View>
 			</View>
 		</View>
 	);

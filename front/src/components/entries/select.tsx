@@ -87,6 +87,7 @@ const VersionCard = ({
 	last,
 	download,
 	onSelect,
+	onPlay,
 }: {
 	video: EntrySelectEntry["videos"][number];
 	selected: boolean;
@@ -94,6 +95,7 @@ const VersionCard = ({
 	last: boolean;
 	download?: boolean;
 	onSelect: () => void;
+	onPlay?: (videoSlug: string) => void;
 }) => {
 	const { t } = useTranslation();
 	const router = useRouter();
@@ -105,7 +107,8 @@ const VersionCard = ({
 			hasTVPreferredFocus={initial}
 			onSelect={
 				selected && !download
-					? () => router.push(`/watch/${video.slug}`)
+					? () =>
+							onPlay ? onPlay(video.slug) : router.push(`/watch/${video.slug}`)
 					: onSelect
 			}
 			className={cn(
@@ -160,9 +163,11 @@ const VersionCard = ({
 const Picker = ({
 	entry,
 	onClose,
+	onPlay,
 }: {
 	entry: EntrySelectEntry;
 	onClose: () => void;
+	onPlay?: (videoSlug: string) => void;
 }) => {
 	const { t } = useTranslation();
 	const [initial] = useState(() => {
@@ -198,6 +203,7 @@ const Picker = ({
 							last={x.id === entry.lastPlayed}
 							download={entry.download}
 							onSelect={() => setSelected(i)}
+							onPlay={onPlay}
 						/>
 					))}
 				</View>
@@ -206,7 +212,7 @@ const Picker = ({
 					href={
 						entry.download && Platform.OS === "web"
 							? `/api/videos/${entry.videos[selected].slug}/direct`
-							: entry.download
+							: entry.download || onPlay
 								? null
 								: `/watch/${entry.videos[selected].slug}`
 					}
@@ -214,7 +220,9 @@ const Picker = ({
 					onPress={
 						entry.download && Platform.OS !== "web"
 							? downloadAction.onPress
-							: undefined
+							: !entry.download && onPlay
+								? () => onPlay(entry.videos[selected].slug)
+								: undefined
 					}
 					icon={entry.download ? Download : PlayArrow}
 					text={
@@ -230,10 +238,13 @@ const Picker = ({
 export const EntrySelect = ({
 	entry,
 	onClose,
+	onPlay,
 }: {
 	entry: EntrySelectEntry | null;
 	onClose: () => void;
+	// play the chosen video in place instead of navigating to its watch page
+	onPlay?: (videoSlug: string) => void;
 }) => {
 	if (!entry) return null;
-	return <Picker entry={entry} onClose={onClose} />;
+	return <Picker entry={entry} onClose={onClose} onPlay={onPlay} />;
 };

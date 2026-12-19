@@ -3,26 +3,18 @@ import { Union } from "@data-client/rest";
 import MenuIcon from "@material-symbols/svg-400/rounded/menu-fill.svg";
 import MoreVert from "@material-symbols/svg-400/rounded/more_vert.svg";
 import { useRouter } from "expo-router";
-import { type ComponentProps, Suspense } from "react";
+import { Suspense } from "react";
 
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { z } from "zod/v4";
-import { EntryLine, entryDisplayNumber } from "~/components/entries";
 import { watchListIcon } from "~/components/items/watchlist-info";
-import {
-	InfiniteFetch,
-	type QueryIdentifier,
-	useInfiniteFetch,
-	useMutation,
-} from "~/data";
+import { type QueryIdentifier, useInfiniteFetch, useMutation } from "~/data";
 import { Entry, Episode, MovieEntry, Season, Special } from "~/models";
 
 import {
-	Container,
 	FocusGroup,
 	H2,
-	HR,
 	IconButton,
 	Menu,
 	P,
@@ -30,7 +22,6 @@ import {
 	tooltip,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
-import { EmptyView } from "~/ui/empty-view";
 import { cn } from "~/utils";
 
 const SeasonItems = ({ serieSlug }: { serieSlug: string }) => {
@@ -165,132 +156,3 @@ export const EntryOrSeason = Object.assign(
 	},
 );
 export type EntryOrSeason = Entry | Season;
-
-export const EntryList = ({
-	slug,
-	season,
-	currentEntrySlug,
-	onSelectVideos,
-	onPlay,
-	search,
-	withContainer,
-	stickyHeaderConfig,
-	...props
-}: {
-	slug: string;
-	season: string | number;
-	currentEntrySlug?: string;
-	// play the entry's video in place of navigating to its watch page
-	onPlay?: (videoSlug: string) => void;
-	onSelectVideos?: (entry: {
-		displayNumber: string;
-		name: string | null;
-		videos: NonNullable<Entry["videos"]>;
-		download?: boolean;
-	}) => void;
-	search?: string;
-	withContainer?: boolean;
-} & Partial<ComponentProps<typeof InfiniteFetch<EntryOrSeason>>>) => {
-	const { t } = useTranslation();
-	const C = withContainer ? Container : View;
-
-	return (
-		<InfiniteFetch
-			query={EntryList.query(slug, season, search)}
-			layout={EntryLine.layout}
-			snapToAlignment="item"
-			drawDistance={1000}
-			Empty={<EmptyView message={t("show.episode-none")} />}
-			Divider={() => (
-				<C>
-					<HR />
-				</C>
-			)}
-			getItemType={(item, idx) =>
-				item ? item.kind : idx === 0 ? "season" : "episode"
-			}
-			getStickyIndices={(items) =>
-				items
-					.map((x, i) => (x.kind === "season" ? i : null))
-					.filter((x) => x !== null)
-			}
-			placeholderCount={5}
-			Render={({ item }) => (
-				<C>
-					{item.kind === "season" ? (
-						<SeasonHeader
-							serieSlug={slug}
-							name={item.name}
-							seasonNumber={item.seasonNumber}
-						/>
-					) : (
-						<EntryLine
-							{...item}
-							href={item.href}
-							videos={item.videos}
-							className={
-								item.slug === currentEntrySlug
-									? "rounded-md bg-selected"
-									: undefined
-							}
-							hasTVPreferredFocus={item.slug === currentEntrySlug}
-							// Don't display "Go to serie"
-							serieSlug={null}
-							displayNumber={entryDisplayNumber(item)}
-							watchedPercent={item.progress?.percent ?? 0}
-							onPress={
-								onPlay && item.videos?.length
-									? (e) => {
-											e.preventDefault();
-											onPlay((item.videos ?? [])[0].slug);
-										}
-									: undefined
-							}
-							onSelectVideos={
-								onSelectVideos &&
-								((download) =>
-									onSelectVideos({
-										displayNumber: entryDisplayNumber(item),
-										name: item.name,
-										videos: item.videos!,
-										download,
-									}))
-							}
-						/>
-					)}
-				</C>
-			)}
-			Loader={({ index }) => (
-				<C>{index === 0 ? <SeasonHeader.Loader /> : <EntryLine.Loader />}</C>
-			)}
-			stickyHeaderConfig={{
-				...stickyHeaderConfig,
-				backdropComponent: () => (
-					// hr bottom margin is m-4 and layout gap is 2 but it's only applied on the web and idk why
-					<View className="absolute inset-0 mb-4 bg-card web:mb-6" />
-				),
-			}}
-			{...props}
-		/>
-	);
-};
-
-EntryList.query = (
-	slug: string,
-	season: string | number,
-	query: string | undefined,
-): QueryIdentifier<EntryOrSeason> => ({
-	schema: EntryOrSeason,
-	path: ["api", "series", slug, "entries"],
-	params: {
-		query,
-		filter: [
-			season && `seasonNumber ge ${season}`,
-			"(kind eq episode or isAvailable eq true or content eq story)",
-		]
-			.filter((x) => x)
-			.join(" and "),
-		includeSeasons: true,
-	},
-	infinite: true,
-});

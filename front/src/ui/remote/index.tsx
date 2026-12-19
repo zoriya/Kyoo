@@ -25,7 +25,7 @@ import { Info } from "~/ui/info";
 import { CastButton, PlayButton } from "~/ui/player/controls/misc";
 import { ProgressBar, toTimerString } from "~/ui/player/controls/progress";
 import { SkipChapterButton } from "~/ui/player/controls/skip-chapter";
-import { AudioMenu, SubtitleMenu } from "~/ui/player/controls/tracks-menu";
+import { TracksMenu } from "~/ui/player/controls/tracks-menu";
 import { cn, useQueryState } from "~/utils";
 
 export const Remote = ({
@@ -188,11 +188,7 @@ export const Remote = ({
 
 			<View className="flex-row items-center justify-center pb-2">
 				<Suspense fallback={null}>
-					<SubtitleMenu
-						className="mx-2 p-3"
-						iconClassName="h-6 w-6 fill-slate-200 dark:fill-slate-200"
-					/>
-					<AudioMenu
+					<TracksMenu
 						className="mx-2 p-3"
 						iconClassName="h-6 w-6 fill-slate-200 dark:fill-slate-200"
 					/>

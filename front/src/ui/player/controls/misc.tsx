@@ -114,10 +114,17 @@ export const VolumeSlider = ({
 	const player = usePlayer();
 	const volume = usePlayerState("volume");
 	const muted = usePlayerState("muted");
+	const [hover, setHover] = useState(false);
+	const [focus, setFocus] = useState(false);
 
 	return (
 		<View
-			className={cn("flex-row items-center pr-2 max-sm:hidden", className)}
+			onPointerEnter={() => setHover(true)}
+			onPointerLeave={() => setHover(false)}
+			// the focus of the children bubbles up
+			onFocus={() => setFocus(true)}
+			onBlur={() => setFocus(false)}
+			className={cn("flex-row items-center max-sm:hidden", className)}
 			{...props}
 		>
 			<IconButton
@@ -136,14 +143,21 @@ export const VolumeSlider = ({
 				iconClassName={iconClassName}
 				{...tooltip(t("player.mute"), true)}
 			/>
-			<Slider
-				progress={volume * 100}
-				setProgress={(vol) => {
-					setPlayerVolume(player, vol / 100);
-				}}
-				className="h-1 w-24"
-				{...tooltip(t("player.volume"), true)}
-			/>
+			<View
+				className={cn(
+					"overflow-hidden transition-[width] duration-150",
+					hover || focus ? "w-26" : "w-0",
+				)}
+			>
+				<Slider
+					progress={volume * 100}
+					setProgress={(vol) => {
+						setPlayerVolume(player, vol / 100);
+					}}
+					className="mx-2.5 w-20"
+					{...tooltip(t("player.volume"), true)}
+				/>
+			</View>
 		</View>
 	);
 };

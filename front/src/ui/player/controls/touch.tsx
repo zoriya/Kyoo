@@ -1,9 +1,11 @@
 import FastForward from "@material-symbols/svg-400/rounded/fast_forward-fill.svg";
 import FastRewind from "@material-symbols/svg-400/rounded/fast_rewind-fill.svg";
 import {
+	type ReactNode,
 	useCallback,
 	useEffect,
 	useEffectEvent,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
@@ -14,10 +16,12 @@ import {
 	Platform,
 	Pressable,
 	type PressableProps,
+	StyleSheet,
 	View,
 	type ViewProps,
 } from "react-native";
 import { usePlayer, usePlayerState } from "react-native-omni";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Icon, isTouchDevice, P } from "~/primitives";
 import { cn } from "~/utils";
 import { useRemoteKeys } from "../keyboard";
@@ -32,7 +36,7 @@ export const TouchControls = ({
 	...props
 }: {
 	forceShow?: boolean;
-	onVisibilityChange?: (isVisible: boolean) => void;
+	onVisibilityChange?: (isVisible: boolean, idle: boolean) => void;
 	onHiddenSeek?: (arrow: { direction: number; held: boolean }) => void;
 	onHiddenSelect?: () => boolean;
 } & ViewProps) => {
@@ -42,20 +46,34 @@ export const TouchControls = ({
 
 	const [_show, setShow] = useState(false);
 	const hideTimeout = useRef<NodeJS.Timeout | number | null>(null);
-	const shouldShow = forceShow || _show || !playing;
-
+	// tv hides them while paused too, a little later: an overlay takes their place
+	const shouldShow = forceShow || _show || (!playing && !Platform.isTV);
+	// the player takes a moment to report it's playing again, the overlay leaves
+	// as soon as play is pressed
+	const [resuming, setResuming] = useState(false);
+	const idle = Platform.isTV && !shouldShow && !playing && !resuming;
 	useEffect(() => {
-		onVisibilityChange?.(shouldShow);
-	}, [onVisibilityChange, shouldShow]);
+		if (playing) setResuming(false);
+	}, [playing]);
 
-	const show = useCallback((val: boolean = true) => {
-		setShow(val);
-		if (hideTimeout.current) clearTimeout(hideTimeout.current);
-		hideTimeout.current = setTimeout(() => {
-			hideTimeout.current = null;
-			setShow(false);
-		}, 2500);
-	}, []);
+	useLayoutEffect(() => {
+		onVisibilityChange?.(shouldShow, idle);
+	}, [onVisibilityChange, shouldShow, idle]);
+
+	const show = useCallback(
+		(val: boolean = true) => {
+			setShow(val);
+			if (hideTimeout.current) clearTimeout(hideTimeout.current);
+			hideTimeout.current = setTimeout(
+				() => {
+					hideTimeout.current = null;
+					setShow(false);
+				},
+				player.isPlaying ? 2500 : 8000,
+			);
+		},
+		[player],
+	);
 
 	// whatever forced the controls open (a menu, a seek) is over: give back the usual
 	// grace period instead of hiding right away.
@@ -66,18 +84,25 @@ export const TouchControls = ({
 	}, [forceShow, show]);
 
 	useEffect(() => {
-		if (playing) show();
+		// tv only shows them on a key press, pausing starts the timer of the
+		// paused overlay. resuming from it keeps them hidden
+		if (Platform.isTV ? !playing : playing) show();
 	}, [playing, show]);
 
 	useRemoteKeys({
 		controlsShown: shouldShow,
+		idle,
+		onIdlePlay: () => {
+			setResuming(true);
+			player.play();
+		},
 		showControls: show,
 		onHiddenSeek,
 		onHiddenSelect,
 	});
 
 	const onBack = useEffectEvent(() => {
-		if (forceShow || !_show || !playing) return false;
+		if (forceShow || !_show) return false;
 		show(false);
 		return true;
 	});
@@ -172,7 +197,7 @@ export const TouchControls = ({
 						seeked < 0 ? "left-0" : "right-0",
 					)}
 				>
-					<View className="items-center rounded-full bg-slate-900/40 p-4">
+					<View className="items-center rounded-full bg-black/40 p-4">
 						<Icon
 							icon={seeked < 0 ? FastRewind : FastForward}
 							className="fill-slate-200 dark:fill-slate-200"
@@ -183,8 +208,30 @@ export const TouchControls = ({
 					</View>
 				</View>
 			)}
-			{shouldShow && children}
+			<Fade visible={shouldShow}>{children}</Fade>
 		</View>
+	);
+};
+
+// fade in quick and out slowly: popping the overlay in a single frame on a
+// dark scene makes tvs with dynamic backlight flash
+const Fade = ({
+	visible,
+	children,
+}: {
+	visible: boolean;
+	children?: ReactNode;
+}) => {
+	if (!visible) return null;
+	return (
+		<Animated.View
+			entering={FadeIn.duration(220)}
+			exiting={FadeOut.duration(450)}
+			pointerEvents="box-none"
+			style={StyleSheet.absoluteFill}
+		>
+			{children}
+		</Animated.View>
 	);
 };
 

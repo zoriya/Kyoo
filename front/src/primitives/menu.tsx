@@ -372,6 +372,7 @@ const MenuItem = ({
 	icon,
 	disabled,
 	closeOnSelect = true,
+	preferFocus,
 	...props
 }: {
 	label: string;
@@ -379,6 +380,9 @@ const MenuItem = ({
 	left?: ReactElement;
 	disabled?: boolean;
 	closeOnSelect?: boolean;
+	// tv: the item focused when the menu opens, the selected one by default.
+	// only one item of a menu can have it, two fight for the focus.
+	preferFocus?: boolean;
 	icon?: ComponentType<SvgProps>;
 } & (
 	| { onSelect: () => void; href?: undefined; download?: undefined }
@@ -405,7 +409,7 @@ const MenuItem = ({
 				if (href) router.push(href);
 			}}
 			disabled={disabled}
-			hasTVPreferredFocus={selected}
+			hasTVPreferredFocus={preferFocus ?? selected}
 			scrollSnapAlign="center"
 			// same highlight as the web menu, where radix sets the attribute itself
 			className={cn(

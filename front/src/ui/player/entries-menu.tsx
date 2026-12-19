@@ -1,35 +1,39 @@
+import { useState } from "react";
+import type { Entry, Serie } from "~/models";
 import { SideMenu } from "~/primitives";
-import { EntryList } from "~/ui/details/season";
-import { useQueryState } from "~/utils";
+import { SerieEntries } from "~/ui/details/serie";
 
 export const EntriesMenu = ({
 	isOpen,
+	onOpen: _,
 	onClose,
-	showSlug,
-	season,
-	currentEntrySlug,
-	setStart,
+	serie,
+	current,
+	onPlay,
 }: {
 	isOpen: boolean;
+	onOpen: () => void;
 	onClose: () => void;
-	showSlug: string;
-	season: string | number;
-	currentEntrySlug?: string;
-	setStart: (start: string | undefined) => void;
+	serie: Serie;
+	current?: Entry;
+	onPlay: (videoSlug: string) => void;
 }) => {
-	const [, setSlug] = useQueryState<string>("slug", undefined!);
+	const [season, setSeason] = useState(current?.seasonNumber ?? 1);
 
 	return (
-		<SideMenu isOpen={isOpen} onClose={onClose} containerClassName="bg-card">
-			<EntryList
-				slug={showSlug}
+		<SideMenu
+			isOpen={isOpen}
+			onClose={onClose}
+			containerClassName="max-w-2xl bg-background"
+		>
+			<SerieEntries
+				slug={serie.slug}
+				name={serie.name}
+				current={current?.id}
 				season={season}
-				currentEntrySlug={currentEntrySlug}
-				onPlay={(slug) => {
-					setStart(undefined);
-					setSlug(slug);
-					onClose();
-				}}
+				setSeason={setSeason}
+				search=""
+				onPlay={onPlay}
 			/>
 		</SideMenu>
 	);

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { cn } from "~/utils";
 import { FocusGroup, type TVEvent, useTVEventHandler } from "./focus";
+import { P } from "./text";
 
 export const Slider = ({
 	progress,
@@ -16,7 +17,7 @@ export const Slider = ({
 	max = 100,
 	step,
 	seekOnFocus,
-	markers,
+	segments,
 	setProgress,
 	startSeek,
 	endSeek,
@@ -32,7 +33,7 @@ export const Slider = ({
 	// steps (-1 or 1) to seek by once the slider gets the focus, continuously if held
 	seekOnFocus?: { direction: number; held: boolean };
 	subtleProgress?: number;
-	markers?: number[];
+	segments?: { start: number; end: number; label?: string }[];
 	setProgress: (progress: number) => void;
 	startSeek?: () => void;
 	endSeek?: () => void;
@@ -55,6 +56,7 @@ export const Slider = ({
 	const [isHover, setHover] = useState(false);
 	const [isFocus, setFocus] = useState(false);
 	const smallBar = !(isSeeking || isHover || isFocus);
+	const parts = segments?.length ? segments : [{ start: 0, end: max }];
 
 	const change = (event: GestureResponderEvent) => {
 		event.preventDefault();
@@ -223,36 +225,66 @@ export const Slider = ({
 				{...props}
 			>
 				<View
-					className={cn(
-						"h-2 w-full overflow-hidden rounded bg-slate-400",
-						smallBar && "scale-y-50",
-					)}
+					pointerEvents="none"
+					className="h-2 w-full flex-row gap-1 tv:h-2.5"
 				>
-					{subtleProgress !== undefined && (
-						<View
-							className={cn("absolute left-0 h-full bg-slate-300")}
-							style={{ width: `${(subtleProgress / max) * 100}%` }}
-						/>
-					)}
-					<View
-						className="absolute left-0 h-full bg-accent"
-						style={{ width: `${(progress / max) * 100}%` }}
-					/>
-					{markers?.map((x) => (
-						<View
-							key={x}
-							className="absolute h-full w-1 bg-accent"
-							style={{ left: `${Math.min(100, (x / max) * 100)}%` }}
-						/>
-					))}
+					{parts.map((part, i) => {
+						const len = Math.max(part.end - part.start, Number.EPSILON);
+						const done =
+							`${Math.max(0, Math.min((progress - part.start) / len, 1)) * 100}%` as const;
+						const buffered =
+							`${Math.max(0, Math.min(((subtleProgress ?? 0) - part.start) / len, 1)) * 100}%` as const;
+						const here =
+							progress >= part.start &&
+							(progress < part.end || i === parts.length - 1);
+						return (
+							<View
+								key={part.start}
+								className="h-full justify-center"
+								style={{ flexGrow: len, flexBasis: 0 }}
+							>
+								{part.label && (
+									<P
+										className={cn(
+											"absolute bottom-full left-0 mb-2 w-40 font-headers text-[10px] font-semibold tracking-widest uppercase",
+											"text-slate-400 transition-opacity dark:text-slate-400",
+											smallBar && "opacity-0",
+										)}
+									>
+										{part.label}
+									</P>
+								)}
+								<View
+									className={cn(
+										"w-full overflow-hidden rounded-full bg-slate-50/25",
+										smallBar ? "h-1 tv:h-1.5" : "h-2 tv:h-2.5",
+									)}
+								>
+									{subtleProgress !== undefined && (
+										<View
+											className="absolute left-0 h-full bg-slate-50/25"
+											style={{ width: buffered }}
+										/>
+									)}
+									<View
+										className="absolute left-0 h-full bg-accent"
+										style={{ width: done }}
+									/>
+								</View>
+								{here && (
+									<View
+										className={cn(
+											"absolute top-1/2 -mt-2 -ml-2 h-4 w-4 rounded-full border-3 border-accent bg-slate-50",
+											"tv:-mt-2.5 tv:-ml-2.5 tv:h-5 tv:w-5",
+											smallBar && "opacity-0",
+										)}
+										style={{ left: done }}
+									/>
+								)}
+							</View>
+						);
+					})}
 				</View>
-				<View
-					className={cn(
-						"absolute my-1 ml-[-6px] h-3 w-3 rounded-full bg-accent",
-						smallBar && "opacity-0",
-					)}
-					style={{ left: `${(progress / max) * 100}%` }}
-				/>
 			</View>
 		</FocusGroup>
 	);
