@@ -1,32 +1,11 @@
-import { decode } from "blurhash";
+import PauseIcon from "@material-symbols/svg-400/rounded/pause-fill.svg?raw";
+import PlayIcon from "@material-symbols/svg-400/rounded/play_arrow-fill.svg?raw";
 import { castMediaPlayerShadow, getVideoElement } from "./cast";
 
 const { EventType, DetailedErrorCode } = cast.framework.events;
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T =>
 	document.getElementById(id) as T;
-
-const blurhashToDataUrl = (
-	hash: string | null,
-	width = 32,
-	height = 48,
-): string | null => {
-	if (!hash) return null;
-	try {
-		const pixels = decode(hash, width, height);
-		const canvas = document.createElement("canvas");
-		canvas.width = width;
-		canvas.height = height;
-		const ctx = canvas.getContext("2d");
-		if (!ctx) return null;
-		const imageData = ctx.createImageData(width, height);
-		imageData.data.set(pixels);
-		ctx.putImageData(imageData, 0, 0);
-		return canvas.toDataURL();
-	} catch {
-		return null;
-	}
-};
 
 const formatTime = (seconds?: number, reference = seconds): string => {
 	if (seconds === undefined || !Number.isFinite(seconds)) return "??:??";
@@ -107,27 +86,74 @@ const errorDetail = (e: framework.events.ErrorEvent): string => {
 	return parts.join("\n");
 };
 
+// paused that long, the controls make room for what's playing
+const IDLE_DELAY = 8_000;
+
+export type Chapter = { startTime: number; endTime: number };
+
 export class ReceiverUi {
 	#el = {
-		overlay: byId("overlay"),
 		splash: byId("splash"),
-		topTitle: byId("top-title"),
+		controls: byId("controls"),
+		idle: byId("idle"),
 		loading: byId("loading"),
-		paused: byId("paused"),
-		poster: byId<HTMLImageElement>("poster"),
-		title: byId("title"),
+		osd: byId("osd-icon"),
+		logos: [
+			...document.querySelectorAll<HTMLImageElement>(".logo"),
+		] as HTMLImageElement[],
+		showNames: [...document.querySelectorAll<HTMLElement>(".show-name")],
+		entryNumber: document.querySelector(".entry-number") as HTMLElement,
+		entryName: document.querySelector(".entry-name") as HTMLElement,
+		idleEntry: byId("idle-entry"),
+		idleDescription: byId("idle-description"),
+		clockTimes: [...document.querySelectorAll<HTMLElement>(".clock-time")],
+		clockEnds: [...document.querySelectorAll<HTMLElement>(".clock-ends")],
 		timeCurrent: byId("time-current"),
-		timeTotal: byId("time-total"),
-		progressFill: byId("progress-fill"),
-		progressBuffer: byId("progress-buffer"),
+		timeLeft: byId("time-left"),
+		segments: byId("segments"),
+		idleCurrent: byId("idle-current"),
+		idleLeft: byId("idle-left"),
+		idleFill: byId("idle-fill"),
 		error: byId("error"),
 		errorTitle: byId("error-title"),
 		errorMessage: byId("error-message"),
 		errorDetail: byId("error-detail"),
 	};
 	#hideTimer: ReturnType<typeof setTimeout> | null = null;
+	#idleTimer: ReturnType<typeof setTimeout> | null = null;
 	#pendingLoad = false;
+	#paused = false;
+	#ignorePause = false;
 	#duration: number | null = null;
+	#chapters: Chapter[] = [];
+	#parts: {
+		start: number;
+		end: number;
+		fill: HTMLElement;
+		buffer: HTMLElement;
+	}[] = [];
+	#timeLeft: number | null = null;
+
+	#showName = "";
+	#entryName = "";
+
+	constructor() {
+		setInterval(() => this.#syncClock(), 15_000);
+		this.#syncClock();
+	}
+
+	#setLogo(logo: string | null): void {
+		for (const img of this.#el.logos) {
+			if (logo) img.src = logo;
+			else img.removeAttribute("src");
+			img.hidden = !logo;
+			img.onerror = logo ? () => this.#setLogo(null) : null;
+		}
+		// the logo says the show's name, and a movie's name is the show's
+		for (const name of this.#el.showNames)
+			name.textContent =
+				!logo && this.#showName !== this.#entryName ? this.#showName : "";
+	}
 
 	dismissSplash(): void {
 		this.#el.splash.classList.add("gone");
@@ -143,59 +169,84 @@ export class ReceiverUi {
 
 	setMetadata({
 		showName,
-		entryName,
+		logo,
 		displayNumber,
-		poster,
-		blurhash,
+		entryName,
+		description,
 	}: {
 		showName: string;
-		entryName: string;
+		logo: string | null;
 		displayNumber: string;
-		poster: string | null;
-		blurhash: string | null;
+		entryName: string;
+		description: string | null;
 	}): void {
-		this.#el.topTitle.textContent = showName;
-		this.#el.title.textContent = [displayNumber, entryName]
-			.filter((x) => x)
-			.join(" - ");
-		if (poster) {
-			const placeholder = blurhashToDataUrl(blurhash);
-			this.#el.poster.style.backgroundImage = placeholder
-				? `url(${placeholder})`
+		this.#showName = showName;
+		this.#entryName = entryName;
+		this.#setLogo(logo);
+		this.#el.entryNumber.textContent = displayNumber;
+		this.#el.entryName.textContent = entryName;
+		this.#el.idleEntry.textContent =
+			entryName && entryName !== showName
+				? [displayNumber, entryName].filter((x) => x).join(" · ")
 				: "";
-			this.#el.poster.src = poster;
-			this.#el.poster.hidden = false;
-		} else {
-			this.#el.poster.hidden = true;
-			this.#el.poster.removeAttribute("src");
-			this.#el.poster.style.backgroundImage = "";
-		}
+		this.#el.idleDescription.textContent = description ?? "";
 	}
 
 	setDuration(duration: number | null): void {
 		this.#duration = duration;
+		this.#buildSegments();
+	}
+
+	setChapters(chapters: Chapter[]): void {
+		this.#chapters = chapters;
+		this.#buildSegments();
 	}
 
 	clearMetadata(): void {
 		this.#pendingLoad = true;
 		this.#duration = null;
-		this.#el.topTitle.textContent = "";
-		this.#el.title.textContent = "";
-		this.#el.poster.hidden = true;
-		this.#el.poster.removeAttribute("src");
-		this.#el.poster.style.backgroundImage = "";
-		this.#el.progressFill.style.width = "0%";
-		this.#el.progressBuffer.style.width = "0%";
+		this.#timeLeft = null;
+		this.#chapters = [];
+		this.setMetadata({
+			showName: "",
+			logo: null,
+			displayNumber: "",
+			entryName: "",
+			description: null,
+		});
+		this.#buildSegments();
 		this.#el.timeCurrent.textContent = "00:00";
-		this.#el.timeTotal.textContent = "??:??";
+		this.#el.timeLeft.textContent = "";
+		this.#el.idleCurrent.textContent = "";
+		this.#el.idleLeft.textContent = "";
+		this.#el.idleFill.style.width = "0%";
 	}
 
 	setLoading(isLoading: boolean): void {
 		this.#el.loading.style.display = isLoading ? "flex" : "none";
 	}
 
+	// the receiver's own pauses (to load subtitles) shouldn't look like the user's
+	ignoreNextPause(): void {
+		this.#ignorePause = true;
+	}
+
 	setPaused(isPaused: boolean): void {
-		this.#el.paused.hidden = !isPaused;
+		if (this.#paused === isPaused) return;
+		this.#paused = isPaused;
+		if (this.#idleTimer) clearTimeout(this.#idleTimer);
+		this.#idleTimer = null;
+		if (!isPaused) {
+			this.#el.idle.classList.remove("shown");
+			return;
+		}
+		this.#flash(PauseIcon);
+		this.show();
+		this.#idleTimer = setTimeout(() => {
+			// the same frame: the overlay comes in while the controls go out
+			this.#el.controls.classList.remove("shown");
+			this.#el.idle.classList.add("shown");
+		}, IDLE_DELAY);
 	}
 
 	showError(message: string, detail = "", title = "Playback error"): void {
@@ -214,8 +265,8 @@ export class ReceiverUi {
 	bindTo(player: framework.PlayerManager): void {
 		player.addEventListener(EventType.PLAYER_LOAD_COMPLETE, () => {
 			this.#pendingLoad = false;
+			this.#paused = false;
 			this.setLoading(false);
-			this.setPaused(false);
 			this.clearError();
 			this.#syncProgress(player);
 			this.show();
@@ -227,55 +278,138 @@ export class ReceiverUi {
 			this.setLoading(e.isBuffering === true);
 		});
 		player.addEventListener(EventType.PLAYING, () => {
-			// the overlay is only up to show the pause, drop it as soon as it is gone
-			const wasPaused = !this.#el.paused.hidden;
+			this.#ignorePause = false;
+			const wasPaused = this.#paused;
+			const wasIdle = this.#el.idle.classList.contains("shown");
 			this.setLoading(false);
 			this.setPaused(false);
 			this.clearError();
-			this.hideSoon(wasPaused ? 300 : undefined);
+			if (wasPaused) this.#flash(PlayIcon);
+			// the controls were only up for the pause: resuming drops them
+			if (wasIdle) this.#el.controls.classList.remove("shown");
+			else this.hideSoon(wasPaused ? 300 : undefined);
 		});
-		// the receiver shows the indicator itself: it knows the pauses it asked
-		// for from the ones a sender did
-		player.addEventListener(EventType.PAUSE, () => this.show());
+		player.addEventListener(EventType.PAUSE, () => {
+			if (this.#ignorePause) {
+				this.#ignorePause = false;
+				return;
+			}
+			this.setPaused(true);
+		});
 		player.addEventListener(EventType.ERROR, (e) => {
 			if (e.detailedErrorCode === DetailedErrorCode.LOAD_INTERRUPTED) return;
 			this.showError(describeError(e), errorDetail(e));
 		});
 	}
 
+	#flash(icon: string): void {
+		const osd = this.#el.osd;
+		osd.innerHTML = icon;
+		osd.animate(
+			[
+				{ opacity: 0, transform: "scale(0.85)" },
+				{ opacity: 1, transform: "scale(1)", offset: 0.2 },
+				{ opacity: 0, transform: "scale(1.08)" },
+			],
+			{ duration: 700, easing: "ease-out" },
+		);
+	}
+
+	#buildSegments(): void {
+		const duration = this.#duration;
+		this.#el.segments.textContent = "";
+		this.#parts = [];
+		if (!duration) return;
+		// one part per chapter, with the holes between them filled
+		const ranges: { start: number; end: number }[] = [];
+		let at = 0;
+		for (const chapter of [...this.#chapters].sort(
+			(a, b) => a.startTime - b.startTime,
+		)) {
+			const start = Math.max(chapter.startTime, at);
+			const end = Math.min(chapter.endTime, duration);
+			if (end <= start) continue;
+			if (start > at) ranges.push({ start: at, end: start });
+			ranges.push({ start, end });
+			at = end;
+		}
+		if (at < duration) ranges.push({ start: at, end: duration });
+		for (const { start, end } of ranges) {
+			const segment = document.createElement("div");
+			segment.className = "segment";
+			segment.style.flexGrow = `${end - start}`;
+			const buffer = document.createElement("div");
+			buffer.className = "segment-buffer";
+			const fill = document.createElement("div");
+			fill.className = "segment-fill";
+			segment.append(buffer, fill);
+			this.#el.segments.append(segment);
+			this.#parts.push({ start, end, fill, buffer });
+		}
+	}
+
 	#syncProgress(player: framework.PlayerManager): void {
 		if (this.#pendingLoad) return;
 		const video = getVideoElement();
-		let buffered = Number.NaN;
+		let buffered = 0;
 		try {
 			if (video?.buffered.length)
 				buffered = video.buffered.end(video.buffered.length - 1);
 		} catch {
-			// buffered stays NaN
+			// nothing buffered
 		}
 		const currentTime = player.getCurrentTimeSec();
-		const dur = this.#duration ?? player.getDurationSec();
-		const percent = dur ? Math.min(100, (currentTime / dur) * 100) : 0;
-		this.#el.progressFill.style.width = `${percent}%`;
-		if (Number.isFinite(buffered) && dur) {
-			this.#el.progressBuffer.style.width = `${Math.min(100, (buffered / dur) * 100)}%`;
+		const dur = this.#duration ?? (player.getDurationSec() || null);
+		if (dur && !this.#parts.length) {
+			this.#duration = dur;
+			this.#buildSegments();
 		}
-		this.#el.timeCurrent.textContent = formatTime(
-			currentTime,
-			dur || undefined,
-		);
-		this.#el.timeTotal.textContent = formatTime(dur || undefined);
+		const pct = (value: number, start: number, end: number) =>
+			`${Math.max(0, Math.min((value - start) / Math.max(end - start, 1e-6), 1)) * 100}%`;
+		for (const part of this.#parts) {
+			part.fill.style.width = pct(currentTime, part.start, part.end);
+			part.buffer.style.width = pct(buffered, part.start, part.end);
+		}
+		const current = formatTime(currentTime, dur ?? undefined);
+		const left = dur
+			? `−${formatTime(Math.max(0, dur - currentTime), dur)}`
+			: "";
+		this.#el.timeCurrent.textContent = current;
+		this.#el.timeLeft.textContent = left;
+		this.#el.idleCurrent.textContent = current;
+		this.#el.idleLeft.textContent = left;
+		this.#el.idleFill.style.width = dur ? pct(currentTime, 0, dur) : "0%";
+		this.#timeLeft = dur
+			? (dur - currentTime) / (player.getPlaybackRate() || 1)
+			: null;
+		this.#syncClock();
+	}
+
+	#syncClock(): void {
+		const format = (date: Date) =>
+			date.toLocaleTimeString(undefined, {
+				hour: "2-digit",
+				minute: "2-digit",
+			});
+		const now = new Date();
+		const left = this.#pendingLoad ? null : this.#timeLeft;
+		for (const el of this.#el.clockTimes) el.textContent = format(now);
+		for (const el of this.#el.clockEnds)
+			el.textContent =
+				left !== null
+					? `Ends at ${format(new Date(now.getTime() + left * 1000))}`
+					: "";
 	}
 
 	show(): void {
-		this.#el.overlay.style.opacity = "1";
+		this.#el.controls.classList.add("shown");
 		if (this.#hideTimer) clearTimeout(this.#hideTimer);
 	}
 
 	hideSoon(delay = 5_000): void {
 		if (this.#hideTimer) clearTimeout(this.#hideTimer);
 		this.#hideTimer = setTimeout(() => {
-			this.#el.overlay.style.opacity = "0";
+			this.#el.controls.classList.remove("shown");
 		}, delay);
 	}
 

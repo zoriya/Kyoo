@@ -1,9 +1,10 @@
 :root {
 	--accent: #6b00b8;
 	--background: #1f1f2e;
+	--slate-50: #f8fafc;
 	--slate-200: #e2e8f0;
 	--slate-300: #cbd5e1;
-	--bar: rgba(15, 23, 42, 0.5);
+	--slate-400: #94a3b8;
 }
 
 * {
@@ -19,7 +20,7 @@ body {
 	overflow: hidden;
 	background: #000;
 	color: var(--slate-200);
-	font-family: "Sora", "Poppins", system-ui, sans-serif;
+	font-family: "Poppins", system-ui, sans-serif;
 	user-select: none;
 }
 
@@ -42,7 +43,10 @@ touch-controls {
 	opacity: 0 !important;
 }
 
-.overlay {
+.splash,
+.controls,
+.idle,
+.osd {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -50,16 +54,10 @@ touch-controls {
 	bottom: 0;
 	z-index: 2000002;
 	pointer-events: none;
-	opacity: 1;
-	transition: opacity 0.3s ease;
 }
 
 .splash {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
+	z-index: 2000004;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -76,30 +74,265 @@ touch-controls {
 	filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.6));
 }
 
-.top-bar {
+/* fade in quick and out slowly: popping the overlay in a single frame on a
+ * dark scene makes tvs with dynamic backlight flash */
+.controls {
+	opacity: 0;
+	transition: opacity 0.45s ease;
+}
+.controls.shown {
+	opacity: 1;
+	transition-duration: 0.22s;
+}
+
+/* black only: a tinted or opaque band would lift the blacks of a dark scene */
+.scrim-top {
 	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
+	height: 10rem;
+	background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+}
+.scrim-bottom {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 60%;
+	background: linear-gradient(
+		to top,
+		rgba(0, 0, 0, 0.85),
+		rgba(0, 0, 0, 0.5) 40%,
+		transparent
+	);
+}
+
+.clock {
+	position: absolute;
+	top: 2rem;
+	right: 4rem;
+	text-align: right;
+}
+.clock-time {
+	font-family: "Sora", sans-serif;
+	font-weight: 600;
+	font-size: 1.5rem;
+	color: var(--slate-50);
+	font-variant-numeric: tabular-nums;
+}
+.clock-ends {
+	font-size: 0.875rem;
+	color: var(--slate-400);
+}
+
+.bottom {
+	position: absolute;
+	left: 4rem;
+	right: 4rem;
+	bottom: 2rem;
+}
+
+.player-title {
 	display: flex;
-	align-items: center;
-	gap: 1.5rem;
-	padding: 2rem 3rem;
-	background: linear-gradient(to bottom, var(--bar), transparent);
+	align-items: flex-end;
+	gap: 1.25rem;
+	min-height: 4.5rem;
+	margin-bottom: 1.25rem;
 }
-.top-logo {
-	height: 3rem;
-	width: 3rem;
+.logo {
+	height: 4.5rem;
+	width: 18rem;
+	object-fit: contain;
+	object-position: left bottom;
 }
-.top-title {
+.logo[hidden],
+.show-name:empty,
+.entry-number:empty,
+.entry-name:empty {
+	display: none;
+}
+.show-name {
+	flex-shrink: 0;
+	max-width: 20rem;
+	font-family: "Sora", sans-serif;
 	font-weight: 700;
-	font-size: 2rem;
+	font-size: 1.5rem;
+	color: var(--slate-50);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.entry {
+	min-width: 0;
+}
+.entry-number {
+	font-family: "Sora", sans-serif;
+	font-weight: 600;
+	font-size: 0.75rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--slate-300);
+}
+.entry-name {
+	font-family: "Sora", sans-serif;
+	font-weight: 600;
+	font-size: 1.5rem;
+	color: var(--slate-50);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
+.progress-row {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+}
+.time {
+	min-width: 3rem;
+	font-family: "Sora", sans-serif;
+	font-weight: 600;
+	font-size: 1rem;
+	color: var(--slate-200);
+	font-variant-numeric: tabular-nums;
+}
+.time-left {
+	text-align: right;
+	color: var(--slate-300);
+}
+/* one part per chapter, with a gap between them */
+.segments {
+	flex: 1;
+	display: flex;
+	gap: 4px;
+}
+.segment {
+	position: relative;
+	flex-basis: 0;
+	height: 6px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: rgba(248, 250, 252, 0.25);
+}
+.segment-buffer,
+.segment-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+}
+.segment-buffer {
+	background: rgba(248, 250, 252, 0.25);
+}
+.segment-fill {
+	background: var(--accent);
+}
+
+/* paused for a while: the frame darkens and says what's playing. it comes in
+ * while the controls go out so the eye follows it */
+.idle {
+	background: rgba(0, 0, 0, 0.6);
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+.idle.shown {
+	opacity: 1;
+	transition-duration: 0.45s;
+}
+.idle-info {
+	position: absolute;
+	left: 4rem;
+	bottom: 4rem;
+	width: 60%;
+}
+.idle-paused {
+	font-family: "Sora", sans-serif;
+	font-weight: 600;
+	font-size: 0.75rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--slate-300);
+}
+.idle-logo {
+	display: block;
+	height: 5rem;
+	width: 22.5rem;
+	margin: 0.75rem 0 1rem;
+}
+.idle-name {
+	max-width: none;
+	margin: 0.5rem 0;
+	font-size: 2.25rem;
+}
+.idle-entry {
+	font-family: "Sora", sans-serif;
+	font-weight: 600;
+	font-size: 1.5rem;
+	color: var(--slate-50);
+}
+.idle-description {
+	margin-top: 0.5rem;
+	font-size: 1.125rem;
+	line-height: 1.5;
+	color: var(--slate-300);
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.idle-entry:empty,
+.idle-description:empty {
+	display: none;
+}
+.idle-progress {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-top: 1.25rem;
+}
+.idle-progress .time {
+	min-width: 0;
+}
+.idle-track {
+	position: relative;
+	width: 15rem;
+	height: 4px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: rgba(248, 250, 252, 0.25);
+}
+.idle-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	background: var(--accent);
+}
+
+/* flashes on play/pause */
+.osd {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.osd-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 5.5rem;
+	height: 5.5rem;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.4);
+	opacity: 0;
+}
+.osd-icon svg {
+	width: 2.75rem;
+	height: 2.75rem;
+	fill: var(--slate-200);
+}
 .loading {
 	position: absolute;
 	top: 0;
@@ -111,7 +344,6 @@ touch-controls {
 	display: none;
 	align-items: center;
 	justify-content: center;
-	background: rgba(15, 23, 42, 0.3);
 }
 .spinner {
 	width: 84px;
@@ -125,32 +357,6 @@ touch-controls {
 	to {
 		transform: rotate(360deg);
 	}
-}
-
-.paused {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: rgba(15, 23, 42, 0.3);
-}
-.paused[hidden] {
-	display: none;
-}
-.pause-icon {
-	display: flex;
-	gap: 1.25rem;
-	filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.6));
-}
-.pause-icon span {
-	width: 26px;
-	height: 84px;
-	border-radius: 6px;
-	background: var(--slate-200);
 }
 
 .error {
@@ -178,6 +384,7 @@ touch-controls {
 	opacity: 0.9;
 }
 .error-title {
+	font-family: "Sora", sans-serif;
 	font-weight: 700;
 	font-size: 2rem;
 }
@@ -207,87 +414,6 @@ touch-controls {
 }
 .error-detail[hidden] {
 	display: none;
-}
-
-.bottom-bar {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	display: flex;
-	align-items: flex-end;
-	gap: 1.5rem;
-	padding: 2rem 3rem 2.5rem;
-	background: linear-gradient(to top, var(--bar), transparent);
-}
-.poster {
-	width: 120px;
-	/* Fixed box so the blurhash background has dimensions before the image loads. */
-	aspect-ratio: 2 / 3;
-	object-fit: cover;
-	background-size: cover;
-	background-position: center;
-	border-radius: 0.5rem;
-	box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
-}
-.poster[hidden] {
-	display: none;
-}
-.bottom-info {
-	flex: 1;
-	min-width: 0;
-}
-.title {
-	font-weight: 700;
-	font-size: 1.75rem;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-}
-.subtitle {
-	font-weight: 500;
-	font-size: 1.1rem;
-	color: var(--slate-300);
-	margin-top: 0.25rem;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.progress-row {
-	display: flex;
-	align-items: center;
-	gap: 1rem;
-	margin-top: 1rem;
-}
-.time {
-	font-variant-numeric: tabular-nums;
-	font-size: 1rem;
-	color: var(--slate-300);
-	min-width: 4.5rem;
-	text-align: center;
-}
-.progress-track {
-	position: relative;
-	flex: 1;
-	height: 6px;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.2);
-	overflow: hidden;
-}
-.progress-buffer,
-.progress-fill {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 0;
-	width: 0;
-}
-.progress-buffer {
-	background: rgba(255, 255, 255, 0.35);
-}
-.progress-fill {
-	background: var(--accent);
 }
 
 .subtitle-layer {

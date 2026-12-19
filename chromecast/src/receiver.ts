@@ -133,7 +133,10 @@ export class KyooReceiver {
 			if (!this.#subtitleLoad) {
 				this.#resumeAfterSubtitles =
 					this.#player.getPlayerState() === PlayerState.PLAYING;
-				if (this.#resumeAfterSubtitles) this.#player.pause();
+				if (this.#resumeAfterSubtitles) {
+					this.#ui.ignoreNextPause();
+					this.#player.pause();
+				}
 				this.#ui.setLoading(true);
 			}
 			const load = this.#subtitles.applyActive(req.activeTrackIds);
@@ -156,7 +159,6 @@ export class KyooReceiver {
 		this.#player.setMessageInterceptor(MessageType.PAUSE, (req) => {
 			// requestId is 0 for the `pause()` above, senders always send a real one
 			if (!req.requestId) return req;
-			this.#ui.setPaused(true);
 			if (this.#subtitleLoad) this.#resumeAfterSubtitles = false;
 			return req;
 		});
@@ -270,7 +272,8 @@ export class KyooReceiver {
 									: [],
 							),
 						),
-						poster: metadata?.images?.[0]?.url ?? null,
+						thumbnail: metadata?.images?.[0]?.url ?? null,
+						logo: files.logo ?? null,
 						fonts: JSON.parse(metadata?.["dev.zoriya.omni.fonts"] ?? "[]"),
 					}
 				: null;
@@ -337,6 +340,7 @@ export class KyooReceiver {
 				const info = await fetchVideoInfo(data, local);
 				this.#duration = info.duration;
 				this.#ui.setDuration(info.duration);
+				this.#ui.setChapters(info.chapters);
 				if (request.media && info.duration)
 					request.media.duration = info.duration;
 				this.#subtitles.setFonts(info.fonts);
@@ -384,7 +388,7 @@ export class KyooReceiver {
 					const metadata = new GenericMediaMetadata();
 					metadata.title = meta.title;
 					if (meta.showName) metadata.subtitle = meta.showName;
-					if (meta.poster) metadata.images = [{ url: meta.poster }];
+					if (meta.thumbnail) metadata.images = [{ url: meta.thumbnail }];
 					request.media.metadata = metadata;
 				}
 			} catch (e) {

@@ -11,7 +11,8 @@ export type LocalCast = {
 	info: string;
 	// urls of the downloaded subtitles by the info's link
 	subtitles: Record<string, string>;
-	poster: string | null;
+	thumbnail: string | null;
+	logo: string | null;
 	fonts: string[];
 };
 

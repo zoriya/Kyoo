@@ -9,6 +9,7 @@ export type VideoInfo = {
 	}[];
 	fonts: string[];
 	duration: number | null;
+	chapters: { startTime: number; endTime: number }[];
 };
 
 export const withPresign = (url: string, presign?: string): string => {
@@ -24,9 +25,10 @@ export type VideoMeta = {
 	showName: string;
 	entryName: string;
 	displayNumber: string;
+	description: string | null;
 	title: string;
-	poster: string | null;
-	blurhash: string | null;
+	thumbnail: string | null;
+	logo: string | null;
 	previousSlug: string | null;
 	nextSlug: string | null;
 };
@@ -51,6 +53,7 @@ export const fetchVideoInfo = async (
 		}[];
 		fonts?: string[];
 		duration?: number | null;
+		chapters?: { startTime: number; endTime: number }[];
 	};
 
 	return {
@@ -76,15 +79,17 @@ export const fetchVideoInfo = async (
 					withPresign(new URL(f, apiUrl).href, presign),
 				),
 		duration: data.duration ?? null,
+		chapters: data.chapters ?? [],
 	};
 };
 
-type ApiImage = { id?: string; blurhash?: string };
+type ApiImage = { id?: string };
 
 type ApiEntry = {
 	id?: string;
 	kind?: string;
 	name?: string | null;
+	description?: string | null;
 	seasonNumber?: number | null;
 	episodeNumber?: number | null;
 	number?: number | null;
@@ -96,7 +101,8 @@ type ApiVideo = {
 	entries?: ApiEntry[];
 	show?: {
 		name?: string;
-		poster?: ApiImage | null;
+		thumbnail?: ApiImage | null;
+		logo?: ApiImage | null;
 	} | null;
 	previous?: { video?: string | null } | null;
 	next?: { video?: string | null } | null;
@@ -133,7 +139,6 @@ export const fetchVideoMeta = async (
 	const entry = data.entries?.[0];
 	const show = data.show ?? undefined;
 	const path = data.path ?? "";
-	const poster = show?.poster;
 
 	const displayNumber = entry ? entryDisplayNumber(entry) : "";
 	const entryName = entry?.name ?? path;
@@ -143,19 +148,31 @@ export const fetchVideoMeta = async (
 		videoId: local ? null : (data.id ?? null),
 		entryId: local ? null : (entry?.id ?? null),
 		showName: show?.name ?? path,
-		entryName,
+		// a movie's logo already says its name
+		entryName: entry?.kind === "movie" && show?.logo?.id ? "" : entryName,
 		displayNumber,
+		description: entry?.description ?? null,
 		title: entry
 			? entry.kind === "movie"
 				? entryName
 				: `${entryName} (${displayNumber})`
 			: path,
-		poster: local
-			? local.poster
-			: poster?.id
-				? withPresign(`${apiUrl}/api/images/${poster.id}?quality=high`, presign)
+		thumbnail: local
+			? local.thumbnail
+			: show?.thumbnail?.id
+				? withPresign(
+						`${apiUrl}/api/images/${show.thumbnail.id}?quality=high`,
+						presign,
+					)
 				: null,
-		blurhash: poster?.blurhash ?? null,
+		logo: local
+			? local.logo
+			: show?.logo?.id
+				? withPresign(
+						`${apiUrl}/api/images/${show.logo.id}?quality=medium`,
+						presign,
+					)
+				: null,
 		previousSlug: data.previous?.video ?? null,
 		nextSlug: data.next?.video ?? null,
 	};
