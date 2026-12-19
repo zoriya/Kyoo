@@ -15,11 +15,18 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Chapter, Entry, KImage, Serie } from "~/models";
-import { FocusGroup, Image, P, useTVEventHandler } from "~/primitives";
+import {
+	FocusGroup,
+	Image,
+	isTouchDevice,
+	P,
+	useTVEventHandler,
+} from "~/primitives";
 import { cn } from "~/utils";
 import { Back, Clock } from "./back";
 import { BottomControls } from "./bottom-controls";
 import { MiddleControls } from "./middle-controls";
+import { PlayPauseOsd } from "./osd";
 import { ProgressText } from "./progress";
 import { SkipChapterButton } from "./skip-chapter";
 import { TouchControls } from "./touch";
@@ -174,6 +181,12 @@ export const Controls = ({
 					/>
 				</Suspense>
 			</Animated.View>
+			<PlayPauseOsd
+				// the drag pauses while it seeks, and phones have the play button in the middle
+				disabled={
+					seeking || (!Platform.isTV && isTouchDevice() && controlsVisible)
+				}
+			/>
 			{Platform.isTV && !controlsVisible && <IdleOverlay meta={meta} />}
 		</FocusGroup>
 	);
