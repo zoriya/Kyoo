@@ -5,6 +5,7 @@ import {
 	useCallback,
 	useEffect,
 	useEffectEvent,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
@@ -35,7 +36,7 @@ export const TouchControls = ({
 	...props
 }: {
 	forceShow?: boolean;
-	onVisibilityChange?: (isVisible: boolean) => void;
+	onVisibilityChange?: (isVisible: boolean, idle: boolean) => void;
 	onHiddenSeek?: (arrow: { direction: number; held: boolean }) => void;
 	onHiddenSelect?: () => boolean;
 } & ViewProps) => {
@@ -47,10 +48,17 @@ export const TouchControls = ({
 	const hideTimeout = useRef<NodeJS.Timeout | number | null>(null);
 	// tv hides them while paused too, a little later: an overlay takes their place
 	const shouldShow = forceShow || _show || (!playing && !Platform.isTV);
-
+	// the player takes a moment to report it's playing again, the overlay leaves
+	// as soon as play is pressed
+	const [resuming, setResuming] = useState(false);
+	const idle = Platform.isTV && !shouldShow && !playing && !resuming;
 	useEffect(() => {
-		onVisibilityChange?.(shouldShow);
-	}, [onVisibilityChange, shouldShow]);
+		if (playing) setResuming(false);
+	}, [playing]);
+
+	useLayoutEffect(() => {
+		onVisibilityChange?.(shouldShow, idle);
+	}, [onVisibilityChange, shouldShow, idle]);
 
 	const show = useCallback(
 		(val: boolean = true) => {
@@ -76,19 +84,25 @@ export const TouchControls = ({
 	}, [forceShow, show]);
 
 	useEffect(() => {
-		// on tv pausing starts the timer too, the paused overlay comes after it
-		if (playing || Platform.isTV) show();
+		// tv only shows them on a key press, pausing starts the timer of the
+		// paused overlay. resuming from it keeps them hidden
+		if (Platform.isTV ? !playing : playing) show();
 	}, [playing, show]);
 
 	useRemoteKeys({
 		controlsShown: shouldShow,
+		idle,
+		onIdlePlay: () => {
+			setResuming(true);
+			player.play();
+		},
 		showControls: show,
 		onHiddenSeek,
 		onHiddenSelect,
 	});
 
 	const onBack = useEffectEvent(() => {
-		if (forceShow || !_show || !playing) return false;
+		if (forceShow || !_show) return false;
 		show(false);
 		return true;
 	});

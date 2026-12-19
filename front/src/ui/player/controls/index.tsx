@@ -9,9 +9,8 @@ import { useTranslation } from "react-i18next";
 import { Platform, View, type ViewProps } from "react-native";
 import { usePlayerState } from "react-native-omni";
 import Animated, {
-	FadeIn,
-	FadeOut,
-	LinearTransition,
+	useAnimatedStyle,
+	withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Chapter, Entry, KImage, Serie } from "~/models";
@@ -68,6 +67,7 @@ export const Controls = ({
 	const [menuOpened, setMenuOpened] = useState(false);
 	const [seeking, setSeeking] = useState(false);
 	const [controlsVisible, setControlsVisible] = useState(false);
+	const [idle, setIdle] = useState(false);
 	const [bottomHeight, setBottomHeight] = useState(0);
 	const [hiddenSeek, setHiddenSeek] = useState<{
 		direction: number;
@@ -78,9 +78,19 @@ export const Controls = ({
 
 	useTVEventHandler((event) => {
 		if (event.eventType !== "down" || event.eventKeyAction === 0) return;
-		if (!controlsVisible && serie) setEntriesOpen(true);
+		if (!controlsVisible && !idle && serie) setEntriesOpen(true);
 	});
 	const insets = useSafeAreaInsets();
+	// above the controls when they're shown, in the corner otherwise. phones keep
+	// it above: the controls come and go on every tap. only the move is animated,
+	// a layout transition would also slide the button in each time it mounts
+	const skipBottom =
+		bottomHeight && (controlsVisible || isPhone)
+			? bottomHeight + 16
+			: insets.bottom + 32;
+	const skipStyle = useAnimatedStyle(() => ({
+		bottom: withTiming(skipBottom, { duration: 300 }),
+	}));
 
 	const hoverControls = {
 		onPointerEnter: (e) => {
@@ -97,8 +107,9 @@ export const Controls = ({
 		if (!val) setHover(false);
 	}, []);
 
-	const onVisibilityChange = useCallback((visible: boolean) => {
+	const onVisibilityChange = useCallback((visible: boolean, idle: boolean) => {
 		setControlsVisible(visible);
+		setIdle(idle);
 		if (!visible) setHiddenSeek(null);
 	}, []);
 
@@ -161,15 +172,13 @@ export const Controls = ({
 			</TouchControls>
 			<Animated.View
 				pointerEvents="box-none"
-				layout={LinearTransition.duration(300)}
-				style={{
-					position: "absolute",
-					right: insets.right + (Platform.isTV ? 64 : 32),
-					bottom:
-						bottomHeight && (controlsVisible || isPhone)
-							? bottomHeight + 16
-							: insets.bottom + 32,
-				}}
+				style={[
+					{
+						position: "absolute",
+						right: insets.right + (Platform.isTV ? 64 : 32),
+					},
+					skipStyle,
+				]}
 			>
 				<Suspense fallback={null}>
 					<SkipChapterButton
@@ -187,25 +196,29 @@ export const Controls = ({
 					seeking || (!Platform.isTV && isTouchDevice() && controlsVisible)
 				}
 			/>
-			{Platform.isTV && !controlsVisible && <IdleOverlay meta={meta} />}
+			{Platform.isTV && <IdleOverlay visible={idle} meta={meta} />}
 		</FocusGroup>
 	);
 };
 
 const IdleOverlay = ({
+	visible,
 	meta,
 }: {
+	visible: boolean;
 	meta: ComponentProps<typeof Controls>["meta"];
 }) => {
 	const { t } = useTranslation();
-	const playing = usePlayerState("isPlaying");
-	if (playing) return null;
+	// always mounted, only faded: mounting it would come after the controls are
+	// gone. it comes in while they go out so the eye follows it
+	const style = useAnimatedStyle(() => ({
+		opacity: withTiming(visible ? 1 : 0, { duration: visible ? 450 : 150 }),
+	}));
 	return (
 		<Animated.View
-			entering={FadeIn.duration(1400)}
-			exiting={FadeOut.duration(300)}
 			pointerEvents="none"
 			className="absolute inset-0 bg-black/60"
+			style={style}
 		>
 			<View className="absolute top-8 right-16">
 				<Clock />

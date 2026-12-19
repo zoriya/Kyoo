@@ -19,16 +19,19 @@ export const PlayPauseOsd = ({ disabled }: { disabled: boolean }) => {
 	const [shown, setShown] = useState<"play" | "pause">("pause");
 	const progress = useSharedValue(1);
 	const last = useRef(playing);
-	const armed = useRef(false);
+	const armed = useRef(playing);
+	const lastSlug = useRef(slug);
 
-	useEffect(() => {
-		if (slug) armed.current = false;
-	}, [slug]);
 	useEffect(() => {
 		if (disabled) armed.current = false;
 	}, [disabled]);
 
 	useEffect(() => {
+		// a new video starts playing on its own, not from the user
+		if (lastSlug.current !== slug) {
+			lastSlug.current = slug;
+			armed.current = false;
+		}
 		if (last.current === playing) return;
 		last.current = playing;
 		if (!armed.current) {
@@ -43,7 +46,7 @@ export const PlayPauseOsd = ({ disabled }: { disabled: boolean }) => {
 				withTiming(1, { duration: 700 }),
 			),
 		);
-	}, [playing, progress]);
+	}, [playing, slug, progress]);
 
 	const style = useAnimatedStyle(() => ({
 		opacity: interpolate(progress.get(), [0, 0.2, 1], [0, 1, 0]),
