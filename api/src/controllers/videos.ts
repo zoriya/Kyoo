@@ -306,15 +306,14 @@ export async function getVideos({
 	userId: string;
 	cte?: WithSubquery[];
 }) {
+	const similarity = query
+		? sql`word_similarity(${query}::text, ${videos.path})`
+		: undefined;
 	const ret = await db
 		.with(...cte)
 		.select({
 			...getColumns(videos),
-			__similarity: query
-				? sql`word_similarity(${query}::text, ${videos.path})`.as(
-						"__similarity",
-					)
-				: sql`false`,
+			__similarity: similarity?.as("__similarity") ?? sql`false`,
 			...buildRelations(["slugs", "progress", ...relations], videoRelations, {
 				languages,
 			}),
@@ -324,7 +323,7 @@ export async function getVideos({
 			and(
 				filter,
 				query ? sql`${videos.path} %> ${query}::text` : undefined,
-				keysetPaginate({ after, sort, query }),
+				keysetPaginate({ after, sort, similarity }),
 			),
 		)
 		.orderBy(
@@ -569,14 +568,13 @@ export const videosReadH = new Elysia({ tags: ["videos"] })
 			headers,
 			request: { url },
 		}) => {
+			const similarity = query
+				? sql`greatest(word_similarity(${query}::text, ${videos.path}), word_similarity(${query}::text, ${videos.guess}->>'title'))`
+				: undefined;
 			const ret = await db
 				.select({
 					...getColumns(videos),
-					__similarity: query
-						? sql`greatest(word_similarity(${query}::text, ${videos.path}), word_similarity(${query}::text, ${videos.guess}->>'title'))`.as(
-								"__similarity",
-							)
-						: sql`false`,
+					__similarity: similarity?.as("__similarity") ?? sql`false`,
 				})
 				.from(videos)
 				.where(
@@ -593,7 +591,7 @@ export const videosReadH = new Elysia({ tags: ["videos"] })
 									sql`${videos.guess}->>'title' %> ${query}::text`,
 								)
 							: undefined,
-						keysetPaginate({ after, sort, query }),
+						keysetPaginate({ after, sort, similarity }),
 					),
 				)
 				.orderBy(

@@ -89,13 +89,14 @@ async function getStaffRoles({
 	sort?: Sort;
 	filter?: SQL;
 }) {
+	const similarity = query
+		? sql`word_similarity(${query}::text, ${staff.name})`
+		: undefined;
 	return await db
 		.select({
 			...getColumns(roles),
 			staff: getColumns(staff),
-			__similarity: query
-				? sql`word_similarity(${query}::text, ${staff.name})`.as("__similarity")
-				: sql`false`,
+			__similarity: similarity?.as("__similarity") ?? sql`false`,
 		})
 		.from(roles)
 		.innerJoin(staff, eq(roles.staffPk, staff.pk))
@@ -103,7 +104,7 @@ async function getStaffRoles({
 			and(
 				filter,
 				query ? sql`${staff.name} %> ${query}::text` : undefined,
-				keysetPaginate({ sort, after, query }),
+				keysetPaginate({ sort, after, similarity }),
 			),
 		)
 		.orderBy(
@@ -230,14 +231,13 @@ export const staffH = new Elysia({ tags: ["staff"] })
 				.where(and(eq(profiles.id, sub), eq(watchlist.showPk, shows.pk)))
 				.as("watchstatus");
 
+			const similarity = query
+				? sql`word_similarity(${query}::text, ${transQ.name})`
+				: undefined;
 			const items = await db
 				.select({
 					...getColumns(roles),
-					__similarity: query
-						? sql`word_similarity(${query}::text, ${transQ.name})`.as(
-								"__similarity",
-							)
-						: sql`false`,
+					__similarity: similarity?.as("__similarity") ?? sql`false`,
 					show: {
 						...getColumns(shows),
 						...getColumns(transQ),
@@ -258,7 +258,7 @@ export const staffH = new Elysia({ tags: ["staff"] })
 						eq(roles.staffPk, member.pk),
 						filter,
 						query ? sql`${transQ.name} %> ${query}::text` : undefined,
-						keysetPaginate({ after, sort, query }),
+						keysetPaginate({ after, sort, similarity }),
 					),
 				)
 				.orderBy(
@@ -310,20 +310,19 @@ export const staffH = new Elysia({ tags: ["staff"] })
 			request: { url },
 			headers,
 		}) => {
+			const similarity = query
+				? sql`word_similarity(${query}::text, ${staff.name})`
+				: undefined;
 			const items = await db
 				.select({
 					...getColumns(staff),
-					__similarity: query
-						? sql`word_similarity(${query}::text, ${staff.name})`.as(
-								"__similarity",
-							)
-						: sql`false`,
+					__similarity: similarity?.as("__similarity") ?? sql`false`,
 				})
 				.from(staff)
 				.where(
 					and(
 						query ? sql`${staff.name} %> ${query}::text` : undefined,
-						keysetPaginate({ after, sort, query }),
+						keysetPaginate({ after, sort, similarity }),
 					),
 				)
 				.orderBy(

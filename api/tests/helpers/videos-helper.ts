@@ -29,6 +29,21 @@ export const getGuesses = async () => {
 	return [resp, body] as const;
 };
 
+export const getUnmatched = async (query: {
+	query?: string;
+	limit?: number;
+	after?: string;
+}) => {
+	const resp = await handlers.handle(
+		new Request(buildUrl("videos/unmatched", query), {
+			method: "GET",
+			headers: await getJwtHeaders(),
+		}),
+	);
+	const body = await resp.json();
+	return [resp, body] as const;
+};
+
 export const getVideo = async (
 	id: string,
 	{ langs, ...query }: { langs?: string; with?: string[] },

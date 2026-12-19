@@ -322,10 +322,10 @@ UnmatchedPage.query = (search?: string): QueryIdentifier<Video> => ({
 	path: ["api", "videos", "unmatched"],
 	params: {
 		query: search,
+		limit: 250,
 	},
 	infinite: true,
 	cancelPrevious: true,
-	refetchInterval: 5000,
 });
 
 // the scanner sends every request in a single page

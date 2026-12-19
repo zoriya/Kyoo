@@ -295,6 +295,9 @@ export async function getEntries({
 		extraKind,
 		...entryCol
 	} = getColumns(entries);
+	const similarity = query
+		? sql`word_similarity(${query}::text, concat(${entries.episodeNumber}, ' ', ${transQ.name}))`
+		: undefined;
 	return await db
 		.select({
 			...entryCol,
@@ -316,11 +319,7 @@ export async function getEntries({
 			episodeNumber: sql<number>`${episodeNumber}`,
 			name: sql<string>`${transQ.name}`,
 
-			__similarity: query
-				? sql`word_similarity(${query}::text, concat(${entries.episodeNumber}, ' ', ${transQ.name}))`.as(
-						"__similarity",
-					)
-				: sql`false`,
+			__similarity: similarity?.as("__similarity") ?? sql`false`,
 
 			...buildRelations(relations, entryRelations, { languages }),
 		})
@@ -334,7 +333,7 @@ export async function getEntries({
 				query
 					? sql`concat(${entries.episodeNumber}, ' ', ${transQ.name}) %> ${query}::text`
 					: undefined,
-				keysetPaginate({ after, sort, query }),
+				keysetPaginate({ after, sort, similarity }),
 			),
 		)
 		.orderBy(

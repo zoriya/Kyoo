@@ -504,7 +504,11 @@ export async function getShows({
 			and(
 				filter,
 				query ? sql`${searchQ.pk} is not null` : undefined,
-				keysetPaginate({ after, sort, query }),
+				keysetPaginate({
+					after,
+					sort,
+					similarity: query ? searchQ.similarity : undefined,
+				}),
 			),
 		)
 		.orderBy(
