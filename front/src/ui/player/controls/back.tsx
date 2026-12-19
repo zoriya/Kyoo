@@ -80,7 +80,7 @@ export const Back = ({
 const formatTime = (date: Date) =>
 	date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
-const Clock = () => {
+export const Clock = () => {
 	const { t } = useTranslation();
 	const [now, setNow] = useState(() => new Date());
 	const currentTime = usePlayerState("currentTime", 15);

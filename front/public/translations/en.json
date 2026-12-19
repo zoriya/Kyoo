@@ -422,6 +422,7 @@
 		"up-next": "Up next",
 		"play-now": "Play now",
 		"ends-at": "Ends at {{time}}",
+		"paused": "Paused",
 		"chapters": {
 			"skip": "Skip {{type}}",
 			"intro": "intro",

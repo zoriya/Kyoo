@@ -45,20 +45,27 @@ export const TouchControls = ({
 
 	const [_show, setShow] = useState(false);
 	const hideTimeout = useRef<NodeJS.Timeout | number | null>(null);
-	const shouldShow = forceShow || _show || !playing;
+	// tv hides them while paused too, a little later: an overlay takes their place
+	const shouldShow = forceShow || _show || (!playing && !Platform.isTV);
 
 	useEffect(() => {
 		onVisibilityChange?.(shouldShow);
 	}, [onVisibilityChange, shouldShow]);
 
-	const show = useCallback((val: boolean = true) => {
-		setShow(val);
-		if (hideTimeout.current) clearTimeout(hideTimeout.current);
-		hideTimeout.current = setTimeout(() => {
-			hideTimeout.current = null;
-			setShow(false);
-		}, 2500);
-	}, []);
+	const show = useCallback(
+		(val: boolean = true) => {
+			setShow(val);
+			if (hideTimeout.current) clearTimeout(hideTimeout.current);
+			hideTimeout.current = setTimeout(
+				() => {
+					hideTimeout.current = null;
+					setShow(false);
+				},
+				player.isPlaying ? 2500 : 8000,
+			);
+		},
+		[player],
+	);
 
 	// whatever forced the controls open (a menu, a seek) is over: give back the usual
 	// grace period instead of hiding right away.
@@ -69,7 +76,8 @@ export const TouchControls = ({
 	}, [forceShow, show]);
 
 	useEffect(() => {
-		if (playing) show();
+		// on tv pausing starts the timer too, the paused overlay comes after it
+		if (playing || Platform.isTV) show();
 	}, [playing, show]);
 
 	useRemoteKeys({

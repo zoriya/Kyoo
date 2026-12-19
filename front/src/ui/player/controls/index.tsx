@@ -5,15 +5,22 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform, View, type ViewProps } from "react-native";
-import Animated, { LinearTransition } from "react-native-reanimated";
+import { usePlayerState } from "react-native-omni";
+import Animated, {
+	FadeIn,
+	FadeOut,
+	LinearTransition,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Chapter, Entry, KImage, Serie } from "~/models";
-import { FocusGroup, useTVEventHandler } from "~/primitives";
+import { FocusGroup, Image, P, useTVEventHandler } from "~/primitives";
 import { cn } from "~/utils";
-import { Back } from "./back";
+import { Back, Clock } from "./back";
 import { BottomControls } from "./bottom-controls";
 import { MiddleControls } from "./middle-controls";
+import { ProgressText } from "./progress";
 import { SkipChapterButton } from "./skip-chapter";
 import { TouchControls } from "./touch";
 
@@ -167,7 +174,82 @@ export const Controls = ({
 					/>
 				</Suspense>
 			</Animated.View>
+			{Platform.isTV && !controlsVisible && <IdleOverlay meta={meta} />}
 		</FocusGroup>
+	);
+};
+
+const IdleOverlay = ({
+	meta,
+}: {
+	meta: ComponentProps<typeof Controls>["meta"];
+}) => {
+	const { t } = useTranslation();
+	const playing = usePlayerState("isPlaying");
+	if (playing) return null;
+	return (
+		<Animated.View
+			entering={FadeIn.duration(1400)}
+			exiting={FadeOut.duration(300)}
+			pointerEvents="none"
+			className="absolute inset-0 bg-black/60"
+		>
+			<View className="absolute top-8 right-16">
+				<Clock />
+			</View>
+			<View className="absolute bottom-16 left-16 w-3/5">
+				<P className="font-headers text-xs font-semibold tracking-widest text-slate-300 uppercase dark:text-slate-300">
+					{t("player.paused")}
+				</P>
+				{meta.logo ? (
+					<Image
+						src={meta.logo}
+						quality="high"
+						alt={meta.name}
+						contentFit="contain"
+						contentPosition="left bottom"
+						className="mt-3 mb-4 h-20 w-90 rounded-none bg-transparent"
+					/>
+				) : (
+					<P className="mt-2 mb-2 font-headers text-4xl font-bold text-slate-50 dark:text-slate-50">
+						{meta.name}
+					</P>
+				)}
+				{meta.entryName && meta.entryName !== meta.name && (
+					<P className="font-headers text-2xl font-semibold text-slate-50 dark:text-slate-50">
+						{[meta.entryNumber, meta.entryName].filter((x) => x).join(" · ")}
+					</P>
+				)}
+				{meta.description && (
+					<P
+						numberOfLines={3}
+						className="mt-2 text-lg text-slate-300 dark:text-slate-300"
+					>
+						{meta.description}
+					</P>
+				)}
+				<IdleProgress />
+			</View>
+		</Animated.View>
+	);
+};
+
+const IdleProgress = () => {
+	const progress = usePlayerState("currentTime");
+	const duration = usePlayerState("duration");
+	return (
+		<View className="mt-5 flex-row items-center gap-4">
+			<ProgressText />
+			<View className="h-1 w-60 overflow-hidden rounded-full bg-slate-50/25">
+				<View
+					className="h-full bg-accent"
+					style={{
+						width: `${duration ? (progress / duration) * 100 : 0}%`,
+					}}
+				/>
+			</View>
+			<ProgressText remaining />
+		</View>
 	);
 };
 

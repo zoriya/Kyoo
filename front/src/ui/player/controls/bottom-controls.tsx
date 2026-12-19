@@ -85,9 +85,7 @@ export const BottomControls = ({
 			className={cn("px-safe-offset-8 pb-safe-offset-2", className)}
 			{...props}
 		>
-			{!bottomSeek && (
-				<PlayerTitle {...meta} className="mb-3 touch:hidden" />
-			)}
+			{!bottomSeek && <PlayerTitle {...meta} className="mb-3 touch:hidden" />}
 			<View className="flex-row items-center gap-4">
 				<ProgressText seek={seek} className="min-w-12" />
 				<View className="flex-1">
