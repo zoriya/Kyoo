@@ -136,6 +136,11 @@ async function updateHistory(
 	progress: SeedHistory[],
 ) {
 	return dbTx.transaction(async (tx) => {
+		// ws messages are handled concurrently, without this two progress of a new
+		// video would both miss the other's row and insert a duplicate.
+		await tx.execute(
+			sql`select pg_advisory_xact_lock(hashtext('kyoo.history'), ${userPk})`,
+		);
 		// `for("update", { of: history })` will put the `kyoo.history` instead
 		// of `history` in the sql and that triggers a sql error.
 		const existing = await tx
