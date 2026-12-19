@@ -13,7 +13,7 @@ import {
 import { getJwtHeaders } from "tests/helpers/jwt";
 import { expectStatus } from "tests/utils";
 import { db } from "~/db";
-import { entries, shows, videos } from "~/db/schema";
+import { entries, history, shows, videos } from "~/db/schema";
 import { bubble, madeInAbyss, madeInAbyssVideo } from "~/models/examples";
 
 beforeAll(async () => {
@@ -245,5 +245,28 @@ describe("Set & get history", () => {
 		expectStatus(resp, body).toBe(200);
 		expect(body.items[0].slug).toBe(miaEntrySlug);
 		expect(body.items[0].progress).toMatchObject({ percent: 90 });
+	});
+
+	it("Don't duplicate concurrent progress", async () => {
+		await db.delete(history);
+		const rets = await Promise.all(
+			[1, 2, 3, 4, 5].map((percent) =>
+				addToHistory("me", [
+					{
+						entry: miaEntrySlug,
+						videoId: madeInAbyssVideo.id,
+						percent,
+						time: 0,
+						playedDate: null,
+					},
+				]),
+			),
+		);
+		for (const [r, b] of rets) expectStatus(r, b).toBe(201);
+		expect(rets.reduce((acc, [, b]) => acc + b.inserted, 0)).toBe(1);
+
+		const [resp, body] = await getHistory("me", {});
+		expectStatus(resp, body).toBe(200);
+		expect(body.items).toBeArrayOfSize(1);
 	});
 });
