@@ -326,7 +326,6 @@ UnmatchedPage.query = (search?: string): QueryIdentifier<Video> => ({
 	},
 	infinite: true,
 	cancelPrevious: true,
-	refetchInterval: 5000,
 });
 
 // the scanner sends every request in a single page
