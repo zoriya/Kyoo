@@ -12,7 +12,7 @@ import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
 import { Menu } from "./menu";
 import { Skeleton } from "./skeleton";
-import { P } from "./text";
+import { P, SubP } from "./text";
 
 type ComboBoxSingleProps<Data> = {
 	multiple?: false;
@@ -34,9 +34,12 @@ type ComboBoxBaseProps<Data> = {
 	getKey: (item: Data) => string;
 	getLabel: (item: Data) => string;
 	getSmallLabel?: (item: Data) => string;
+	getSubLabel?: (item: Data) => string | null;
 	placeholderCount?: number;
 	label?: string;
 	Trigger?: ComponentType<PressableProps>;
+	// web only
+	contentClassName?: string;
 };
 
 export type ComboBoxProps<Data> = ComboBoxBaseProps<Data> &
@@ -50,6 +53,7 @@ export const ComboBox = <Data,>({
 	query,
 	getLabel,
 	getSmallLabel,
+	getSubLabel,
 	getKey,
 	searchPlaceholder,
 	placeholderCount = 4,
@@ -115,6 +119,7 @@ export const ComboBox = <Data,>({
 									item ? (
 										<ComboBoxItem
 											label={getLabel(item)}
+											subLabel={getSubLabel?.(item)}
 											multiple={multiple}
 											selected={selectedKeys.has(getKey(item))}
 											onSelect={() => {
@@ -172,11 +177,13 @@ const ComboBoxTrigger = ({
 
 const ComboBoxItem = ({
 	label,
+	subLabel,
 	selected,
 	multiple,
 	onSelect,
 }: {
 	label: string;
+	subLabel?: string | null;
 	selected: boolean;
 	multiple?: boolean;
 	onSelect: () => void;
@@ -185,7 +192,7 @@ const ComboBoxItem = ({
 		<PressableFeedback
 			onPress={onSelect}
 			className={cn(
-				"group h-12 w-full flex-row items-center gap-4 px-6 highlighted:bg-accent",
+				"group min-h-12 w-full flex-row items-center gap-4 px-6 py-2 highlighted:bg-accent",
 				"tv:mx-4 tv:w-auto tv:overflow-hidden tv:rounded-full",
 			)}
 		>
@@ -200,7 +207,17 @@ const ComboBoxItem = ({
 					)}
 				/>
 			)}
-			<P className="flex-1 group-highlighted:text-slate-200">{label}</P>
+			<View className="flex-1">
+				<P className="group-highlighted:text-slate-200">{label}</P>
+				{subLabel && (
+					<SubP
+						numberOfLines={1}
+						className="text-xs group-highlighted:text-slate-300"
+					>
+						{subLabel}
+					</SubP>
+				)}
+			</View>
 		</PressableFeedback>
 	);
 };

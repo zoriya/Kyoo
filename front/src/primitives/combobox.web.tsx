@@ -13,7 +13,7 @@ import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
 import { arrowProps, InternalTrigger } from "./menu.web";
 import { Skeleton } from "./skeleton";
-import { P } from "./text";
+import { P, SubP } from "./text";
 
 export const ComboBox = <Data,>({
 	label,
@@ -25,9 +25,11 @@ export const ComboBox = <Data,>({
 	getKey,
 	getLabel,
 	getSmallLabel,
+	getSubLabel,
 	placeholderCount = 4,
 	multiple,
 	Trigger,
+	contentClassName,
 }: ComboBoxProps<Data>) => {
 	const [isOpen, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
@@ -79,7 +81,10 @@ export const ComboBox = <Data,>({
 				<Popover.Content
 					sideOffset={8}
 					onOpenAutoFocus={(e: Event) => e.preventDefault()}
-					className="z-10 w-80 rounded-2xl border border-outline bg-white shadow-xl dark:bg-background"
+					className={cn(
+						"z-10 w-80 max-w-[90vw] rounded-2xl border border-outline bg-white shadow-xl dark:bg-background",
+						contentClassName,
+					)}
 				>
 					{/* clip in a child, the content's overflow would clip the arrow */}
 					<div
@@ -124,6 +129,7 @@ export const ComboBox = <Data,>({
 										item ? (
 											<ComboBoxItem
 												label={getLabel(item)}
+												subLabel={getSubLabel?.(item)}
 												multiple={multiple}
 												selected={selectedKeys.has(getKey(item))}
 												onSelect={() => {
@@ -161,11 +167,13 @@ export const ComboBox = <Data,>({
 
 const ComboBoxItem = ({
 	label,
+	subLabel,
 	selected,
 	multiple,
 	onSelect,
 }: {
 	label: string;
+	subLabel?: string | null;
 	selected: boolean;
 	multiple?: boolean;
 	onSelect: () => void;
@@ -174,7 +182,7 @@ const ComboBoxItem = ({
 		<Pressable
 			onPress={onSelect}
 			className={cn(
-				"h-11 w-full flex-row items-center gap-3 px-6 outline-0 select-none",
+				"min-h-11 w-full flex-row items-center gap-3 px-6 py-2 outline-0 select-none",
 				"hover:bg-slate-400/15 focus-visible:bg-slate-400/15",
 			)}
 		>
@@ -186,7 +194,16 @@ const ComboBoxItem = ({
 					className={cn("h-5 w-5", !selected && "opacity-0")}
 				/>
 			)}
-			<P className="text-slate-800 dark:text-slate-200">{label}</P>
+			<View className="shrink">
+				<P className="wrap-anywhere text-slate-800 dark:text-slate-200">
+					{label}
+				</P>
+				{subLabel && (
+					<SubP numberOfLines={1} className="text-xs">
+						{subLabel}
+					</SubP>
+				)}
+			</View>
 		</Pressable>
 	);
 };
