@@ -14,13 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Chapter, Entry, KImage, Serie } from "~/models";
-import {
-	FocusGroup,
-	Image,
-	isTouchDevice,
-	P,
-	useTVEventHandler,
-} from "~/primitives";
+import { FocusGroup, Image, isTouchDevice, P } from "~/primitives";
 import { cn } from "~/utils";
 import { Back, Clock } from "./back";
 import { BottomControls } from "./bottom-controls";
@@ -75,11 +69,6 @@ export const Controls = ({
 	} | null>(null);
 	const skipChapter = useRef<(() => void) | null>(null);
 	const [entriesOpen, setEntriesOpen] = useState(false);
-
-	useTVEventHandler((event) => {
-		if (event.eventType !== "down" || event.eventKeyAction === 0) return;
-		if (!controlsVisible && !idle && serie) setEntriesOpen(true);
-	});
 	const insets = useSafeAreaInsets();
 	// above the controls when they're shown, in the corner otherwise. phones keep
 	// it above: the controls come and go on every tap. only the move is animated,
