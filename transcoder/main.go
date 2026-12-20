@@ -205,6 +205,8 @@ func main() {
 		})
 
 		g.Use(api.RequirePermission("core.play"))
+	} else {
+		slog.Warn("JWKS_URL is not set, authentication and permission checks are DISABLED: every /video route is public")
 	}
 
 	api.RegisterHealthHandlers(e.Group("/video"), metadata.Database)
