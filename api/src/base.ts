@@ -26,13 +26,14 @@ import { appWs } from "./websockets";
 const logger = getLogger();
 
 export const base = new Elysia({ name: "base" })
-	.onError(({ code, error }) => {
+	.onError(({ code, error, set }) => {
 		// sometimes elysia as an unknown code when throwing errors
 		if (code === "UNKNOWN") {
 			try {
 				const details = JSON.parse(error.message);
 				if (details?.code === "KError") {
 					const { code, ...ret } = details;
+					set.status = ret.status;
 					return ret;
 				}
 			} catch {}
