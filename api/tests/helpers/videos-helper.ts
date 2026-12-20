@@ -31,6 +31,8 @@ export const getGuesses = async () => {
 
 export const getUnmatched = async (query: {
 	query?: string;
+	filter?: string;
+	sort?: string;
 	limit?: number;
 	after?: string;
 }) => {

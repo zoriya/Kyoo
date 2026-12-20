@@ -47,6 +47,8 @@ import {
 	AcceptLanguage,
 	buildRelations,
 	createPage,
+	Filter,
+	type FilterDef,
 	isUuid,
 	keysetPaginate,
 	Page,
@@ -65,6 +67,10 @@ import {
 	getEntryTransQ,
 	mapProgress,
 } from "./entries";
+
+const unmatchedFilters: FilterDef = {
+	title: { column: sql`${videos.guess}->>'title'`, type: "string" },
+};
 
 const videoSort = Sort(
 	{
@@ -564,7 +570,7 @@ export const videosReadH = new Elysia({ tags: ["videos"] })
 	.get(
 		"videos/unmatched",
 		async ({
-			query: { sort, query, limit, after },
+			query: { sort, query, filter, limit, after },
 			headers,
 			request: { url },
 		}) => {
@@ -585,6 +591,7 @@ export const videosReadH = new Elysia({ tags: ["videos"] })
 								.from(entryVideoJoin)
 								.where(eq(videos.pk, entryVideoJoin.videoPk)),
 						),
+						filter,
 						query
 							? or(
 									sql`${videos.path} %> ${query}::text`,
@@ -609,6 +616,7 @@ export const videosReadH = new Elysia({ tags: ["videos"] })
 					{ default: ["-createdAt"], tablePk: videos.pk },
 				),
 				query: t.Optional(t.String({ description: description.query })),
+				filter: t.Optional(Filter({ def: unmatchedFilters })),
 				limit: t.Integer({
 					minimum: 1,
 					maximum: 250,
