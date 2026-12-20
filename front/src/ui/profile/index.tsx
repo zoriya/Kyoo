@@ -9,7 +9,7 @@ import {
 } from "~/components/entries/select";
 import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
 import { Fetch, InfiniteFetch, type QueryIdentifier } from "~/data";
-import { Entry, Show, User } from "~/models";
+import { type Entry, HistoryEntry, Show, User } from "~/models";
 import {
 	Avatar,
 	H1,
@@ -202,7 +202,7 @@ ProfilePage.watchlistQuery = (
 });
 
 ProfilePage.historyQuery = (slug: string): QueryIdentifier<Entry> => ({
-	schema: Entry,
+	schema: HistoryEntry,
 	infinite: true,
 	path: ["api", "profiles", slug, "history"],
 });
