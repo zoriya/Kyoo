@@ -382,7 +382,7 @@ func (h *Handler) fetchOidcProfile(c *echo.Context, provider OidcProviderConfig,
 		Email: *cmp.Or(profile.Email, new(fmt.Sprintf(
 			"%s@%s.local",
 			*sub,
-			provider,
+			provider.Id,
 		))),
 		PictureURL: pictureURL,
 	}, nil
