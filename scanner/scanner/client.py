@@ -218,7 +218,7 @@ class KyooClient(metaclass=Singleton):
 					if entry.kind == "episode"
 				]
 				episodes += [
-					(None, entry.number)
+					(0, entry.number)
 					for entry in video.entries
 					if entry.kind == "special"
 				]

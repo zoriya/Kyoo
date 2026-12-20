@@ -272,11 +272,10 @@ async def remap_show_by_slug(
 	else:
 		await client.delete_serie(slug)
 
-	merged_videos: dict[str, set[tuple[int | None, int]]] = {}
-	for video in body.videos + videos:
-		if video.id not in merged_videos:
-			merged_videos[video.id] = set()
-		merged_videos[video.id].update((ep.season, ep.episode) for ep in video.episodes)
+	merged_videos: dict[str, set[tuple[int | None, int]]] = {
+		video.id: {(ep.season, ep.episode) for ep in video.episodes}
+		for video in videos + body.videos
+	}
 
 	[ret] = await requests.enqueue(
 		[
