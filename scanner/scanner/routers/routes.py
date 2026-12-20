@@ -150,6 +150,7 @@ async def create_movie(
 				year=body.year,
 				external_id=body.external_id,
 				videos=body.videos,
+				priority=1,
 			)
 		]
 	)
@@ -178,6 +179,7 @@ async def create_serie(
 				year=body.year,
 				external_id=body.external_id,
 				videos=body.videos,
+				priority=1,
 			)
 		]
 	)
@@ -208,6 +210,7 @@ async def refresh_movie_by_slug(
 				year=show.air_date.year if show.air_date is not None else None,
 				external_id=MetadataId.map_dict(show.external_id),
 				videos=[],
+				priority=1,
 			)
 		]
 	)
@@ -238,6 +241,7 @@ async def refresh_serie_by_slug(
 				year=show.start_air.year if show.start_air is not None else None,
 				external_id=MetadataId.map_dict(show.external_id),
 				videos=[],
+				priority=1,
 			)
 		]
 	)
@@ -293,6 +297,7 @@ async def remap_show_by_slug(
 					)
 					for video_id, episodes in merged_videos.items()
 				],
+				priority=1,
 			)
 		]
 	)
