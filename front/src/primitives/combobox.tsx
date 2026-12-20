@@ -38,6 +38,7 @@ type ComboBoxBaseProps<Data> = {
 	placeholderCount?: number;
 	label?: string;
 	Trigger?: ComponentType<PressableProps>;
+	disabled?: boolean;
 	// web only
 	contentClassName?: string;
 };
@@ -59,6 +60,7 @@ export const ComboBox = <Data,>({
 	placeholderCount = 4,
 	multiple,
 	Trigger,
+	disabled,
 }: ComboBoxProps<Data>) => {
 	const [isOpen, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
@@ -84,6 +86,7 @@ export const ComboBox = <Data,>({
 	return (
 		<Menu
 			Trigger={Trigger ?? DefaultTrigger}
+			disabled={disabled}
 			title={label}
 			scroll={false}
 			isOpen={isOpen}

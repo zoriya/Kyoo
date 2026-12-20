@@ -29,6 +29,7 @@ export const ComboBox = <Data,>({
 	placeholderCount = 4,
 	multiple,
 	Trigger,
+	disabled,
 	contentClassName,
 }: ComboBoxProps<Data>) => {
 	const [isOpen, setOpen] = useState(false);
@@ -48,7 +49,7 @@ export const ComboBox = <Data,>({
 				if (!open) setSearch("");
 			}}
 		>
-			<Popover.Trigger aria-label={label} asChild>
+			<Popover.Trigger aria-label={label} disabled={disabled} asChild>
 				{Trigger ? (
 					<InternalTrigger Component={Trigger} />
 				) : (
