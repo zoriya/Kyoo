@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { View } from "react-native";
 import type { KImage } from "~/models";
 import { H2, Image, P } from "~/primitives";
@@ -18,6 +19,7 @@ export const PlayerTitle = ({
 	compact?: boolean;
 	className?: string;
 }) => {
+	const [ratio, setRatio] = useState(4);
 	return (
 		<View
 			className={cn(
@@ -34,10 +36,12 @@ export const PlayerTitle = ({
 					alt={name}
 					contentFit="contain"
 					contentPosition={compact ? "left center" : "left bottom"}
+					onLoad={(e) => setRatio(e.source.width / e.source.height)}
 					className={cn(
 						"rounded-none bg-transparent",
-						compact ? "h-8 w-32" : "h-12 w-48 tv:h-18 tv:w-72",
+						compact ? "h-8 max-w-32" : "h-12 max-w-48 tv:h-18 tv:max-w-72",
 					)}
+					style={{ aspectRatio: ratio }}
 				/>
 			) : (
 				name &&
