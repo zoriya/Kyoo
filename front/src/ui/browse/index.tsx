@@ -37,7 +37,7 @@ export const BrowsePage = () => {
 		if (!focused) return;
 		const stack = nav.getParent();
 		stack?.setOptions({ headerShadowVisible: false });
-		return () => stack?.setOptions({ headerShadowVisible: true });
+		return () => stack?.setOptions({ headerShadowVisible: undefined });
 	}, [nav, focused]);
 
 	return (

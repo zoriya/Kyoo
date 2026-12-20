@@ -8,8 +8,8 @@ import {
 	type EntrySelectEntry,
 } from "~/components/entries/select";
 import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
-import { Fetch, InfiniteFetch, type QueryIdentifier } from "~/data";
-import { Entry, Show, User } from "~/models";
+import { Fetch, InfiniteFetch } from "~/data";
+import type { User } from "~/models";
 import {
 	Avatar,
 	H1,
@@ -27,17 +27,13 @@ import { CardRow } from "~/ui/home/card-row";
 import { NeedPermission } from "~/ui/need-permission";
 import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
-
-const statusTabs = [
-	"all",
-	"watching",
-	"planned",
-	"completed",
-	"rewatching",
-	"dropped",
-] as const;
-
-type WatchlistFilter = (typeof statusTabs)[number];
+import {
+	historyQuery,
+	statusTabs,
+	userQuery,
+	type WatchlistFilter,
+	watchlistQuery,
+} from "./types";
 
 const ProfileBand = ({ user }: { user: User | null }) => {
 	const { t } = useTranslation();
@@ -98,7 +94,7 @@ const ProfileHeader = ({
 		// the list only cancels its own gap for its header, not the page's padding
 		<View className="gap-4 pb-6" style={{ marginHorizontal: gap - padding }}>
 			<Fetch
-				query={ProfilePage.userQuery(slug)}
+				query={userQuery(slug)}
 				Render={(user) => <ProfileBand user={user} />}
 				Loader={() => <ProfileBand user={null} />}
 			/>
@@ -109,7 +105,7 @@ const ProfileHeader = ({
 				</H3>
 				<CardRow
 					extraData={preferOriginal}
-					query={ProfilePage.historyQuery(slug)}
+					query={historyQuery(slug)}
 					layout={{ ...EntryBox.layout, layout: "horizontal" }}
 					getKey={(x) => `${x.id}-${x.progress?.playedDate?.toISOString()}`}
 					Empty={<EmptyView message={t("home.none")} />}
@@ -164,7 +160,7 @@ export const ProfileScreen = ({ slug }: { slug: string }) => {
 		<NeedPermission permission={slug === "me" ? undefined : "users.read"}>
 			<InfiniteFetch
 				extraData={preferOriginal}
-				query={ProfilePage.watchlistQuery(slug, status)}
+				query={watchlistQuery(slug, status)}
 				layout={useItemGridLayout(padding)}
 				contentContainerStyle={{ paddingLeft: padding, paddingRight: padding }}
 				Header={
@@ -188,26 +184,3 @@ export const ProfileScreen = ({ slug }: { slug: string }) => {
 		</NeedPermission>
 	);
 };
-
-ProfilePage.watchlistQuery = (
-	slug: string,
-	status: WatchlistFilter,
-): QueryIdentifier<Show> => ({
-	schema: Show,
-	infinite: true,
-	path: ["api", "profiles", slug, "watchlist"],
-	params: {
-		...(status !== "all" ? { filter: `watchStatus eq ${status}` } : {}),
-	},
-});
-
-ProfilePage.historyQuery = (slug: string): QueryIdentifier<Entry> => ({
-	schema: Entry,
-	infinite: true,
-	path: ["api", "profiles", slug, "history"],
-});
-
-ProfilePage.userQuery = (slug: string): QueryIdentifier<User> => ({
-	schema: User,
-	path: ["auth", "users", slug],
-});

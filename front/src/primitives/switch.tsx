@@ -18,7 +18,7 @@ export const Switch = ({
 			aria-label={label}
 			onPress={() => setValue(!value)}
 			className={cn(
-				"h-7 w-12 justify-center rounded-full px-1 outline-0 transition-colors",
+				"h-7 w-12 justify-center overflow-hidden rounded-full px-1 outline-0 transition-colors",
 				"ring-highlight focus-visible:ring-3 native:highlighted:ring-3",
 				value ? "bg-accent" : "bg-slate-500/40",
 			)}

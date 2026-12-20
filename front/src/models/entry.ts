@@ -154,3 +154,27 @@ export const Entry = Object.assign(
 	},
 );
 export type Entry = Episode | MovieEntry | Special;
+
+const historyEntity = <
+	E extends typeof Episode | typeof MovieEntry | typeof Special,
+>(
+	E: E,
+) =>
+	class extends (E as typeof Episode) {
+		static key = `History${E.key}`;
+		pk() {
+			return `${this.id}-${this.progress?.playedDate?.getTime()}`;
+		}
+	} as unknown as E;
+
+export const HistoryEntry = Object.assign(
+	new Union(
+		{
+			episode: historyEntity(Episode),
+			movie: historyEntity(MovieEntry),
+			special: historyEntity(Special),
+		},
+		"kind",
+	),
+	{ parser: Entry.parser },
+);

@@ -39,7 +39,7 @@ export const Segmented = <T extends string | number>({
 					aria-checked={x.value === value}
 					onPress={() => setValue(x.value)}
 					className={cn(
-						"group flex-row items-center outline-0 transition-colors",
+						"group flex-row items-center overflow-hidden outline-0 transition-colors",
 						stretch && "flex-1 justify-center",
 						outline
 							? cn(
