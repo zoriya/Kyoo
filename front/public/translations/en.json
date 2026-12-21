@@ -119,15 +119,8 @@
 		"versions": "Versions"
 	},
 	"videos-map": {
-		"none": "NONE",
 		"add": "Add another video",
-		"delete": "Remove video from serie",
-		"validate": "Validate guess and add video to serie",
-		"no-guess": "This video was guessed to be part of this serie but we don't know which episode",
-		"related": "Added videos related to the title {{title}}",
-		"sort-path": "Path",
-		"sort-entry": "Episode order",
-		"no-video": "No video file linked to this serie."
+		"no-video": "No video file linked to this show."
 	},
 	"browse": {
 		"mediatypekey": {

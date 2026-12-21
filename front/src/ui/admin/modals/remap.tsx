@@ -14,7 +14,7 @@ import { LinkVideosModal } from "./link-videos";
 import { toGuess } from "./steps/check-episodes";
 
 // /{movies|series}/:slug/remap: move every video of a show to another one, then delete it.
-// with `edit` (/series/:slug/videos), change the episodes of the videos without changing the show.
+// with `edit` (/{movies|series}/:slug/videos), change the links of the videos without changing the show.
 export const RemapModal = ({
 	kind,
 	edit,

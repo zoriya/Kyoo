@@ -74,17 +74,20 @@ export const CheckEpisodesStep = ({
 	const [edited, setEdited] = useState<
 		Record<string, (typeof initialVideos)[number]>
 	>({});
+	const movie: EpisodeGuess[] | null = show.kind.endsWith("movie")
+		? [{ season: null, episode: null, slug: show.slug }]
+		: null;
 	const videos = Object.values({
-		...Object.fromEntries(initialVideos.map((x) => [x.id, x])),
+		...Object.fromEntries(
+			initialVideos.map((x) => [x.id, movie ? { ...x, episodes: movie } : x]),
+		),
 		...edited,
 	});
 	const { selected, toggleAll, select } = useSelection(videos.map((x) => x.id));
 	const { exists, resolve } = useEpisodeCheck(
 		show.kind === "serie" ? show.slug : undefined,
 	);
-	const unlinked = !show.kind.endsWith("movie")
-		? videos.filter((x) => !x.episodes.length).length
-		: 0;
+	const unlinked = videos.filter((x) => !x.episodes.length).length;
 	const invalid = videos.filter((x) =>
 		x.episodes.some((ep) => exists(ep) === false),
 	).length;
@@ -109,7 +112,9 @@ export const CheckEpisodesStep = ({
 												episode: ep.episode,
 											},
 						)
-					: [{ movie: show.slug }],
+					: x.episodes.length
+						? [{ movie: show.slug }]
+						: [],
 		})),
 	}));
 	const [failed, setFailed] = useState<string | null>(null);
@@ -188,11 +193,19 @@ export const CheckEpisodesStep = ({
 							}
 							files={show.kind.endsWith("movie")}
 							serie={show.kind === "serie" ? show.slug : undefined}
-							selected={selected.includes(item.id)}
-							onSelect={
-								show.kind.endsWith("movie")
-									? undefined
-									: (e) => select(index, e)
+							selected={
+								movie ? item.episodes.length > 0 : selected.includes(item.id)
+							}
+							onSelect={(e) =>
+								movie
+									? setEdited((x) => ({
+											...x,
+											[item.id]: {
+												...item,
+												episodes: item.episodes.length ? [] : movie,
+											},
+										}))
+									: select(index, e)
 							}
 							exists={exists}
 							resolve={resolve}
@@ -210,7 +223,7 @@ export const CheckEpisodesStep = ({
 									[video.id]: {
 										id: video.id,
 										path: video.path,
-										episodes: video.guess.episodes,
+										episodes: movie ?? video.guess.episodes,
 									},
 								}))
 							}
@@ -521,7 +534,7 @@ const FileRow = ({
 	files: boolean;
 	serie?: string;
 	selected: boolean;
-	onSelect?: (e: GestureResponderEvent) => void;
+	onSelect: (e: GestureResponderEvent) => void;
 	// false when the episode isn't in the show, undefined while unknown
 	exists?: (ep: EpisodeGuess) => boolean | undefined;
 	resolve?: (ep: EpisodeGuess) => Entry | undefined;
@@ -533,17 +546,20 @@ const FileRow = ({
 		<View
 			className={cn(
 				"mx-3 flex-row flex-wrap items-center gap-x-3 gap-y-2 rounded-xl py-2 pr-2 pl-3 select-none",
-				selected ? "bg-selected" : "hover:bg-card",
+				files
+					? ["hover:bg-card", !selected && "opacity-60"]
+					: selected
+						? "bg-selected"
+						: "hover:bg-card",
 			)}
 		>
 			<PressableFeedback
 				onPress={onSelect}
-				disabled={!onSelect}
-				role={onSelect ? "checkbox" : undefined}
+				role="checkbox"
 				aria-checked={selected}
 				className="min-w-0 flex-1 basis-56 flex-row items-center gap-3 rounded-md py-1 ring-highlight outline-0 focus-visible:ring-3"
 			>
-				{onSelect && <Checkbox checked={selected} />}
+				<Checkbox checked={selected} />
 				<View className="min-w-0 flex-1 gap-0.5">
 					<P
 						numberOfLines={1}
