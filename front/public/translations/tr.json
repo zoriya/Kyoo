@@ -335,14 +335,7 @@
 		"politics": "Siyaset"
 	},
 	"videos-map": {
-		"none": "HİÇBİRİ",
 		"add": "Başka bir video daha ekle",
-		"delete": "Diziden videoyu çıkar",
-		"validate": "Tahmini doğrula ve diziye ekle",
-		"no-guess": "Bu videonun bu seriden olduğunu tahmin ediyoruz, ancak emin değiliz",
-		"related": "{{title}} içeriği ile alakalı videolar eklendi",
-		"sort-path": "Yol",
-		"sort-entry": "Bölüm sırası",
 		"no-video": "Bu dizi ile alakalı bir video dosyası mevcut değil."
 	},
 	"profile": {

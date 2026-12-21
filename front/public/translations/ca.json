@@ -58,14 +58,7 @@
 		}
 	},
 	"videos-map": {
-		"none": "CAP",
 		"add": "Afegeix un altre vídeo",
-		"delete": "Elimina el vídeo de la sèrie",
-		"validate": "Valida la suposició i afegeix el vídeo a la sèrie",
-		"no-guess": "S'ha deduït que aquest vídeo forma part d'aquesta sèrie, però no sabem de quin episodi es tracta",
-		"related": "S'han afegit vídeos relacionats amb el títol {{title}}",
-		"sort-path": "Camí",
-		"sort-entry": "Ordre d'episodis",
 		"no-video": "No hi ha cap fitxer de vídeo enllaçat a aquesta sèrie."
 	},
 	"browse": {
