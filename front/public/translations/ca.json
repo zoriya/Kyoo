@@ -395,9 +395,7 @@
 			}
 		},
 		"add": {
-			"title": "Afegeix a la biblioteca",
 			"searchPlaceholder": "Cerca una pel·lícula o sèrie...",
-			"year": "Any",
 			"library": "Biblioteca",
 			"movies": "Pel·lícules",
 			"series": "Sèries",

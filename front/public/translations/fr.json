@@ -514,9 +514,7 @@
 			}
 		},
 		"add": {
-			"title": "Ajouter à la bibliothèque",
 			"searchPlaceholder": "Rechercher un film, série...",
-			"year": "Année",
 			"library": "Bibliothèque",
 			"movies": "Films",
 			"series": "Séries",

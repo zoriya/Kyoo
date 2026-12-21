@@ -299,9 +299,7 @@
 			"progress-failed": "{{count}} gescheitert"
 		},
 		"add": {
-			"title": "Zur Bibliothek hinzufügen",
 			"searchPlaceholder": "Suche einen Film oder Serie...",
-			"year": "Jahr",
 			"library": "Bibliothek",
 			"movies": "Filme",
 			"series": "Serien",
