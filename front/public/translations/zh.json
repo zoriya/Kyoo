@@ -289,14 +289,7 @@
 		"politics": "政治"
 	},
 	"videos-map": {
-		"none": "无",
 		"add": "添加另一个视频",
-		"delete": "从剧集中移除视频",
-		"validate": "确认识别结果并添加到剧集",
-		"no-guess": "已识别该视频属于本剧集，但无法确定具体集数",
-		"related": "已添加与《{{title}}》相关的视频",
-		"sort-path": "路径",
-		"sort-entry": "集数顺序",
 		"no-video": "尚未有视频文件关联到本剧集。"
 	},
 	"profile": {

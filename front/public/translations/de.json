@@ -333,14 +333,7 @@
 		"action": "Action"
 	},
 	"videos-map": {
-		"none": "KEINE",
 		"add": "Ein weiteres Video hinzufügen",
-		"delete": "Video aus der Serie entfernen",
-		"validate": "Erkannte Serie bestätigen und Video hinzufügen",
-		"no-guess": "Dieses Video wurde als Teil dieser Serie erkannt, aber wir wissen nicht welche Folge",
-		"related": "Videos mit Bezug zum Titel {{title}} hinzugefügt",
-		"sort-path": "Pfad",
-		"sort-entry": "Reihenfolge der Folgen",
 		"no-video": "Keine Video-Datei mit dieser Serie verknüpft."
 	},
 	"profile": {

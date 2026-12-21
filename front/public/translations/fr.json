@@ -570,14 +570,7 @@
 		"reality": "Télé-réalité"
 	},
 	"videos-map": {
-		"none": "NONE",
 		"add": "Ajouter une autre vidéo",
-		"delete": "Retirer une vidéo de la série",
-		"no-guess": "Cette vidéo a été détectée comme faisant partie de cette série, mais l'épisode est inconnu",
-		"validate": "Valider et ajouter la vidéo à la série",
-		"related": "Ajout de vidéos liées au titre {{title}}",
-		"sort-path": "Chemin",
-		"sort-entry": "Ordre des épisodes",
 		"no-video": "Aucun fichier vidéo lié à cette série."
 	},
 	"profile": {
