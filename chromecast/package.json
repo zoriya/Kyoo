@@ -11,7 +11,7 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"@material-symbols/svg-400": "^0.47.6",
+		"@material-symbols/svg-400": "^0.51.0",
 		"hls-parser": "^0.16.1",
 		"jassub": "1.8.8",
 		"libpgs": "^0.9.0"
