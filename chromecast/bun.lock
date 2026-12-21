@@ -5,7 +5,7 @@
     "": {
       "name": "kyoo-chromecast-receiver",
       "dependencies": {
-        "@material-symbols/svg-400": "^0.47.6",
+        "@material-symbols/svg-400": "^0.51.0",
         "hls-parser": "^0.16.1",
         "jassub": "1.8.8",
         "libpgs": "^0.9.0",
@@ -212,7 +212,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@material-symbols/svg-400": ["@material-symbols/svg-400@0.47.6", "", {}, "sha512-lXYsZWNXXu6gTVTAS/aRtOuKrjYhbyl1Y/t1JELXku3GZe0DLPfQ8O8UcbHGs1H22s32kGJVilkTKO2OkGzPXA=="],
+    "@material-symbols/svg-400": ["@material-symbols/svg-400@0.51.0", "", {}, "sha512-PYDkdBO+hmIkI+2+AKXdQChuF7r+s6YvjfOJG9HaNE8K6e2t6lYb5xjTt+iu8LwJQsc0oOBwKj0n97wgge/Uxg=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.152.0", "", {}, "sha512-oM/5rLBm2tPkg0iBgkH/FOeR3PCDpY19GTgAZjMFM8h9WI9VW7cLgzp6nwtarYKmovavIQZ+Fe/RKX/8C8O/Rw=="],
 
