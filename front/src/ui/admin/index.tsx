@@ -1,4 +1,3 @@
-export * from "./remap";
+export * from "./modals";
 export * from "./streams";
 export * from "./users";
-export * from "./videos-modal";

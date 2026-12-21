@@ -34,21 +34,19 @@ export const Overlay = ({
 	return (
 		<FocusTrap onBack={close} title={title} className="absolute inset-0">
 			<KeyboardAvoidingView behavior="padding" className="flex-1">
-				<Pressable
-					className="flex-1 cursor-default! items-center justify-center bg-black/60 max-md:px-4"
-					onPress={close}
-					tabIndex={-1}
-					focusable={false}
-				>
+				<View className="flex-1 items-center justify-center max-md:px-4">
 					<Pressable
-						className={cn(
-							"w-full max-w-3xl rounded-2xl border border-outline bg-background shadow-2xl shadow-black/40",
-							"max-h-[90%] cursor-default! overflow-hidden",
-							containerClassName,
-						)}
-						onPress={(e) => e.preventDefault()}
+						className="absolute inset-0 cursor-default! bg-black/60"
+						onPress={close}
 						tabIndex={-1}
 						focusable={false}
+					/>
+					<View
+						className={cn(
+							"w-full max-w-3xl rounded-2xl border border-outline bg-background shadow-2xl shadow-black/40",
+							"max-h-[90%] overflow-hidden",
+							containerClassName,
+						)}
 					>
 						<View className="flex-row items-center gap-3 px-6 pt-6 pr-16 pb-2">
 							{icon && (
@@ -87,8 +85,8 @@ export const Overlay = ({
 								className="absolute top-4 right-4"
 							/>
 						)}
-					</Pressable>
-				</Pressable>
+					</View>
+				</View>
 			</KeyboardAvoidingView>
 		</FocusTrap>
 	);

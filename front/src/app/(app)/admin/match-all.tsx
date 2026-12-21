@@ -1,12 +1,12 @@
-import { AddPage } from "~/ui/admin/add";
+import { MatchAllModal } from "~/ui/admin";
 import { NeedPermission } from "~/ui/need-permission";
 
 export { ModalErrorBoundary as ErrorBoundary } from "~/ui/error-boundary";
 
-export default function AddRoute() {
+export default function MatchAllRoute() {
 	return (
 		<NeedPermission permission="scanner.add">
-			<AddPage allowLibrary={false} videos={[]} />
+			<MatchAllModal />
 		</NeedPermission>
 	);
 }

@@ -24,6 +24,7 @@ export * from "./select";
 export * from "./side-menu";
 export * from "./skeleton";
 export * from "./slider";
+export * from "./stepper";
 export * from "./switch";
 export * from "./tabs";
 export * from "./text";

@@ -5,6 +5,7 @@ import { auth } from "~/auth";
 import { db, type Transaction } from "~/db";
 import { entries, entryVideoJoin, shows, videos } from "~/db/schema";
 import { sqlarr, unnest } from "~/db/utils";
+import { KError, KErrorT } from "~/models/error";
 import { bubble } from "~/models/examples";
 import { isUuid } from "~/models/utils";
 import { SeedVideo } from "~/models/video";
@@ -82,6 +83,8 @@ export async function linkVideos(
 	}[],
 	// pk of videos whose existing links should be replaced by the new ones
 	replace: number[] = [],
+	// fail instead of silently dropping links to entries that don't exist
+	strict = false,
 ) {
 	const removedQ = tx.$with("removed").as(
 		tx
@@ -130,6 +133,69 @@ export async function linkVideos(
 		.innerJoin(shows, eq(entries.showPk, shows.pk))
 		.as("entriesQ");
 
+	const matchEntry = or(
+		and(sql`j.entry ? 'slug'`, eq(entriesQ.slug, sql`j.entry->>'slug'`)),
+		and(
+			sql`j.entry ? 'movie'`,
+			or(
+				eq(entriesQ.showId, sql`(j.entry #>> '{movie, id}')::uuid`),
+				eq(entriesQ.showSlug, sql`j.entry #>> '{movie, slug}'`),
+			),
+			eq(entriesQ.kind, "movie"),
+		),
+		and(
+			sql`j.entry ? 'serie'`,
+			or(
+				eq(entriesQ.showId, sql`(j.entry #>> '{serie, id}')::uuid`),
+				eq(entriesQ.showSlug, sql`j.entry #>> '{serie, slug}'`),
+			),
+			or(
+				and(
+					sql`j.entry ?& array['season', 'episode']`,
+					eq(entriesQ.seasonNumber, sql`(j.entry->>'season')::integer`),
+					eq(entriesQ.episodeNumber, sql`(j.entry->>'episode')::integer`),
+					eq(entriesQ.kind, "episode"),
+				),
+				and(
+					sql`j.entry ? 'order'`,
+					eq(entriesQ.order, sql`(j.entry->>'order')::float`),
+				),
+				and(
+					sql`j.entry ? 'special'`,
+					eq(entriesQ.episodeNumber, sql`(j.entry->>'special')::integer`),
+					eq(entriesQ.kind, "special"),
+				),
+			),
+		),
+		and(
+			sql`j.entry ? 'externalId'`,
+			sql`
+			(select jsonb_object_agg(key, jsonb_build_array(value))
+			from jsonb_each(j.entry->'externalId'))
+			<@ ${entriesQ.externalId}`,
+		),
+	)!;
+
+	if (strict && links.length) {
+		const found = await tx
+			.selectDistinct({ idx: sql<number>`j.idx` })
+			.from(
+				unnest(
+					links.map((x, idx) => ({ ...x, idx })),
+					"j",
+					{ video: "integer", entry: "jsonb", idx: "integer" },
+				),
+			)
+			.innerJoin(entriesQ, matchEntry);
+		const missing = links.filter((_, i) => !found.some((x) => x.idx === i));
+		if (missing.length) {
+			throw new KErrorT(
+				"Some entries to link do not exist.",
+				missing.map((x) => x.entry),
+			);
+		}
+	}
+
 	const renderVid = alias(videos, "renderVid");
 	const hasRenderingQ = or(
 		gt(
@@ -165,63 +231,7 @@ export async function linkVideos(
 						}),
 					)
 					.innerJoin(videos, eq(videos.pk, sql`j.video`))
-					.innerJoin(
-						entriesQ,
-						or(
-							and(
-								sql`j.entry ? 'slug'`,
-								eq(entriesQ.slug, sql`j.entry->>'slug'`),
-							),
-							and(
-								sql`j.entry ? 'movie'`,
-								or(
-									eq(entriesQ.showId, sql`(j.entry #>> '{movie, id}')::uuid`),
-									eq(entriesQ.showSlug, sql`j.entry #>> '{movie, slug}'`),
-								),
-								eq(entriesQ.kind, "movie"),
-							),
-							and(
-								sql`j.entry ? 'serie'`,
-								or(
-									eq(entriesQ.showId, sql`(j.entry #>> '{serie, id}')::uuid`),
-									eq(entriesQ.showSlug, sql`j.entry #>> '{serie, slug}'`),
-								),
-								or(
-									and(
-										sql`j.entry ?& array['season', 'episode']`,
-										eq(
-											entriesQ.seasonNumber,
-											sql`(j.entry->>'season')::integer`,
-										),
-										eq(
-											entriesQ.episodeNumber,
-											sql`(j.entry->>'episode')::integer`,
-										),
-										eq(entriesQ.kind, "episode"),
-									),
-									and(
-										sql`j.entry ? 'order'`,
-										eq(entriesQ.order, sql`(j.entry->>'order')::float`),
-									),
-									and(
-										sql`j.entry ? 'special'`,
-										eq(
-											entriesQ.episodeNumber,
-											sql`(j.entry->>'special')::integer`,
-										),
-										eq(entriesQ.kind, "special"),
-									),
-								),
-							),
-							and(
-								sql`j.entry ? 'externalId'`,
-								sql`
-								(select jsonb_object_agg(key, jsonb_build_array(value))
-								from jsonb_each(j.entry->'externalId'))
-								<@ ${entriesQ.externalId}`,
-							),
-						),
-					),
+					.innerJoin(entriesQ, matchEntry),
 			)
 			.onConflictDoUpdate({
 				target: [entryVideoJoin.entryPk, entryVideoJoin.videoPk],
@@ -346,10 +356,12 @@ export const videoLinkH = new Elysia({ prefix: "/videos", tags: ["videos"] })
 		async ({ body, status }) => {
 			return await db.transaction(async (tx) => {
 				const [vids, mapped] = await mapBody(tx, body);
+				// links are replaced, a typo would unlink the video
 				const links = await linkVideos(
 					tx,
 					mapped,
 					vids.map((x) => x.pk),
+					true,
 				);
 
 				return status(
@@ -365,11 +377,12 @@ export const videoLinkH = new Elysia({ prefix: "/videos", tags: ["videos"] })
 		{
 			detail: {
 				description:
-					"Override all links between the specified videos and entries.",
+					"Override all links between the specified videos and entries. Fails if an entry doesn't exist.",
 			},
 			body: LinkReq,
 			response: {
 				201: LinkRet,
+				422: KError,
 			},
 		},
 	)

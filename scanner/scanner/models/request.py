@@ -17,6 +17,7 @@ class Request(Model, extra="allow"):
 	videos: list[Request.Video]
 	# only for refreshes
 	show_id: str | None = None
+	priority: int = 0
 
 	class Video(Model):
 		id: str

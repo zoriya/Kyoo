@@ -193,6 +193,22 @@ describe("Video get/deletion", () => {
 		);
 	});
 
+	it("Filter unmatched by title", async () => {
+		let [resp, body] = await getUnmatched({
+			filter: "title eq mia",
+			sort: "path",
+		});
+		expectStatus(resp, body).toBe(200);
+		expect(body.items.map((x: any) => x.path)).toEqual([
+			"/video/mia s1e13 unknown test.mkv",
+			"/video/mia-unlinked.mkv",
+		]);
+
+		[resp, body] = await getUnmatched({ filter: "title eq mi" });
+		expectStatus(resp, body).toBe(200);
+		expect(body.items).toBeArrayOfSize(0);
+	});
+
 	it("Mismatch title guess", async () => {
 		let [resp, body] = await createVideo({
 			guess: {

@@ -195,6 +195,18 @@ describe("Parse filter", () => {
 		});
 	});
 
+	it("Handle escaped quotes in strings", () => {
+		const ret = parse(String.raw`name eq "a \"b\" 'c' \\" and name eq 'it\'s'`);
+		expect(ret).toMatchObject({
+			ok: true,
+			value: {
+				type: "and",
+				lhs: { value: { type: "string", value: "a \"b\" 'c' \\" } },
+				rhs: { value: { type: "string", value: "it's" } },
+			},
+		});
+	});
+
 	it("Handle eq with string, no quote", () => {
 		const ret = parse("tags eq magic");
 		expect(ret).toMatchObject({

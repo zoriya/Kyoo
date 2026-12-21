@@ -1,5 +1,6 @@
 import { isLetter } from "char-info";
 import {
+	anyChar,
 	anyStringOf,
 	charWhere,
 	digit,
@@ -111,15 +112,17 @@ const enumVal = v(
 		map((e) => ({ type: "enum" as const, value: e })),
 	),
 ).expects("an enum value");
-const strVal = noCharOf('"')
-	.pipe(
+// `\` escapes the next char (`"a \"b\""` -> `a "b"`)
+const quoted = (q: string) =>
+	noCharOf(`${q}\\`).pipe(
+		or(string("\\").pipe(qthen(anyChar()))),
 		many1(),
 		stringify(),
-		between('"'),
-		or(
-			noCharOf("'").pipe(many1(), stringify(), between("'")),
-			noCharOf(" )").pipe(many1(), stringify()),
-		),
+		between(q),
+	);
+const strVal = quoted('"')
+	.pipe(
+		or(quoted("'"), noCharOf(" )").pipe(many1(), stringify())),
 		map((s) => ({ type: "string" as const, value: s })),
 	)
 	.expects("a string");

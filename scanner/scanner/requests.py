@@ -22,12 +22,13 @@ class RequestCreator:
 	async def enqueue(self, requests: list[Request]):
 		ret = await self._pool.fetchmany(
 			"""
-			insert into scanner.requests(kind, title, year, external_id, videos, show_id)
-				values ($1, $2, $3, $4, $5, $6)
+			insert into scanner.requests(kind, title, year, external_id, videos, show_id, priority)
+				values ($1, $2, $3, $4, $5, $6, $7)
 			on conflict (kind, title, year)
 				do update set
 					videos = requests.videos || excluded.videos,
-					show_id = coalesce(excluded.show_id, requests.show_id)
+					show_id = coalesce(excluded.show_id, requests.show_id),
+					priority = greatest(excluded.priority, requests.priority)
 			returning
 				pk::text as id
 			""",
@@ -39,6 +40,7 @@ class RequestCreator:
 					x["external_id"],
 					x["videos"],
 					x["show_id"],
+					x["priority"],
 				]
 				for x in TypeAdapter(list[Request]).dump_python(requests)
 			],
@@ -152,6 +154,8 @@ class RequestProcessor:
 							status = 'running'
 							and now() - started_at > interval '30 minutes'
 						)
+					order by
+						priority desc
 					limit 1
 					for update
 						skip locked)

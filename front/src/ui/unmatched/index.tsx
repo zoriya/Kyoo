@@ -162,7 +162,11 @@ const GuessGroup = ({
 				</SubP>
 				<Button
 					as={Link}
-					href={`/admin/match/${videos[0].id}?q=${title}${videos.length > 1 ? `&all=${encodeURIComponent(title)}` : ""}`}
+					href={
+						videos.length > 1
+							? `/admin/match-all?title=${encodeURIComponent(title)}&q=${title}`
+							: `/admin/match/${videos[0].id}?q=${title}`
+					}
 					text={
 						videos.length > 1
 							? t("admin.unmatched.match-all", { count: videos.length })
