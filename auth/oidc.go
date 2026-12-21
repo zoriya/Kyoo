@@ -72,24 +72,62 @@ func (h *Handler) isAllowedRedirectUrl(redirectURL string) bool {
 // @Failure      404  {object}  KError "Unknown OIDC provider"
 // @Router /oidc/login/{provider} [get]
 func (h *Handler) OidcLogin(c *echo.Context) error {
+	authURL, err := h.startOidcLogin(c, nil)
+	if err != nil {
+		return err
+	}
+	return c.Redirect(http.StatusFound, authURL)
+}
+
+type OidcLinkUrl struct {
+	// URL of the provider's authorization page, open it in a browser to continue linking.
+	Url string `json:"url"`
+}
+
+// @Summary      OIDC link
+// @Description  Start an OIDC login with a provider to link it to the current account.
+// @Description  The returned url should be opened in a browser.
+// @Tags         oidc
+// @Produce      json
+// @Security     Jwt
+// @Param        provider     path  string  true   "OIDC provider id"  Example(google)
+// @Param        redirectUrl  query string  true   "URL to redirect the browser to after provider callback"
+// @Param        tenant       query string  false  "Optional tenant passthrough for federated setups"
+// @Success      200  {object}  OidcLinkUrl
+// @Failure      400  {object}  KError "Missing redirectUrl"
+// @Failure      404  {object}  KError "Unknown OIDC provider"
+// @Router /oidc/login/{provider} [post]
+func (h *Handler) OidcLink(c *echo.Context) error {
+	uid, err := GetCurrentUserId(c)
+	if err != nil {
+		return err
+	}
+	authURL, err := h.startOidcLogin(c, &uid)
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, OidcLinkUrl{Url: authURL})
+}
+
+func (h *Handler) startOidcLogin(c *echo.Context, userId *uuid.UUID) (string, error) {
 	ctx := c.Request().Context()
 	provider, err := h.getOidcProvider(c.Param("provider"))
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	redirectURL := c.QueryParam("redirectUrl")
 	if redirectURL == "" {
-		return echo.NewHTTPError(http.StatusBadRequest, "Missing redirectUrl")
+		return "", echo.NewHTTPError(http.StatusBadRequest, "Missing redirectUrl")
 	}
 	if !h.isAllowedRedirectUrl(redirectURL) {
-		return echo.NewHTTPError(http.StatusBadRequest, "Unauthorized redirectUrl, ask your server admin to whitelist it.")
+		return "", echo.NewHTTPError(http.StatusBadRequest, "Unauthorized redirectUrl, ask your server admin to whitelist it.")
 	}
 
 	opaque := make([]byte, 64)
 	_, err = rand.Read(opaque)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	_, err = h.db.CreateOidcLogin(ctx, dbc.CreateOidcLoginParams{
@@ -97,14 +135,15 @@ func (h *Handler) OidcLogin(c *echo.Context) error {
 		Opaque:      base64.RawURLEncoding.EncodeToString(opaque),
 		RedirectUrl: redirectURL,
 		Tenant:      c.QueryParam("tenant"),
+		UserId:      userId,
 	})
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	authURL, err := url.Parse(provider.Authorization)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, "Invalid OIDC authorization URL")
+		return "", echo.NewHTTPError(http.StatusInternalServerError, "Invalid OIDC authorization URL")
 	}
 	params := authURL.Query()
 	params.Set("response_type", "code")
@@ -119,7 +158,7 @@ func (h *Handler) OidcLogin(c *echo.Context) error {
 	authURL.RawQuery = params.Encode()
 
 	go h.db.CleanupOidcLogins(ctx)
-	return c.Redirect(http.StatusFound, authURL.String())
+	return authURL.String(), nil
 }
 
 // @Summary      OIDC logged callback
@@ -188,7 +227,7 @@ func (h *Handler) OidcLogged(c *echo.Context) error {
 // @Param        token         query  string  true   "Opaque token returned by /oidc/logged/:provider"
 // @Param        tenant        query  string  false  "Optional tenant passthrough for federated setups"
 // @Param        device        query  string  false  "The device the created session will be used on"  example(android tv)
-// @Param        Authorization header string  false  "Bearer token to link provider to current account"
+// @Param        Authorization header string  false  "Bearer token of the user that started the link (POST /oidc/login/:provider). Must be omitted for a normal login."
 // @Success      201  {object}  SessionWToken
 // @Failure      404  {object}  KError "Unknown OIDC provider"
 // @Failure      410  {object}  KError "Login token expired or already used"
@@ -215,6 +254,16 @@ func (h *Handler) OidcCallback(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "Missing authorization code")
 	}
 
+	// Only link when the login was started by this same user (POST /oidc/login/:provider),
+	// otherwise anyone could make a logged-in user consume a login they started themselves.
+	uid, authErr := GetCurrentUserId(c)
+	if login.UserId == nil && authErr == nil {
+		return echo.NewHTTPError(http.StatusForbidden, "This login was not started to link an account.")
+	}
+	if login.UserId != nil && (authErr != nil || *login.UserId != uid) {
+		return echo.NewHTTPError(http.StatusForbidden, "This link was started by another user.")
+	}
+
 	token, err := h.exchangeOidcCode(c, provider, *login.Code)
 	if err != nil {
 		return err
@@ -224,7 +273,7 @@ func (h *Handler) OidcCallback(c *echo.Context) error {
 		return err
 	}
 
-	if uid, err := GetCurrentUserId(c); err == nil {
+	if login.UserId != nil {
 		return h.LinkOidcTo(c, provider, profile, token, uid)
 	}
 	return h.CreateUserByOidc(c, provider, profile, token)

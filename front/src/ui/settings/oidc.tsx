@@ -3,7 +3,7 @@ import Remove from "@material-symbols/svg-400/outlined/close.svg";
 import OpenProfile from "@material-symbols/svg-400/outlined/open_in_new.svg";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image } from "react-native";
+import { Image, Linking, Platform } from "react-native";
 import { Fetch, type QueryIdentifier, useMutation } from "~/data";
 import { type KyooError, User } from "~/models";
 import { AuthInfo } from "~/models/auth-info";
@@ -14,7 +14,15 @@ import { PrefButton, Preference, SettingsContainer } from "./base";
 export const OidcSettings = () => {
 	const { t } = useTranslation();
 	const account = useAccount()!;
-	const [unlinkError, setUnlinkError] = useState<string | null>(null);
+	const [error, setError] = useState<string | null>(null);
+	const { mutate: linkAccount } = useMutation<
+		{ provider: string; redirectUrl: string },
+		{ url: string }
+	>(({ provider, redirectUrl }) => ({
+		method: "POST",
+		path: ["auth", "oidc", "login", provider],
+		params: { redirectUrl },
+	}));
 	const { mutate: unlinkAccount } = useMutation((provider: string) => ({
 		method: "DELETE",
 		path: ["auth", "oidc", "login", provider],
@@ -34,7 +42,7 @@ export const OidcSettings = () => {
 			Render={(info) =>
 				Object.keys(info.oidc).length === 0 ? null : (
 					<SettingsContainer title={t("settings.oidc.label")}>
-						{unlinkError && <P className="text-red-500">{unlinkError}</P>}
+						{error && <P className="text-red-500">{error}</P>}
 						{Object.entries(info.oidc).map(([id, x]) => {
 							const acc = account.oidc[id];
 							return (
@@ -74,11 +82,11 @@ export const OidcSettings = () => {
 											<IconButton
 												icon={Remove}
 												onPress={async () => {
-													setUnlinkError(null);
+													setError(null);
 													try {
 														await unlinkAccount(id);
 													} catch (e) {
-														setUnlinkError((e as KyooError).message);
+														setError((e as KyooError).message);
 													}
 												}}
 												{...tooltip(
@@ -89,9 +97,19 @@ export const OidcSettings = () => {
 									) : (
 										<PrefButton
 											text={t("settings.oidc.link")}
-											as={Link}
-											href={x.link}
-											replace
+											onPress={async () => {
+												setError(null);
+												try {
+													const { url } = await linkAccount({
+														provider: id,
+														redirectUrl: x.linkRedirect,
+													});
+													if (Platform.OS === "web") window.open(url, "_self");
+													else await Linking.openURL(url);
+												} catch (e) {
+													setError((e as KyooError).message);
+												}
+											}}
 										/>
 									)}
 								</Preference>

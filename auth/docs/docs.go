@@ -501,7 +501,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Bearer token to link provider to current account",
+                        "description": "Bearer token of the user that started the link (POST /oidc/login/:provider). Must be omitted for a normal login.",
                         "name": "Authorization",
                         "in": "header"
                     }
@@ -622,6 +622,64 @@ const docTemplate = `{
                 "responses": {
                     "302": {
                         "description": "Found"
+                    },
+                    "400": {
+                        "description": "Missing redirectUrl",
+                        "schema": {
+                            "$ref": "#/definitions/main.KError"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown OIDC provider",
+                        "schema": {
+                            "$ref": "#/definitions/main.KError"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Jwt": []
+                    }
+                ],
+                "description": "Start an OIDC login with a provider to link it to the current account.\nThe returned url should be opened in a browser.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "oidc"
+                ],
+                "summary": "OIDC link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "google",
+                        "description": "OIDC provider id",
+                        "name": "provider",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "URL to redirect the browser to after provider callback",
+                        "name": "redirectUrl",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Optional tenant passthrough for federated setups",
+                        "name": "tenant",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/main.OidcLinkUrl"
+                        }
                     },
                     "400": {
                         "description": "Missing redirectUrl",
@@ -1898,6 +1956,15 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "main.OidcLinkUrl": {
+            "type": "object",
+            "properties": {
+                "url": {
+                    "description": "URL of the provider's authorization page, open it in a browser to continue linking.",
                     "type": "string"
                 }
             }

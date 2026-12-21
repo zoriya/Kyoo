@@ -415,6 +415,7 @@ func main() {
 	r.PATCH("/device", h.ApproveDeviceLogin)
 
 	g.GET("/oidc/login/:provider", h.OidcLogin)
+	r.POST("/oidc/login/:provider", h.OidcLink)
 	r.DELETE("/oidc/login/:provider", h.OidcUnlink)
 	g.GET("/oidc/logged/:provider", h.OidcLogged)
 

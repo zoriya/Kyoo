@@ -29,7 +29,7 @@ where
 	and tenant = $3
 	and created_at + interval '10 min' > now()::timestamptz
 returning
-	pk, id, opaque, provider, redirect_url, tenant, code, created_at
+	pk, id, opaque, provider, redirect_url, tenant, code, created_at, user_id
 `
 
 type ConsumeOidcLoginParams struct {
@@ -50,22 +50,24 @@ func (q *Queries) ConsumeOidcLogin(ctx context.Context, arg ConsumeOidcLoginPara
 		&i.Tenant,
 		&i.Code,
 		&i.CreatedAt,
+		&i.UserId,
 	)
 	return i, err
 }
 
 const createOidcLogin = `-- name: CreateOidcLogin :one
-insert into keibi.oidc_login(provider, opaque, redirect_url, tenant)
-	values ($1, $2, $3, $4)
+insert into keibi.oidc_login(provider, opaque, redirect_url, tenant, user_id)
+	values ($1, $2, $3, $4, $5)
 returning
-	pk, id, opaque, provider, redirect_url, tenant, code, created_at
+	pk, id, opaque, provider, redirect_url, tenant, code, created_at, user_id
 `
 
 type CreateOidcLoginParams struct {
-	Provider    string `json:"provider"`
-	Opaque      string `json:"opaque"`
-	RedirectUrl string `json:"redirectUrl"`
-	Tenant      string `json:"tenant"`
+	Provider    string     `json:"provider"`
+	Opaque      string     `json:"opaque"`
+	RedirectUrl string     `json:"redirectUrl"`
+	Tenant      string     `json:"tenant"`
+	UserId      *uuid.UUID `json:"userId"`
 }
 
 func (q *Queries) CreateOidcLogin(ctx context.Context, arg CreateOidcLoginParams) (OidcLogin, error) {
@@ -74,6 +76,7 @@ func (q *Queries) CreateOidcLogin(ctx context.Context, arg CreateOidcLoginParams
 		arg.Opaque,
 		arg.RedirectUrl,
 		arg.Tenant,
+		arg.UserId,
 	)
 	var i OidcLogin
 	err := row.Scan(
@@ -85,6 +88,7 @@ func (q *Queries) CreateOidcLogin(ctx context.Context, arg CreateOidcLoginParams
 		&i.Tenant,
 		&i.Code,
 		&i.CreatedAt,
+		&i.UserId,
 	)
 	return i, err
 }
@@ -102,7 +106,7 @@ func (q *Queries) DeleteOidcLoginById(ctx context.Context, id uuid.UUID) error {
 
 const getOidcLoginByOpaque = `-- name: GetOidcLoginByOpaque :one
 select
-	pk, id, opaque, provider, redirect_url, tenant, code, created_at
+	pk, id, opaque, provider, redirect_url, tenant, code, created_at, user_id
 from
 	keibi.oidc_login
 where
@@ -128,6 +132,7 @@ func (q *Queries) GetOidcLoginByOpaque(ctx context.Context, arg GetOidcLoginByOp
 		&i.Tenant,
 		&i.Code,
 		&i.CreatedAt,
+		&i.UserId,
 	)
 	return i, err
 }

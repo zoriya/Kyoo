@@ -198,6 +198,13 @@ definitions:
       name:
         type: string
     type: object
+  main.OidcLinkUrl:
+    properties:
+      url:
+        description: URL of the provider's authorization page, open it in a browser
+          to continue linking.
+        type: string
+    type: object
   main.Page-main_ApiKey:
     properties:
       items:
@@ -802,7 +809,8 @@ paths:
         in: query
         name: device
         type: string
-      - description: Bearer token to link provider to current account
+      - description: Bearer token of the user that started the link (POST /oidc/login/:provider).
+          Must be omitted for a normal login.
         in: header
         name: Authorization
         type: string
@@ -919,6 +927,46 @@ paths:
           schema:
             $ref: '#/definitions/main.KError'
       summary: OIDC login
+      tags:
+      - oidc
+    post:
+      description: |-
+        Start an OIDC login with a provider to link it to the current account.
+        The returned url should be opened in a browser.
+      parameters:
+      - description: OIDC provider id
+        example: google
+        in: path
+        name: provider
+        required: true
+        type: string
+      - description: URL to redirect the browser to after provider callback
+        in: query
+        name: redirectUrl
+        required: true
+        type: string
+      - description: Optional tenant passthrough for federated setups
+        in: query
+        name: tenant
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OidcLinkUrl'
+        "400":
+          description: Missing redirectUrl
+          schema:
+            $ref: '#/definitions/main.KError'
+        "404":
+          description: Unknown OIDC provider
+          schema:
+            $ref: '#/definitions/main.KError'
+      security:
+      - Jwt: []
+      summary: OIDC link
       tags:
       - oidc
   /presign:

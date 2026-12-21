@@ -1,6 +1,6 @@
 -- name: CreateOidcLogin :one
-insert into keibi.oidc_login(provider, opaque, redirect_url, tenant)
-	values ($1, $2, $3, $4)
+insert into keibi.oidc_login(provider, opaque, redirect_url, tenant, user_id)
+	values ($1, $2, $3, $4, $5)
 returning
 	*;
 
