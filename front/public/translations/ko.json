@@ -393,14 +393,12 @@
 			"none": "없음"
 		},
 		"add": {
-			"title": "라이브러리에 추가",
 			"searchPlaceholder": "영화 또는 시리즈 검색...",
 			"library": "라이브러리",
 			"movies": "영화",
 			"series": "시리즈",
 			"noResults": "검색 결과가 없습니다",
-			"typeToSearch": "영화 또는 시리즈 이름을 입력하세요",
-			"year": "연도"
+			"typeToSearch": "영화 또는 시리즈 이름을 입력하세요"
 		}
 	},
 	"videos-map": {

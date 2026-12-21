@@ -301,9 +301,7 @@
 			"progress-failed": "­{{count}} başarısız"
 		},
 		"add": {
-			"title": "Kütüphaneye ekle",
 			"searchPlaceholder": "Bir film ya da dizi ara...",
-			"year": "Yıl",
 			"library": "Kütüphane",
 			"movies": "Filmler",
 			"series": "Diziler",
