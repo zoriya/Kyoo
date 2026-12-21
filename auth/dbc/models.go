@@ -44,14 +44,15 @@ type OidcHandle struct {
 }
 
 type OidcLogin struct {
-	Pk          int32     `json:"pk"`
-	Id          uuid.UUID `json:"id"`
-	Opaque      string    `json:"opaque"`
-	Provider    string    `json:"provider"`
-	RedirectUrl string    `json:"redirectUrl"`
-	Tenant      string    `json:"tenant"`
-	Code        *string   `json:"code"`
-	CreatedAt   time.Time `json:"createdAt"`
+	Pk          int32      `json:"pk"`
+	Id          uuid.UUID  `json:"id"`
+	Opaque      string     `json:"opaque"`
+	Provider    string     `json:"provider"`
+	RedirectUrl string     `json:"redirectUrl"`
+	Tenant      string     `json:"tenant"`
+	Code        *string    `json:"code"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	UserId      *uuid.UUID `json:"userId"`
 }
 
 type Presign struct {

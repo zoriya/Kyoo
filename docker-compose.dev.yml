@@ -197,6 +197,7 @@ services:
               device_ids:
                 - nvidia.com/gpu=all
     environment:
+      - JWKS_URL=http://auth:4568/.well-known/jwks.json
       - GOCODER_HWACCEL=nvidia
     profiles: ['nvidia']
   transcoder-vaapi:
@@ -204,6 +205,7 @@ services:
     devices:
       - /dev/dri:/dev/dri
     environment:
+      - JWKS_URL=http://auth:4568/.well-known/jwks.json
       - GOCODER_HWACCEL=vaapi
       - GOCODER_VAAPI_RENDERER=${GOCODER_VAAPI_RENDERER:-/dev/dri/renderD128}
     profiles: ['vaapi']
@@ -213,6 +215,7 @@ services:
     devices:
       - /dev/dri:/dev/dri
     environment:
+      - JWKS_URL=http://auth:4568/.well-known/jwks.json
       - GOCODER_HWACCEL=qsv
       - GOCODER_QSV_RENDERER=${GOCODER_QSV_RENDERER:-/dev/dri/renderD128}
     profiles: ['qsv']

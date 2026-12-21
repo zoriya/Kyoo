@@ -27,7 +27,7 @@ const authInfo = z
 					{
 						...info,
 						connect: `${x.publicUrl}/auth/oidc/login/${provider}?redirectUrl=${encodeURIComponent(redirect)}`,
-						link: `${x.publicUrl}/auth/oidc/login/${provider}?redirectUrl=${encodeURIComponent(`${redirect}?link=true`)}`,
+						linkRedirect: `${redirect}?link=true`,
 					},
 				]),
 			),
