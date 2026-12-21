@@ -28,7 +28,17 @@ class RequestCreator:
 				do update set
 					videos = requests.videos || excluded.videos,
 					show_id = coalesce(excluded.show_id, requests.show_id),
-					priority = greatest(excluded.priority, requests.priority)
+					priority = greatest(excluded.priority, requests.priority),
+					external_id = case
+						when excluded.external_id = '{}'::jsonb then requests.external_id
+						else excluded.external_id
+					end,
+					-- retry failed requests
+					status = case
+						when requests.status = 'failed' then 'pending'
+						else requests.status
+					end,
+					error = case when requests.status = 'failed' then null else requests.error end
 			returning
 				pk::text as id
 			""",
