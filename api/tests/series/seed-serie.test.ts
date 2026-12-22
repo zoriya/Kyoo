@@ -194,6 +194,7 @@ describe("Serie seeding", () => {
 		expect(body.details).toMatchObject({
 			id: existing.id,
 			slug: madeInAbyss.slug,
+			reason: "externalId",
 		});
 	});
 

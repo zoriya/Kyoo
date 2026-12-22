@@ -1,5 +1,5 @@
 import { t } from "elysia";
-import type { Prettify } from "~/utils";
+import { comment, type Prettify } from "~/utils";
 import { Collection, SeedCollection } from "./collections";
 import { Entry, SeedEntry, SeedExtra } from "./entry";
 import { bubbleImages, madeInAbyss, registerExamples } from "./examples";
@@ -101,6 +101,15 @@ export const SeedSerie = t.Composite([
 	t.Omit(BaseSerie, ["nextRefresh"]),
 	t.Object({
 		slug: t.String({ format: "slug" }),
+		nextRefresh: t.Optional(
+			t.String({
+				format: "date",
+				description: comment`
+					When the metadata of this serie should be refreshed.
+					Defaults to a guess based on its air dates.
+				`,
+			}),
+		),
 		originalLanguage: Language({
 			description: "The language code this serie was made in.",
 		}),

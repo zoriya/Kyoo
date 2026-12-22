@@ -6,12 +6,15 @@ export const guessNextRefresh = (
 		| (Omit<SeedSerie, "slug"> & { kind: "serie" })
 		| (Omit<SeedMovie, "slug"> & { kind: "movie" }),
 ) => {
+	if (show.nextRefresh) return show.nextRefresh;
 	if (show.kind === "movie") {
 		return fromAirDate(show.airDate ?? new Date());
 	}
 	const dates = show.entries
 		.filter((x) => x.airDate)
 		.map((x) => new Date(x.airDate!));
+	// series can be created before their entries are known
+	if (!dates.length) return fromAirDate(show.startAir ?? new Date());
 	const after = dates.filter((x) => x.getTime() > Date.now());
 	const lastAirDate =
 		after.length > 0

@@ -34,8 +34,13 @@ describe("Movie seeding", () => {
 			.limit(1);
 		expect(existing).toMatchObject({ slug: dune.slug, startAir: dune.airDate });
 
-		const [resp, body] = await createMovie({
-			...dune,
+		const [conflict, conflictBody] = await createMovie(dune);
+		expectStatus(conflict, conflictBody).toBe(409);
+		expect(conflictBody.details.id).toBe(existing.id);
+
+		const { slug, ...rest } = dune;
+		const [resp, body] = await editMovie(existing.id, {
+			...rest,
 			runtime: 200_000,
 			translations: {
 				...dune.translations,
@@ -114,8 +119,11 @@ describe("Movie seeding", () => {
 			externalId: {},
 		});
 		expectStatus(resp, body).toBe(409);
-		expect(body.id).toBe(existing.id);
-		expect(body.slug).toBe(existing.slug);
+		expect(body.details).toMatchObject({
+			id: existing.id,
+			slug: existing.slug,
+			reason: "slug",
+		});
 	});
 
 	it("Same external id but different slug conflicts", async () => {
@@ -131,7 +139,11 @@ describe("Movie seeding", () => {
 			externalId: { imdb: dune.externalId.imdb },
 		});
 		expectStatus(resp, body).toBe(409);
-		expect(body.details).toMatchObject({ id: existing.id, slug: dune.slug });
+		expect(body.details).toMatchObject({
+			id: existing.id,
+			slug: dune.slug,
+			reason: "externalId",
+		});
 
 		const duplicates = await db
 			.select()
@@ -213,7 +225,21 @@ describe("Movie seeding", () => {
 			externalId: dune.externalId,
 		});
 		expectStatus(resp2, body2).toBe(409);
-		expect(body2.details).toMatchObject({ slug: dune.slug });
+		expect(body2.details).toMatchObject({
+			slug: dune.slug,
+			reason: "externalId",
+		});
+
+		const [resp3, body3] = await editMovie(body.id, {
+			...dune1984,
+			externalId: {},
+			slug: body2.details.slug,
+		});
+		expectStatus(resp3, body3).toBe(409);
+		expect(body3.details).toMatchObject({
+			id: body2.details.id,
+			reason: "slug",
+		});
 	});
 
 	it("Missing videos send info", async () => {
@@ -225,8 +251,14 @@ describe("Movie seeding", () => {
 			.limit(1);
 		expect(existing).toBeUndefined();
 
-		const [resp, body] = await createMovie({
-			...dune,
+		const [movie] = await db
+			.select({ id: shows.id })
+			.from(shows)
+			.where(eq(shows.slug, dune.slug))
+			.limit(1);
+		const { slug, ...rest } = dune;
+		const [resp, body] = await editMovie(movie.id, {
+			...rest,
 			videos: [vid],
 		});
 
