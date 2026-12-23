@@ -15,7 +15,7 @@ import {
 	processLanguages,
 } from "~/models/utils";
 import { desc } from "~/models/utils/descriptions";
-import { toQueryStr } from "~/utils";
+import { comment, toQueryStr } from "~/utils";
 import {
 	collectionRelations,
 	getShows,
@@ -99,7 +99,7 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 			},
 			headers: { "accept-language": languages, ...headers },
 			request: { url },
-			jwt: { sub },
+			jwt: { sub, permissions },
 		}) => {
 			const langs = processLanguages(languages);
 
@@ -117,6 +117,7 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 				languages: langs,
 				relations,
 				userId: sub,
+				requestUsers: permissions.includes("users.read"),
 			});
 			return createPage(items, { url, sort, limit, headers, query });
 		},
@@ -140,10 +141,12 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 						default: true,
 					}),
 				),
-				with: t.Array(t.UnionEnum(["firstEntry", "nextEntry"]), {
+				with: t.Array(t.UnionEnum(["firstEntry", "nextEntry", "request"]), {
 					default: [],
-					description:
-						"Include related resources in the response (series only).",
+					description: comment`
+						Include related resources in the response.
+						firstEntry & nextEntry are only for series, request for movies & series.
+					`,
 				}),
 			}),
 			headers: t.Object({

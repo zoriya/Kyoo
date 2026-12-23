@@ -1,10 +1,14 @@
 import {
 	and,
+	count,
+	countDistinct,
 	desc,
 	eq,
 	exists,
+	gt,
 	gte,
 	isNotNull,
+	min,
 	ne,
 	or,
 	type SQL,
@@ -16,6 +20,8 @@ import {
 	entries,
 	entryVideoJoin,
 	profiles,
+	requestProfiles,
+	requests,
 	roles,
 	showStudioJoin,
 	shows,
@@ -36,9 +42,16 @@ import {
 } from "~/db/utils";
 import type { Collection } from "~/models/collections";
 import type { Entry } from "~/models/entry";
+import { KErrorT } from "~/models/error";
 import type { Movie, MovieStatus } from "~/models/movie";
+import {
+	type Request,
+	RequestStatus,
+	type ShowRequest,
+} from "~/models/request";
 import { type Serie, SerieStatus, type SerieTranslation } from "~/models/serie";
 import type { Studio } from "~/models/studio";
+import type { Profile } from "~/models/user";
 import {
 	buildRelations,
 	type FilterDef,
@@ -47,6 +60,7 @@ import {
 	Sort,
 	sortToSql,
 } from "~/models/utils";
+import { opMap } from "~/models/utils/filters/to-sql";
 import type { EmbeddedVideo } from "~/models/video";
 import { WatchlistStatus } from "~/models/watchlist";
 import {
@@ -65,6 +79,46 @@ export const watchStatusQ = db
 	.innerJoin(profiles, eq(watchlist.profilePk, profiles.pk))
 	.where(eq(profiles.id, sql.placeholder("userId")))
 	.as("watchstatus");
+
+export const requestQ = db
+	.select({
+		...getColumns(requests),
+		decidedBy: sql<Profile | null>`
+			case
+				when ${profiles.pk} is null then null
+				else ${jsonbBuildObject<Profile>({ id: profiles.id, username: profiles.username })}
+			end
+		`.as("decided_by"),
+		votes: db
+			.$count(requestProfiles, eq(requestProfiles.requestPk, requests.pk))
+			.as("votes"),
+		mine: exists(
+			db
+				.select()
+				.from(requestProfiles)
+				.innerJoin(profiles, eq(profiles.pk, requestProfiles.profilePk))
+				.where(
+					and(
+						eq(requestProfiles.requestPk, requests.pk),
+						eq(profiles.id, sql.placeholder("userId")),
+					),
+				),
+		)
+			.mapWith(Boolean)
+			.as("mine"),
+	})
+	.from(requests)
+	.leftJoin(profiles, eq(profiles.pk, requests.decidedBy))
+	.as("request");
+const requestedAtQ = db
+	.select({ createdAt: min(requests.createdAt) })
+	.from(requests)
+	.where(eq(requests.showPk, shows.pk));
+const requestVotesQ = db
+	.select({ votes: countDistinct(requestProfiles.profilePk) })
+	.from(requestProfiles)
+	.innerJoin(requests, eq(requests.pk, requestProfiles.requestPk))
+	.where(eq(requests.showPk, shows.pk));
 
 export const showFilters: FilterDef = {
 	kind: {
@@ -122,6 +176,39 @@ export const showFilters: FilterDef = {
 		type: "string",
 		isArray: true,
 	},
+	requestStatus: {
+		column: requests.status,
+		type: "enum",
+		values: RequestStatus.enum,
+		override: (op, value) =>
+			exists(
+				db
+					.select()
+					.from(requests)
+					.where(
+						and(
+							eq(requests.showPk, shows.pk),
+							opMap[op](requests.status, value as RequestStatus),
+						),
+					),
+			),
+	},
+	requested: {
+		column: exists(
+			db
+				.select()
+				.from(requestProfiles)
+				.innerJoin(requests, eq(requests.pk, requestProfiles.requestPk))
+				.innerJoin(profiles, eq(profiles.pk, requestProfiles.profilePk))
+				.where(
+					and(
+						eq(requests.showPk, shows.pk),
+						eq(profiles.id, sql.placeholder("userId")),
+					),
+				),
+		),
+		type: "bool",
+	},
 };
 export const showSort = Sort(
 	{
@@ -151,6 +238,16 @@ export const showSort = Sort(
 			isNullable: true,
 			accessor: (x: any) => x.rating?.[source] ?? null,
 		}),
+		requestedAt: {
+			sql: requestedAtQ,
+			isNullable: true,
+			accessor: (x: any) => x.request?.requestedAt ?? null,
+		},
+		requestVotes: {
+			sql: requestVotesQ,
+			isNullable: false,
+			accessor: (x: any) => x.request?.votes ?? 0,
+		},
 	},
 	{
 		default: ["slug"],
@@ -390,17 +487,60 @@ export const showRelations = {
 			.limit(1)
 			.as("firstShow");
 	},
+	// only available for movies & series
+	request: ({ requestUsers }: { requestUsers?: boolean }) => {
+		const { pk, showPk, ...requestCols } = getColumns(requestQ);
+		return db
+			.select({
+				json: jsonbBuildObject<ShowRequest>({
+					votes: sql`${requestVotesQ}`,
+					requestedAt: min(requestQ.createdAt),
+					items: jsonbAgg(
+						sql<Request>`${jsonbBuildObject<Request>({
+							...requestCols,
+							...(requestUsers && {
+								users: coalesce(
+									db
+										.select({
+											users: jsonbAgg(
+												sql`${jsonbBuildObject({
+													id: profiles.id,
+													username: profiles.username,
+													requestedAt: requestProfiles.createdAt,
+												})} order by ${requestProfiles.createdAt}`,
+											),
+										})
+										.from(requestProfiles)
+										.innerJoin(
+											profiles,
+											eq(profiles.pk, requestProfiles.profilePk),
+										)
+										.where(eq(requestProfiles.requestPk, requestQ.pk)),
+									sql`'[]'::jsonb`,
+								),
+							}),
+						})} order by ${requestQ.seasonNumber} nulls first`,
+					),
+				}).as("json"),
+			})
+			.from(requestQ)
+			.where(eq(requestQ.showPk, shows.pk))
+			.having(gt(count(), 0))
+			.as("request");
+	},
 };
 export const serieRelations = {
 	translations: showRelations.translations,
 	studios: showRelations.studios,
 	firstEntry: showRelations.firstEntry,
 	nextEntry: showRelations.nextEntry,
+	request: showRelations.request,
 };
 export const movieRelations = {
 	translations: showRelations.translations,
 	studios: showRelations.studios,
 	videos: showRelations.videos,
+	request: showRelations.request,
 };
 export const collectionRelations = {
 	translations: showRelations.translations,
@@ -418,6 +558,7 @@ export async function getShows({
 	fallbackLanguage = true,
 	relations = [],
 	userId,
+	requestUsers,
 }: {
 	after?: string;
 	limit: number;
@@ -428,7 +569,17 @@ export async function getShows({
 	fallbackLanguage?: boolean;
 	relations?: (keyof typeof showRelations)[];
 	userId: string;
+	// include the users that requested it in the `request` relation
+	requestUsers?: boolean;
 }) {
+	// the keyset pagination needs the request's values in the response
+	if (
+		sort?.sort.some((x) => x.sql === requestedAtQ || x.sql === requestVotesQ) &&
+		!relations.includes("request")
+	)
+		throw new KErrorT(
+			"Sorting by `requestedAt` or `requestVotes` needs `with=request`.",
+		);
 	const searchQ = db.$with("show_search").as(
 		db
 			.select({
@@ -490,7 +641,7 @@ export async function getShows({
 
 			__similarity: searchQ.similarity,
 
-			...buildRelations(relations, showRelations, { languages }),
+			...buildRelations(relations, showRelations, { languages, requestUsers }),
 		})
 		.from(shows)
 		.leftJoin(watchStatusQ, eq(shows.pk, watchStatusQ.showPk))

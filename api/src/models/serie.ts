@@ -3,6 +3,7 @@ import { comment, type Prettify } from "~/utils";
 import { Collection, SeedCollection } from "./collections";
 import { Entry, SeedEntry, SeedExtra } from "./entry";
 import { bubbleImages, madeInAbyss, registerExamples } from "./examples";
+import { ShowRequest } from "./request";
 import { SeedSeason } from "./season";
 import { SeedStaff } from "./staff";
 import { SeedStudio, Studio } from "./studio";
@@ -77,6 +78,12 @@ export const Serie = t.Composite([
 			description: "The number of episodes that can be played right away",
 		}),
 		watchStatus: t.Nullable(SerieWatchStatus),
+		request: t.Optional(
+			t.Nullable({
+				...ShowRequest,
+				description: "Null if nobody requested it.",
+			}),
+		),
 	}),
 ]);
 export type Serie = Prettify<typeof Serie.static>;
