@@ -42,7 +42,10 @@ const actionMap = {
 		permissions: ["core.read"],
 		name: (body) => `watch/${body.entry}`,
 		async message(ws, body) {
-			const profilePk = await getOrCreateProfile(ws.data.jwt.sub);
+			const profilePk = await getOrCreateProfile(
+				ws.data.jwt.sub,
+				ws.data.jwt.username,
+			);
 			if (!profilePk) {
 				ws.send({
 					action: "watch",

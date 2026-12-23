@@ -1,0 +1,1 @@
+ALTER TABLE "kyoo"."profiles" ADD COLUMN "username" varchar(256);

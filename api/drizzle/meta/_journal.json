@@ -309,6 +309,13 @@
 			"when": 1797684000000,
 			"tag": "0043_history-dupes",
 			"breakpoints": true
+		},
+		{
+			"idx": 44,
+			"version": "7",
+			"when": 1798023977257,
+			"tag": "0044_profile-username",
+			"breakpoints": true
 		}
 	]
 }
