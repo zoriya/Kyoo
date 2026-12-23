@@ -196,6 +196,15 @@
 				"label": "GitHub",
 				"description": "Open de GitHub repository waar je de code van kyoo kan doorzoeken"
 			}
+		},
+		"sessions": {
+			"revoke": "Intrekken"
+		},
+		"downloads": {
+			"allowCellular": {
+				"on": "Aan",
+				"off": "Uit"
+			}
 		}
 	},
 	"player": {
@@ -211,11 +220,22 @@
 		"subtitles": "Ondertiteling",
 		"subtitle-none": "Geen",
 		"fullscreen": "Volledig scherm",
-		"direct": "Pristine",
+		"direct": "Origineel",
 		"transmux": "Origineel",
 		"auto": "Automatisch",
-		"notInPristine": "Niet beschikbaar in pristine",
-		"unsupportedError": "Video codec niet ondersteund, transcoding is bezig..."
+		"notInPristine": "Niet beschikbaar in Origineel",
+		"unsupportedError": "Video codec niet ondersteund, transcoding is bezig...",
+		"not-available": "{{entry}} is nog niet beschikbaar via kyoo, vraag een administrator",
+		"fatal": "Onherstelbare afspeelfout",
+		"seek": "{{seconds}} seconden",
+		"cast": "Cast naar apparaat",
+		"stop-cast": "Stop met casten",
+		"cast-by": "Cast via {{name}}",
+		"casting": {
+			"connecting": "Verbinden…",
+			"playing": "Af aan het spelen op uw TV"
+		},
+		"videos": "Video"
 	},
 	"search": {
 		"empty": "Geen resultaat gevonden, probeer een andere zoekopdracht."
