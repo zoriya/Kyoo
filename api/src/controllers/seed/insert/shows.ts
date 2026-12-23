@@ -1,12 +1,17 @@
 import {
 	and,
 	count,
+	countDistinct,
 	eq,
 	exists,
+	gt,
 	inArray,
+	isNotNull,
 	isNull,
+	lte,
 	ne,
 	notExists,
+	notInArray,
 	or,
 	type SQLWrapper,
 	sql,
@@ -16,6 +21,7 @@ import { db, type Transaction } from "~/db";
 import {
 	entries,
 	entryVideoJoin,
+	requests,
 	seasons,
 	shows,
 	showTranslations,
@@ -31,6 +37,7 @@ import type { SeedSerie } from "~/models/serie";
 import type { Original } from "~/models/utils";
 import { record } from "~/otel";
 import { getYear, uniq } from "~/utils";
+import { broadcast } from "~/websockets";
 import { enqueueOptImage, flushImageQueue, type ImageTask } from "../images";
 
 // slug is optional when updating a show via its id.
@@ -371,6 +378,77 @@ export async function updateAvailableCount(
 			}),
 		})
 		.where(eq(seasons.showPk, sql`any(${showPkQ})`));
+
+	const fulfilled = await tx
+		.update(requests)
+		.set({ status: "available" })
+		.from(shows)
+		.where(
+			and(
+				eq(requests.showPk, shows.pk),
+				eq(shows.pk, sql`any(${showPkQ})`),
+				notInArray(requests.status, ["denied", "available"]),
+				// at least one video & every aired entry of the season (or of the whole show) has one
+				exists(
+					db
+						.select({ count: count() })
+						.from(entries)
+						.leftJoin(entryVideoJoin, eq(entryVideoJoin.entryPk, entries.pk))
+						.where(
+							and(
+								eq(entries.showPk, shows.pk),
+								or(
+									and(
+										isNull(requests.seasonNumber),
+										or(
+											and(eq(shows.kind, "movie"), eq(entries.kind, "movie")),
+											and(
+												eq(entries.kind, "episode"),
+												gt(entries.seasonNumber, 0),
+											),
+										),
+									),
+									and(
+										eq(entries.kind, "episode"),
+										eq(entries.seasonNumber, requests.seasonNumber),
+									),
+									// specials & movies are in season 0
+									and(
+										eq(requests.seasonNumber, 0),
+										inArray(entries.kind, ["movie", "special"]),
+									),
+								),
+								or(
+									lte(entries.airDate, sql`now()`),
+									isNotNull(entryVideoJoin.entryPk),
+								),
+							),
+						)
+						.having(
+							and(
+								gt(countDistinct(entryVideoJoin.entryPk), 0),
+								eq(
+									countDistinct(entries.pk),
+									countDistinct(entryVideoJoin.entryPk),
+								),
+							),
+						),
+				),
+			),
+		)
+		.returning({
+			id: shows.id,
+			slug: shows.slug,
+			kind: sql<"movie" | "serie">`${shows.kind}`,
+		});
+	await broadcast(
+		tx,
+		fulfilled.map((show) => ({
+			action: "updated" as const,
+			kind: "request" as const,
+			show,
+		})),
+	);
 }
 
 export async function updateAvailableSince(

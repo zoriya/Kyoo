@@ -2,6 +2,7 @@ import { t } from "elysia";
 import { comment, type Prettify } from "~/utils";
 import { Collection, SeedCollection } from "./collections";
 import { bubble, bubbleImages, registerExamples } from "./examples";
+import { ShowRequest } from "./request";
 import { SeedStaff } from "./staff";
 import { SeedStudio, Studio } from "./studio";
 import {
@@ -62,6 +63,12 @@ export const Movie = t.Composite([
 		backdrop: t.Nullable(Image),
 		isAvailable: t.Boolean(),
 		watchStatus: t.Nullable(MovieWatchStatus),
+		request: t.Optional(
+			t.Nullable({
+				...ShowRequest,
+				description: "Null if nobody requested it.",
+			}),
+		),
 	}),
 ]);
 export type Movie = Prettify<typeof Movie.static>;

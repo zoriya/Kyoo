@@ -31,7 +31,7 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 			params: { id },
 			headers: { "accept-language": languages },
 			query: { with: relations },
-			jwt: { sub },
+			jwt: { sub, permissions },
 			status,
 			set,
 		}) => {
@@ -46,6 +46,7 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 				fallbackLanguage: langs.includes("*"),
 				relations,
 				userId: sub,
+				requestUsers: permissions.includes("users.read"),
 			});
 			if (!ret) {
 				return status(404, {
@@ -74,7 +75,13 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 			}),
 			query: t.Object({
 				with: t.Array(
-					t.UnionEnum(["translations", "collection", "studios", "videos"]),
+					t.UnionEnum([
+						"translations",
+						"collection",
+						"studios",
+						"videos",
+						"request",
+					]),
 					{
 						default: [],
 						description: "Include related resources in the response.",
@@ -117,7 +124,13 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 			query: t.Object(
 				{
 					with: t.Array(
-						t.UnionEnum(["translations", "collection", "studios", "videos"]),
+						t.UnionEnum([
+							"translations",
+							"collection",
+							"studios",
+							"videos",
+							"request",
+						]),
 						{
 							default: [],
 							description: "Include related resources in the response.",

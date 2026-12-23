@@ -21,4 +21,15 @@ export const User = t.Object({
 
 export type User = typeof User.static;
 
+export const Profile = t.Object({
+	id: t.String({ format: "uuid" }),
+	username: t.Nullable(
+		t.String({
+			description:
+				"Null if this user never used kyoo (requested on behalf of).",
+		}),
+	),
+});
+export type Profile = typeof Profile.static;
+
 export const UserC = TypeCompiler.Compile(t.Union([User, KError]));

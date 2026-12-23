@@ -90,6 +90,13 @@ const app = new Elysia({
 						name: "profiles",
 						description: "Routes about user profiles, watchlist & history.",
 					},
+					{
+						name: "requests",
+						description: comment`
+							Request movies, series or seasons not yet available.
+							Can be used by external tools (seerr...) to sync requests.
+						`,
+					},
 				],
 				components: {
 					securitySchemes: {

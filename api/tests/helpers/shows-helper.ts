@@ -4,6 +4,7 @@ import { getJwtHeaders } from "./jwt";
 
 export const getShows = async ({
 	langs,
+	user,
 	...query
 }: {
 	filter?: string;
@@ -13,6 +14,8 @@ export const getShows = async ({
 	query?: string;
 	langs?: string;
 	ignoreInCollection?: boolean;
+	with?: string[];
+	user?: Parameters<typeof getJwtHeaders>[0];
 }) => {
 	const resp = await handlers.handle(
 		new Request(buildUrl("shows", query), {
@@ -20,9 +23,9 @@ export const getShows = async ({
 			headers: langs
 				? {
 						"Accept-Language": langs,
-						...(await getJwtHeaders()),
+						...(await getJwtHeaders(user)),
 					}
-				: await getJwtHeaders(),
+				: await getJwtHeaders(user),
 		}),
 	);
 	const body = await resp.json();

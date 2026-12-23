@@ -19,6 +19,7 @@ export type FilterDef = {
 				type: "enum";
 				values: string[];
 				isArray?: boolean;
+				override?: (operator: Operator, value: unknown) => SQL | undefined;
 		  };
 };
 

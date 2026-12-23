@@ -31,7 +31,7 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 			params: { id },
 			headers: { "accept-language": languages },
 			query: { with: relations },
-			jwt: { sub },
+			jwt: { sub, permissions },
 			status,
 			set,
 		}) => {
@@ -46,6 +46,7 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 				fallbackLanguage: langs.includes("*"),
 				relations,
 				userId: sub,
+				requestUsers: permissions.includes("users.read"),
 			});
 			if (!ret) {
 				return status(404, {
@@ -80,6 +81,7 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 						"studios",
 						"firstEntry",
 						"nextEntry",
+						"request",
 					]),
 					{
 						default: [],
@@ -129,6 +131,7 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 							"studios",
 							"firstEntry",
 							"nextEntry",
+							"request",
 						]),
 						{
 							default: [],

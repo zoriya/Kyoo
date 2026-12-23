@@ -205,6 +205,11 @@ export const Event = t.Union([
 		}),
 	}),
 	t.Object({
+		action: t.UnionEnum(["created", "updated", "deleted"]),
+		kind: t.Literal("request"),
+		show: ShowRef,
+	}),
+	t.Object({
 		action: t.Literal("updated"),
 		kind: t.Literal("image"),
 		images: t.Array(t.Object({ id: t.String(), blurhash: t.String() })),

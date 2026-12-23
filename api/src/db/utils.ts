@@ -236,6 +236,10 @@ export const jsonbAgg = <T>(val: SQL<T> | SQLWrapper) => {
 	return sql<T[]>`jsonb_agg(${val})`;
 };
 
+export const array = <T>(query: SQLWrapper) => {
+	return sql<T[]>`array(${query})`;
+};
+
 type JsonFields = {
 	[k: string]:
 		| SelectedFieldsFlat[string]
