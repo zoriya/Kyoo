@@ -74,6 +74,10 @@ const permissions = [
 	"scanner.guess",
 	"scanner.search",
 	"scanner.add",
+	"requests.read",
+	"requests.create",
+	"requests.write",
+	"requests.impersonate",
 ];
 
 const ApiKeyRow = ({
