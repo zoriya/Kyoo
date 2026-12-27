@@ -405,4 +405,24 @@ describe("Requests", () => {
 		expectStatus(r, b).toBe(200);
 		expect(b.map((x: any) => x.seasonNumber)).toEqual([2]);
 	});
+
+	it("Remove some seasons", async () => {
+		let [resp, body] = await deleteRequest(
+			"series",
+			madeInAbyss.slug,
+			{ seasons: [3] },
+			bob,
+		);
+		expectStatus(resp, body).toBe(204);
+
+		[resp, body] = await getSerie(madeInAbyss.slug, {
+			with: ["request"],
+			user: bob,
+		});
+		expectStatus(resp, body).toBe(200);
+		expect(body.request.items).toMatchObject([
+			{ seasonNumber: 1, mine: false },
+			{ seasonNumber: 2, mine: true },
+		]);
+	});
 });

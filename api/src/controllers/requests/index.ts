@@ -218,7 +218,7 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 		"/:kind/:id/requests",
 		async ({
 			params: { kind, id },
-			query: { user },
+			query: { user, seasons: seasonNumbers },
 			jwt: { sub, permissions },
 			status,
 		}) => {
@@ -261,7 +261,14 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 								tx
 									.select({ pk: requests.pk })
 									.from(requests)
-									.where(eq(requests.showPk, show.pk)),
+									.where(
+										and(
+											eq(requests.showPk, show.pk),
+											seasonNumbers
+												? inArray(requests.seasonNumber, seasonNumbers)
+												: undefined,
+										),
+									),
 							),
 							eq(
 								requestProfiles.profilePk,
@@ -313,6 +320,12 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 						format: "uuid",
 						description:
 							"Remove the request of this user instead (needs `requests.impersonate`).",
+					}),
+				),
+				seasons: t.Optional(
+					t.Array(t.Integer({ minimum: 1 }), {
+						description:
+							"Only remove your requests of these seasons. Every request of the show is removed if not specified.",
 					}),
 				),
 			}),

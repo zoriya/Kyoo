@@ -32,7 +32,7 @@ export const createRequest = async (
 export const deleteRequest = async (
 	kind: "movies" | "series",
 	id: string,
-	query: { user?: string },
+	query: { user?: string; seasons?: number[] },
 	user?: User,
 ) => {
 	const resp = await handlers.handle(
