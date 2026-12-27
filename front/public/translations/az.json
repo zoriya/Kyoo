@@ -1,0 +1,652 @@
+{
+	"home": {
+		"recommended": "",
+		"recommended-description": "",
+		"picked": "",
+		"news": "",
+		"watchlist": "",
+		"info": "",
+		"browse-genre": "",
+		"spotlight": "",
+		"none": "",
+		"watchlistLogin": "",
+		"refreshMetadata": "",
+		"episodeMore": {
+			"goToShow": "",
+			"download": "",
+			"mediainfo": ""
+		}
+	},
+	"show": {
+		"play": "",
+		"details": "",
+		"continue": "",
+		"playEntry": "",
+		"episodeCount": "",
+		"trailer": "",
+		"studios": "",
+		"genre": "",
+		"staff": "",
+		"cast": "",
+		"staff-none": "",
+		"roles": "",
+		"noOverview": "",
+		"episode-none": "",
+		"episodeNoMetadata": "",
+		"tags": "",
+		"none-available": "",
+		"links": "",
+		"about": "",
+		"jumpToSeason": "",
+		"partOfTitle": "",
+		"collection": "",
+		"collectionItems": "",
+		"watchlistAdd": "",
+		"watchlistEdit": "",
+		"watchlistRemove": "",
+		"watchlistLogin": "",
+		"watchlistMark": {
+			"completed": "",
+			"planned": "",
+			"watching": "",
+			"rewatching": "",
+			"dropped": "",
+			"null": ""
+		},
+		"watchlistStatus": {
+			"null": "",
+			"completed": "",
+			"planned": "",
+			"watching": "",
+			"rewatching": "",
+			"dropped": ""
+		},
+		"nextUp": "",
+		"season": "",
+		"badge": {
+			"movie": "",
+			"ova": "",
+			"special": ""
+		},
+		"watched": "",
+		"watchedPercent": "",
+		"multiVideos": "",
+		"videosCount": "",
+		"version": "",
+		"part": "",
+		"videos-map": "",
+		"remap": "",
+		"staff-as": "",
+		"staff-kind": {
+			"actor": "",
+			"director": "",
+			"writter": "",
+			"producer": "",
+			"music": "",
+			"crew": "",
+			"other": ""
+		},
+		"rewatch": "",
+		"rewatchEntry": "",
+		"minLeft": "",
+		"released": "",
+		"aired": "",
+		"runtime": "",
+		"status": "",
+		"statusKind": {
+			"unknown": "",
+			"finished": "",
+			"airing": "",
+			"planned": ""
+		},
+		"notAvailable": "",
+		"specials": "",
+		"searchIn": "",
+		"searchResults": "",
+		"searchNone": "",
+		"next": "",
+		"thisMovie": "",
+		"thisSerie": "",
+		"titleCount": "",
+		"moreTitles": "",
+		"partOfCollection": "",
+		"chooseVersion": "",
+		"downloadWhich": "",
+		"lastPlayed": "",
+		"versions": ""
+	},
+	"videos-map": {
+		"add": "",
+		"no-video": ""
+	},
+	"browse": {
+		"mediatypekey": {
+			"all": "",
+			"movie": "",
+			"collection": "",
+			"serie": ""
+		},
+		"mediatypelabel": "",
+		"sortby": "",
+		"sortby-tt": "",
+		"sortkey": {
+			"relevance": "",
+			"name": "",
+			"airDate": "",
+			"startAir": "",
+			"endAir": "",
+			"createdAt": "",
+			"rating": ""
+		},
+		"sortord": {
+			"az": "",
+			"za": "",
+			"highest": "",
+			"lowest": "",
+			"oldest": "",
+			"newest": ""
+		},
+		"order": "",
+		"not": "",
+		"clear-filters": "",
+		"watchStatus": "",
+		"empty": "",
+		"empty-title": "",
+		"clear-search": ""
+	},
+	"profile": {
+		"history": "",
+		"watchlist": "",
+		"empty": "",
+		"empty-description": "",
+		"empty-action": "",
+		"statuses": {
+			"all": "",
+			"completed": "",
+			"watching": "",
+			"rewatching": "",
+			"dropped": "",
+			"planned": ""
+		}
+	},
+	"genres": {
+		"action": "",
+		"adventure": "",
+		"animation": "",
+		"comedy": "",
+		"crime": "",
+		"documentary": "",
+		"drama": "",
+		"family": "",
+		"fantasy": "",
+		"history": "",
+		"horror": "",
+		"music": "",
+		"mystery": "",
+		"romance": "",
+		"science-fiction": "",
+		"thriller": "",
+		"war": "",
+		"western": "",
+		"kids": "",
+		"reality": "",
+		"politics": "",
+		"soap": "",
+		"talk": ""
+	},
+	"misc": {
+		"settings": "",
+		"prev-page": "",
+		"next-page": "",
+		"delete": "",
+		"delete-name": "",
+		"cancel": "",
+		"more": "",
+		"less": "",
+		"expand": "",
+		"collapse": "",
+		"edit": "",
+		"close": "",
+		"done": "",
+		"save": "",
+		"loading": "",
+		"offline": "",
+		"andMore": ""
+	},
+	"navbar": {
+		"home": "",
+		"browse": "",
+		"profile": "",
+		"download": "",
+		"search": "",
+		"search-placeholder": "",
+		"login": "",
+		"admin": ""
+	},
+	"settings": {
+		"library": {
+			"label": "",
+			"showCollectionItems": {
+				"label": "",
+				"description": "",
+				"on": "",
+				"off": ""
+			},
+			"preferOriginal": {
+				"label": "",
+				"description": "",
+				"always": "",
+				"non-logo": "",
+				"never": ""
+			}
+		},
+		"general": {
+			"label": "",
+			"theme": {
+				"label": "",
+				"description": "",
+				"auto": "",
+				"light": "",
+				"dark": ""
+			},
+			"language": {
+				"label": "",
+				"description": ""
+			}
+		},
+		"playback": {
+			"label": "",
+			"playmode": {
+				"label": "",
+				"description": ""
+			},
+			"player": {
+				"label": "",
+				"description": "",
+				"auto": "",
+				"vlc": "",
+				"exoplayer": ""
+			},
+			"audioLanguage": {
+				"label": "",
+				"description": "",
+				"original": ""
+			},
+			"subtitleLanguage": {
+				"label": "",
+				"description": "",
+				"none": ""
+			},
+			"chapterSkip": {
+				"label": "",
+				"behaviors": {
+					"autoSkip": "",
+					"autoSkipExceptFirstAppearance": "",
+					"showSkipButton": "",
+					"disabled": ""
+				},
+				"types": {
+					"recap": "",
+					"intro": "",
+					"credits": "",
+					"preview": ""
+				},
+				"descriptions": {
+					"recap": "",
+					"intro": "",
+					"credits": "",
+					"preview": ""
+				}
+			}
+		},
+		"downloads": {
+			"label": "",
+			"quality": {
+				"label": "",
+				"description": "",
+				"ask": ""
+			},
+			"maxConcurrent": {
+				"label": "",
+				"description": ""
+			},
+			"allowCellular": {
+				"label": "",
+				"description": "",
+				"on": "",
+				"off": ""
+			}
+		},
+		"account": {
+			"label": "",
+			"username": {
+				"label": ""
+			},
+			"avatar": {
+				"label": "",
+				"description": ""
+			},
+			"email": {
+				"label": ""
+			},
+			"password": {
+				"label": "",
+				"description": "",
+				"oldPassword": "",
+				"newPassword": ""
+			}
+		},
+		"sessions": {
+			"label": "",
+			"description": "",
+			"current": "",
+			"revoke": "",
+			"last-used": "",
+			"revoke-others": "",
+			"device": {
+				"label": "",
+				"description": "",
+				"login": "",
+				"success": "",
+				"unknown": "",
+				"invalid": ""
+			}
+		},
+		"oidc": {
+			"label": "",
+			"connected": "",
+			"not-connected": "",
+			"open-profile": "",
+			"link": "",
+			"delete": ""
+		},
+		"danger": {
+			"label": "",
+			"description": ""
+		},
+		"about": {
+			"label": "",
+			"android-app": {
+				"label": "",
+				"description": ""
+			},
+			"git": {
+				"label": "",
+				"description": ""
+			}
+		}
+	},
+	"player": {
+		"back": "",
+		"previous": "",
+		"next": "",
+		"play": "",
+		"pause": "",
+		"mute": "",
+		"volume": "",
+		"quality": "",
+		"audios": "",
+		"videos": "",
+		"subtitles": "",
+		"subtitle-none": "",
+		"fullscreen": "",
+		"seek": "",
+		"cast": "",
+		"stop-cast": "",
+		"cast-by": "",
+		"casting": {
+			"connecting": "",
+			"playing": ""
+		},
+		"direct": "",
+		"transmux": "",
+		"auto": "",
+		"notInPristine": "",
+		"unsupportedError": "",
+		"not-available": "",
+		"fatal": "",
+		"entry-list": "",
+		"episodes": "",
+		"tracks": "",
+		"subtitle-off": "",
+		"up-next": "",
+		"play-now": "",
+		"ends-at": "",
+		"paused": "",
+		"chapters": {
+			"skip": "",
+			"intro": "",
+			"credits": "",
+			"recap": "",
+			"preview": ""
+		}
+	},
+	"miniPlayer": {
+		"open": "",
+		"stop": ""
+	},
+	"remote": {
+		"rewind": "",
+		"forward": ""
+	},
+	"search": {
+		"empty": "",
+		"recentlyAdded": "",
+		"results": "",
+		"space": "",
+		"backspace": "",
+		"clear": "",
+		"voice": ""
+	},
+	"login": {
+		"login": "",
+		"register": "",
+		"welcome": "",
+		"welcome-description": "",
+		"library": "",
+		"shuffle": "",
+		"change-server": "",
+		"or-password": "",
+		"register-title": "",
+		"register-description": "",
+		"guest": "",
+		"guest-name": "",
+		"guest-forbidden": "",
+		"via": "",
+		"add-account": "",
+		"logout": "",
+		"server": "",
+		"email": "",
+		"username": "",
+		"password": "",
+		"confirm": "",
+		"or-register": "",
+		"or-login": "",
+		"password-no-match": "",
+		"delete": "",
+		"delete-confirmation": "",
+		"register-disabled": "",
+		"register-disabled-oidc": "",
+		"device": {
+			"title": "",
+			"instructions": "",
+			"or-login": ""
+		},
+		"switch": {
+			"title": "",
+			"open": "",
+			"hint": "",
+			"logout-confirmation": ""
+		}
+	},
+	"downloads": {
+		"title": "",
+		"empty": "",
+		"empty-title": "",
+		"empty-action": "",
+		"error": "",
+		"delete": "",
+		"deleteMessage": "",
+		"cancel": "",
+		"pause": "",
+		"resume": "",
+		"retry": "",
+		"see": "",
+		"quality": "",
+		"original": "",
+		"status": {
+			"pending": "",
+			"preparing": "",
+			"queued": "",
+			"downloading": "",
+			"paused": "",
+			"done": "",
+			"failed": ""
+		}
+	},
+	"errors": {
+		"title": "",
+		"connection": "",
+		"connection-tips": "",
+		"unknown": "",
+		"try-again": "",
+		"re-login": "",
+		"offline": "",
+		"invalid-server": "",
+		"unauthorized": "",
+		"needVerification": "",
+		"needAccount": "",
+		"setup": {
+			"MissingAdminAccount": "",
+			"NoVideoFound": ""
+		}
+	},
+	"mediainfo": {
+		"title": "",
+		"file": "",
+		"container": "",
+		"video": "",
+		"audio": "",
+		"subtitles": "",
+		"subtitleCount": "",
+		"channels": "",
+		"forced": "",
+		"hearing-impaired": "",
+		"default": "",
+		"external": "",
+		"duration": "",
+		"size": "",
+		"novideo": "",
+		"noaudio": "",
+		"nocontainer": "",
+		"unknown": ""
+	},
+	"admin": {
+		"users": {
+			"label": "",
+			"adminUser": "",
+			"regularUser": "",
+			"set-permissions": "",
+			"delete": "",
+			"unverifed": "",
+			"verify": "",
+			"table": {
+				"username": "",
+				"lastSeen": "",
+				"oidc": ""
+			},
+			"password": "",
+			"search": "",
+			"count": ""
+		},
+		"apikeys": {
+			"label": "",
+			"create": "",
+			"edit": "",
+			"delete": "",
+			"name": "",
+			"permissions": "",
+			"claims": "",
+			"token": "",
+			"env": "",
+			"lazy": {
+				"unclaimed": "",
+				"claimed": "",
+				"revoke": ""
+			},
+			"empty": "",
+			"table": {
+				"name": "",
+				"createdAt": "",
+				"lastUsed": ""
+			}
+		},
+		"scanner": {
+			"label": "",
+			"scan": "",
+			"empty": ""
+		},
+		"unmatched": {
+			"episode": "",
+			"guess": "",
+			"files": "",
+			"match-all": "",
+			"season-unknown": "",
+			"season": "",
+			"pick-episodes": "",
+			"no-episode": "",
+			"selected": "",
+			"apply": "",
+			"apply-all": "",
+			"select-all": "",
+			"step-show": "",
+			"step-episodes": "",
+			"step-files": "",
+			"not-found": "",
+			"invalid": "",
+			"link-failed": "",
+			"unlinked": "",
+			"importing": "",
+			"match-files": "",
+			"absolute-hint": "",
+			"label": "",
+			"rescan": "",
+			"empty": "",
+			"empty-description": "",
+			"search": "",
+			"match": "",
+			"match-file": "",
+			"status-pending": "",
+			"status-running": "",
+			"status-failed": "",
+			"progress-running": "",
+			"progress-pending": "",
+			"progress-failed": ""
+		},
+		"streams": {
+			"title": "",
+			"subtitle": "",
+			"empty": "",
+			"empty-title": "",
+			"guest": "",
+			"viewers": "",
+			"noActiveViewer": "",
+			"watching": "",
+			"none": "",
+			"runningVideoTranscodes": "",
+			"runningAudioTranscodes": "",
+			"progress": {
+				"available": "",
+				"transcoding": ""
+			}
+		},
+		"add": {
+			"searchPlaceholder": "",
+			"library": "",
+			"movies": "",
+			"series": "",
+			"noResults": "",
+			"typeToSearch": ""
+		}
+	}
+}
