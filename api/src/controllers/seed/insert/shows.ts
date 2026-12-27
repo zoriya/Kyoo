@@ -388,7 +388,7 @@ export async function updateAvailableCount(
 				eq(requests.showPk, shows.pk),
 				eq(shows.pk, sql`any(${showPkQ})`),
 				notInArray(requests.status, ["denied", "available"]),
-				// at least one video & every aired entry of the season (or of the whole show) has one
+				// at least one video & every aired entry of the season (or the movie) has one
 				exists(
 					db
 						.select({ count: count() })
@@ -398,24 +398,10 @@ export async function updateAvailableCount(
 							and(
 								eq(entries.showPk, shows.pk),
 								or(
-									and(
-										isNull(requests.seasonNumber),
-										or(
-											and(eq(shows.kind, "movie"), eq(entries.kind, "movie")),
-											and(
-												eq(entries.kind, "episode"),
-												gt(entries.seasonNumber, 0),
-											),
-										),
-									),
+									and(isNull(requests.seasonNumber), eq(entries.kind, "movie")),
 									and(
 										eq(entries.kind, "episode"),
 										eq(entries.seasonNumber, requests.seasonNumber),
-									),
-									// specials & movies are in season 0
-									and(
-										eq(requests.seasonNumber, 0),
-										inArray(entries.kind, ["movie", "special"]),
 									),
 								),
 								or(

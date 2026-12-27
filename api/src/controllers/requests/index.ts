@@ -1,4 +1,4 @@
-import { and, eq, exists, gt, inArray, notExists, sql } from "drizzle-orm";
+import { and, eq, exists, gt, inArray, ne, notExists, sql } from "drizzle-orm";
 import Elysia, { t } from "elysia";
 import { auth } from "~/auth";
 import { db } from "~/db";
@@ -81,6 +81,20 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 								),
 							),
 					),
+					missingSeasons: array<number>(
+						db
+							.select({ seasonNumber: seasons.seasonNumber })
+							.from(seasons)
+							.where(
+								and(
+									eq(seasons.showPk, shows.pk),
+									ne(seasons.seasonNumber, 0),
+									gt(seasons.entriesCount, 0),
+									eq(seasons.availableCount, 0),
+								),
+							)
+							.orderBy(seasons.seasonNumber),
+					),
 				})
 				.from(shows)
 				.where(
@@ -96,10 +110,20 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 					message: `No ${kind} found with the id or slug: '${id}'.`,
 				});
 			}
-			const available = show.availableSeasons.filter(
-				(x) => !seasonNumbers || seasonNumbers.includes(x),
-			);
-			if (seasonNumbers ? available.length : show.availableCount > 0) {
+			const wanted =
+				show.kind === "movie"
+					? [null]
+					: seasonNumbers
+						? uniq(seasonNumbers).sort((a, b) => a - b)
+						: show.missingSeasons;
+			const available = seasonNumbers
+				? show.availableSeasons.filter((x) => seasonNumbers.includes(x))
+				: show.availableSeasons;
+			if (
+				show.kind === "movie"
+					? show.availableCount > 0
+					: !wanted.length || (seasonNumbers && available.length)
+			) {
 				return status(409, {
 					status: 409,
 					message: "This is already available, no need to request it.",
@@ -112,10 +136,7 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 				const ret = await tx
 					.insert(requests)
 					.values(
-						(seasonNumbers
-							? uniq(seasonNumbers).sort((a, b) => a - b)
-							: [null]
-						).map((seasonNumber) => ({
+						wanted.map((seasonNumber) => ({
 							showPk: show.pk,
 							seasonNumber,
 							externalId,
@@ -154,7 +175,7 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 					t.Array(t.Integer({ minimum: 1 }), {
 						minItems: 1,
 						description:
-							"Seasons to request. Leave null to request a movie or a whole serie.",
+							"Seasons to request. Leave null to request a movie or every missing season of a serie.",
 					}),
 					{ default: null },
 				),
@@ -401,7 +422,7 @@ export const requestsH = new Elysia({ tags: ["requests"] })
 					t.Array(t.Integer({ minimum: 1 }), {
 						minItems: 1,
 						description:
-							"Only update the requests of these seasons. Every request of the show (including the whole serie one) is updated if not specified.",
+							"Only update the requests of these seasons. Every request of the show is updated if not specified.",
 					}),
 				),
 				status: t.Optional({ ...RequestStatus, default: undefined }),

@@ -359,6 +359,7 @@ describe("Requests", () => {
 			carol,
 		);
 		expectStatus(resp, body).toBe(201);
+		expect(body.map((x: any) => x.seasonNumber)).toEqual([1, 2]);
 
 		[resp, body] = await createVideo({
 			...madeInAbyssVideo,
@@ -370,8 +371,6 @@ describe("Requests", () => {
 		const [r, b] = await getSerie(madeInAbyss.slug, { with: ["request"] });
 		expectStatus(r, b).toBe(200);
 		expect(b.request.items).toMatchObject([
-			// season 2 has aired episodes without videos
-			{ seasonNumber: null, status: "pending" },
 			{ seasonNumber: 1, status: "available" },
 			{ seasonNumber: 2, status: "approved" },
 			{ seasonNumber: 3, status: "pending" },
@@ -396,5 +395,14 @@ describe("Requests", () => {
 		);
 		expectStatus(r, b).toBe(409);
 		expect(b.details).toEqual({ availableSeasons: [1] });
+
+		[r, b] = await createRequest(
+			"series",
+			madeInAbyss.slug,
+			{ seasons: null },
+			carol,
+		);
+		expectStatus(r, b).toBe(200);
+		expect(b.map((x: any) => x.seasonNumber)).toEqual([2]);
 	});
 });

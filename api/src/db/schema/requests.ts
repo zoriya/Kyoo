@@ -28,7 +28,7 @@ export const requests = schema.table(
 		showPk: integer()
 			.notNull()
 			.references(() => shows.pk, { onDelete: "cascade" }),
-		// null for movies or to request a whole serie
+		// null for movies
 		seasonNumber: integer(),
 		status: requestStatus().notNull().default("pending"),
 		reason: text(),

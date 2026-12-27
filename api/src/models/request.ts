@@ -20,7 +20,7 @@ export const Request = t.Object({
 	seasonNumber: t.Nullable(
 		t.Integer({
 			minimum: 1,
-			description: "Requested season. Null for movies or whole series.",
+			description: "Requested season. Null for movies.",
 		}),
 	),
 	status: RequestStatus,
@@ -62,7 +62,7 @@ export const ShowRequest = t.Object({
 	requestedAt: t.Date({ description: "When it was first requested" }),
 	items: t.Array(Request, {
 		description:
-			"One request per requested season, or a single one for movies & whole series.",
+			"One request per requested season, or a single one for movies.",
 	}),
 });
 export type ShowRequest = typeof ShowRequest.static;
