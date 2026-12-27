@@ -5,10 +5,11 @@ import { useDeferredValue, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ItemGrid, itemMap, useItemGridLayout } from "~/components/items";
-import { InfiniteFetch } from "~/data";
+import { InfiniteView, useInfiniteDLE } from "~/data";
 import { rem, useBreakpointValue } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { EmptyView } from "~/ui/empty-view";
+import { RequestSearch } from "~/ui/requests";
 import { useSetting } from "~/ui/settings/base";
 import { useQueryState } from "~/utils";
 import { BrowseSettings } from "./header";
@@ -29,6 +30,15 @@ export const BrowsePage = () => {
 	const listSortBy = useDeferredValue(sortBy);
 	const listSortOrd = useDeferredValue(sortOrd);
 	const listSearch = useDeferredValue(search);
+	const source = useInfiniteDLE(
+		browseQuery({
+			filter: listFilter,
+			sortBy: listSortBy,
+			sortOrd: listSortOrd,
+			search: listSearch,
+			showCollectionItems,
+		}),
+	);
 	const padding = useBreakpointValue({ xs: rem(2), md: rem(8) });
 
 	const nav = useNavigation();
@@ -52,15 +62,9 @@ export const BrowsePage = () => {
 				setFilter={setFilter}
 				searching={!!search}
 			/>
-			<InfiniteFetch
+			<InfiniteView
 				extraData={preferOriginal}
-				query={browseQuery({
-					filter: listFilter,
-					sortBy: listSortBy,
-					sortOrd: listSortOrd,
-					search: listSearch,
-					showCollectionItems,
-				})}
+				source={source}
 				layout={useItemGridLayout(padding)}
 				contentContainerStyle={{
 					paddingTop: rem(6),
@@ -68,6 +72,9 @@ export const BrowsePage = () => {
 					paddingLeft: padding,
 					paddingRight: padding,
 				}}
+				Footer={
+					source.items.length ? <RequestSearch query={listSearch} /> : undefined
+				}
 				Render={({ item }) => <ItemGrid {...itemMap(item, preferOriginal)} />}
 				Empty={
 					<EmptyView
@@ -80,7 +87,13 @@ export const BrowsePage = () => {
 										text: t("browse.clear-filters"),
 										onPress: () => setFilter(""),
 									}
-								: undefined
+								: search &&
+										account?.claims.permissions.includes("requests.create")
+									? {
+											text: t("requests.search"),
+											href: `/request?q=${encodeURIComponent(search)}`,
+										}
+									: undefined
 						}
 						secondary={
 							search

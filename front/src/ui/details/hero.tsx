@@ -1,3 +1,5 @@
+import AddCircle from "@material-symbols/svg-400/rounded/add_circle.svg";
+import ThumbUp from "@material-symbols/svg-400/rounded/thumb_up.svg";
 import VideoLibrary from "@material-symbols/svg-400/rounded/video_library-fill.svg";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -5,23 +7,33 @@ import { entryDisplayNumber } from "~/components/entries";
 import { ShowContext } from "~/components/items/context-menus";
 import { WatchListInfo } from "~/components/items/watchlist-info";
 import { Rating } from "~/components/rating";
-import { Fetch, type QueryIdentifier } from "~/data";
-import { Show } from "~/models";
+import {
+	Fetch,
+	type QueryIdentifier,
+	useInfiniteDLE,
+	useMutation,
+} from "~/data";
+import { type Movie, type Serie, Show } from "~/models";
 import { showImages } from "~/models/utils/images";
 import {
 	Button,
 	CroppedText,
 	Head,
 	ImageBackground,
+	Link,
 	P,
 	Poster,
 	Skeleton,
+	tooltip,
 	useBreakpointValue,
 } from "~/primitives";
+import { useAccount } from "~/providers/account-context";
 import { HeroChip, HeroTitle } from "~/ui/home/hero-details";
+import { statusIcons } from "~/ui/requests";
 import { useSetting } from "~/ui/settings/base";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
 import { PlayButton } from "./play-button";
+import { SeasonHeader } from "./season";
 import { HeroWave } from "./wave";
 
 const RatingInfo = ({ data }: { data: Show }) => {
@@ -59,6 +71,73 @@ const RatingInfo = ({ data }: { data: Show }) => {
 				{[years, extra].filter((x) => x).join(" · ")}
 			</P>
 		</View>
+	);
+};
+
+const HeroRequest = ({
+	show,
+	...props
+}: {
+	show: Movie | Serie;
+	className: string;
+	textClassName: string;
+	iconClassName: string;
+}) => {
+	const { t } = useTranslation();
+	const account = useAccount();
+	const { items: seasons } = useInfiniteDLE({
+		...SeasonHeader.query(show.slug),
+		enabled: show.kind === "serie",
+	});
+	const { mutate, isPending } = useMutation((method: "POST" | "DELETE") => ({
+		method,
+		path: ["api", `${show.kind}s`, show.slug, "requests"],
+		body: method === "POST" ? {} : undefined,
+		invalidate: { path: ["api", `${show.kind}s`, show.slug], nested: true },
+	}));
+
+	const missing = seasons.filter(
+		(x) => x.seasonNumber !== 0 && x.entriesCount > 0 && x.availableCount === 0,
+	);
+
+	if (
+		!account?.claims.permissions.includes("requests.create") ||
+		(show.kind === "movie" ? show.isAvailable : !missing.length)
+	)
+		return null;
+
+	if (missing.length > 1) {
+		const status = show.request?.items.find((x) => x.mine)?.status;
+		return (
+			<Button
+				as={Link}
+				href={`/series/${show.slug}/request`}
+				icon={status ? statusIcons[status] : AddCircle}
+				text={status ? t("requests.requested") : t("requests.request")}
+				{...props}
+			/>
+		);
+	}
+	const req = show.request?.items.find(
+		(x) =>
+			x.seasonNumber ===
+			(show.kind === "movie" ? null : missing[0].seasonNumber),
+	);
+	return (
+		<Button
+			icon={req?.mine ? statusIcons[req.status] : req ? ThumbUp : AddCircle}
+			text={
+				req?.mine
+					? t(`requests.status.${req.status}`)
+					: req
+						? t("requests.upvote")
+						: t("requests.request")
+			}
+			disabled={isPending}
+			onPress={() => mutate(req?.mine ? "DELETE" : "POST")}
+			{...(req?.mine && tooltip(t("requests.cancel")))}
+			{...props}
+		/>
 	);
 };
 
@@ -162,6 +241,14 @@ export const Hero = ({ data }: { data: Show }) => {
 									iconClassName="mx-0 lg:mr-2 fill-slate-600 xl:fill-white dark:fill-slate-200 xl:dark:fill-white"
 								/>
 							)}
+							{data.kind !== "collection" && (
+								<HeroRequest
+									show={data}
+									className="h-12 min-w-12 bg-slate-900/10 px-3 outline-highlight md:px-4 xl:bg-slate-50/15 dark:bg-slate-50/15 highlighted:bg-gray-400/50 highlighted:ring-0 highlighted:outline-3"
+									textClassName="font-medium text-slate-700 max-lg:hidden xl:text-white dark:text-slate-200 xl:dark:text-white"
+									iconClassName="mx-0 lg:mr-2 fill-slate-600 xl:fill-white dark:fill-slate-200 xl:dark:fill-white"
+								/>
+							)}
 							<ShowContext
 								id={data.id}
 								kind={data.kind}
@@ -257,7 +344,7 @@ Header.query = (
 	path: ["api", `${kind}s`, slug],
 	params: {
 		with: [
-			...(kind !== "collection" ? ["collection", "studios"] : []),
+			...(kind !== "collection" ? ["collection", "studios", "request"] : []),
 			...(kind === "serie" ? ["firstEntry", "nextEntry"] : []),
 			...(kind === "movie" ? ["videos"] : []),
 			...(kind === "collection" ? ["firstShow"] : []),

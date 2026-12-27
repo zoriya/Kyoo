@@ -1,6 +1,7 @@
 import { EntityMixin } from "@data-client/rest";
 import { z } from "zod/v4";
 import { Collection } from "./collection";
+import { ShowRequest } from "./request";
 import { Studio } from "./studio";
 import { Genre } from "./utils/genre";
 import { KImage } from "./utils/images";
@@ -40,6 +41,7 @@ const movie = z.object({
 	trailerUrl: z.string().nullable(),
 
 	isAvailable: z.boolean(),
+	request: ShowRequest.nullable().optional(),
 
 	createdAt: zdate(),
 	updatedAt: zdate(),

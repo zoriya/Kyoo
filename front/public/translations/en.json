@@ -658,5 +658,31 @@
 			"noResults": "No results found",
 			"typeToSearch": "Type a name to search for movies or series"
 		}
+	},
+	"requests": {
+		"request": "Request",
+		"upvote": "Request too",
+		"requested": "Requested",
+		"update": "Update request",
+		"cancel": "Cancel request",
+		"cancelInfo": "Cancels your requests on every season",
+		"status": {
+			"pending": "Pending approval",
+			"approved": "Approved",
+			"denied": "Denied",
+			"failed": "Failed",
+			"available": "Available"
+		},
+		"notInLibrary": "Not in the library",
+		"notInLibraryTitle": "Not in the library?",
+		"searchInfo": "Request it and an admin will add it.",
+		"titleShow": "Request {{name}}",
+		"importing": "Adding {{name}} to the library…",
+		"allSeasons": "All seasons",
+		"seasonCount_one": "{{count}} season",
+		"seasonCount_other": "{{count}} seasons",
+		"search": "Search & request",
+		"votes_one": "{{count}} request",
+		"votes_other": "{{count}} requests"
 	}
 }

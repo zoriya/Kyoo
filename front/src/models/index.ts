@@ -4,6 +4,7 @@ export * from "./event";
 export * from "./extra";
 export * from "./kyoo-error";
 export * from "./movie";
+export * from "./request";
 export * from "./search";
 export * from "./season";
 export * from "./serie";

@@ -1,9 +1,25 @@
+import AddCircle from "@material-symbols/svg-400/rounded/add_circle.svg";
 import ArrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg";
+import LibraryAdd from "@material-symbols/svg-400/rounded/library_add.svg";
+import ThumbUp from "@material-symbols/svg-400/rounded/thumb_up.svg";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { useInfiniteFetch } from "~/data";
-import { CroppedText, H3, Icon, P, PressableFeedback } from "~/primitives";
-import { getDisplayDate } from "~/utils";
+import { useDLE, useInfiniteFetch, useMutation } from "~/data";
+import type { Season, ShowRequest } from "~/models";
+import {
+	Button,
+	CroppedText,
+	H3,
+	Icon,
+	P,
+	PressableFeedback,
+	SubP,
+	tooltip,
+} from "~/primitives";
+import { useAccount } from "~/providers/account-context";
+import { statusIconColors, statusIcons } from "~/ui/requests";
+import { cn, getDisplayDate } from "~/utils";
+import { Header } from "./hero";
 import { SeasonHeader } from "./season";
 
 export const NextSeason = ({
@@ -63,8 +79,14 @@ export const SeasonHeading = ({
 }) => {
 	const { t } = useTranslation();
 	const { items: seasons } = useInfiniteFetch(SeasonHeader.query(slug));
+	const { data: serie } = useDLE(Header.query("serie", slug));
 	const data = seasons.find((x) => x.seasonNumber === season);
-	if (!data || seasons.length <= 1) return null;
+	if (
+		!data ||
+		seasons.filter((x) => x.seasonNumber !== 0 && x.entriesCount > 0).length <=
+			1
+	)
+		return null;
 	const label =
 		data.seasonNumber === 0
 			? t("show.specials")
@@ -88,7 +110,83 @@ export const SeasonHeading = ({
 				>
 					{data.description}
 				</CroppedText>
+				<SeasonRequest
+					slug={slug}
+					season={data}
+					request={serie?.kind === "serie" ? serie.request : undefined}
+				/>
 			</View>
+		</View>
+	);
+};
+
+const SeasonRequest = ({
+	slug,
+	season,
+	request,
+}: {
+	slug: string;
+	season: Season;
+	request: ShowRequest | null | undefined;
+}) => {
+	const { t } = useTranslation();
+	const account = useAccount();
+	const req = request?.items.find(
+		(x) => x.seasonNumber === season.seasonNumber,
+	);
+
+	const { mutate, isPending } = useMutation((method: "POST" | "DELETE") => ({
+		method,
+		path: ["api", "series", slug, "requests"],
+		body: method === "POST" ? { seasons: [season.seasonNumber] } : undefined,
+		invalidate: { path: ["api", "series", slug], nested: true },
+	}));
+
+	if (
+		!account?.claims.permissions.includes("requests.create") ||
+		season.seasonNumber === 0 ||
+		season.entriesCount === 0 ||
+		season.availableCount > 0
+	)
+		return null;
+
+	return (
+		<View className="mt-2 flex-row items-center gap-4 rounded-[14px] border border-outline bg-card px-5 py-4">
+			<View className="h-11 w-11 items-center justify-center rounded-full bg-slate-900/10 dark:bg-slate-50/10">
+				<Icon
+					icon={req ? statusIcons[req.status] : LibraryAdd}
+					className={cn("h-6 w-6", req && statusIconColors[req.status])}
+				/>
+			</View>
+			<View className="min-w-0 flex-1 gap-0.5">
+				<P className="font-semibold text-slate-900 dark:text-white">
+					{!req
+						? t("requests.notInLibrary")
+						: req.reason
+							? `${t(`requests.status.${req.status}`)}: ${req.reason}`
+							: t(`requests.status.${req.status}`)}
+				</P>
+				<SubP>
+					{req
+						? t("requests.votes", { count: req.votes })
+						: t("show.episodeCount", { count: season.entriesCount })}
+				</SubP>
+			</View>
+			{!req?.mine ? (
+				<Button
+					icon={req ? ThumbUp : AddCircle}
+					text={req ? t("requests.upvote") : t("requests.request")}
+					disabled={isPending}
+					onPress={() => mutate("POST")}
+				/>
+			) : (
+				<Button
+					text={t("requests.cancel")}
+					disabled={isPending}
+					onPress={() => mutate("DELETE")}
+					{...tooltip(t("requests.cancelInfo"))}
+				/>
+			)}
 		</View>
 	);
 };

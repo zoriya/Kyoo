@@ -2,6 +2,7 @@ import { EntityMixin } from "@data-client/rest";
 import { z } from "zod/v4";
 import { Collection } from "./collection";
 import { Entry } from "./entry";
+import { ShowRequest } from "./request";
 import { Studio } from "./studio";
 import { Genre } from "./utils/genre";
 import { KImage } from "./utils/images";
@@ -43,6 +44,7 @@ const serie = z.object({
 
 	entriesCount: z.int().gte(0),
 	availableCount: z.int().gte(0),
+	request: ShowRequest.nullable().optional(),
 
 	createdAt: zdate(),
 	updatedAt: zdate(),

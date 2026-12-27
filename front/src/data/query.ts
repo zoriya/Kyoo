@@ -22,7 +22,7 @@ import { KyooEndpoint } from "./endpoint";
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type Path = (string | undefined)[];
 export type Params = {
-	[query: string]: boolean | number | string | string[] | undefined;
+	[query: string]: boolean | number | string | string[] | number[] | undefined;
 };
 export type QuerySchema<Data = unknown> = SchemaSimple<Data> & {
 	parser: z.ZodType<Partial<Data>>;
