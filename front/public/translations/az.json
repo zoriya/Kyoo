@@ -1,0 +1,652 @@
+{
+	"home": {
+		"recommended": "Tövsiyə olunur",
+		"recommended-description": "Kitabxanadan təsadüfi seçilib",
+		"picked": "Sənin üçün seçilib",
+		"news": "Serverə yeni əlavə olunanlar",
+		"watchlist": "İzləməyə davam et",
+		"info": "Ətraflı məlumat",
+		"browse-genre": "{{genre, lowercase}} üzrə axtarış edin",
+		"spotlight": "Ön plana çıxan",
+		"none": "Epizod yoxdur",
+		"watchlistLogin": "İzlədiyin və ya izləməyi planlaşdırdığın filmləri qeyd etmək üçün hesabına daxil olmalısan.",
+		"refreshMetadata": "Metaməlumatları yenilə",
+		"episodeMore": {
+			"goToShow": "Seriala keç",
+			"download": "Endir",
+			"mediainfo": "Fayl məlumatlarına bax"
+		}
+	},
+	"show": {
+		"play": "Oynat",
+		"details": "Detallar",
+		"continue": "Davam Et {{entry}}",
+		"playEntry": "Oynat {{entry}}",
+		"episodeCount": "",
+		"trailer": "Fraqmanı Oynat",
+		"studios": "Studiyalar",
+		"genre": "Janrlar",
+		"staff": "",
+		"cast": "Aktyor heyəti",
+		"staff-none": "",
+		"roles": "Rollar",
+		"noOverview": "Ümumi məlumat mövcud deyil",
+		"episode-none": "Bu sezonda heç bir bölüm yoxdur.",
+		"episodeNoMetadata": "",
+		"tags": "",
+		"none-available": "",
+		"links": "",
+		"about": "Haqqında",
+		"jumpToSeason": "",
+		"partOfTitle": "",
+		"collection": "Kolleksiya",
+		"collectionItems": "Bu Kolleksiyada",
+		"watchlistAdd": "İzləmə planınıza əlavə edin",
+		"watchlistEdit": "İzləmə statusunu redaktə et",
+		"watchlistRemove": "İzlənilməyib kimi işarələ",
+		"watchlistLogin": "İzləmə siyahınıza əlavə etmək üçün daxil olun",
+		"watchlistMark": {
+			"completed": "Tamamlandı kimi işarələ",
+			"planned": "Planlaşdırılıb kimi işarələ",
+			"watching": "İzləndi kimi işarələ",
+			"rewatching": "Yenidən izlənildi kimi işarələ",
+			"dropped": "İzləməkdən imtina edildi kimi işarələ",
+			"null": "İzlənilməyib kimi işarələ"
+		},
+		"watchlistStatus": {
+			"null": "İzləmə siyahısı",
+			"completed": "Tamamlanıb",
+			"planned": "Planlaşdırılıb",
+			"watching": "İzlənilir",
+			"rewatching": "Yenidən izlənilir",
+			"dropped": ""
+		},
+		"nextUp": "",
+		"season": "",
+		"badge": {
+			"movie": "Film",
+			"ova": "",
+			"special": ""
+		},
+		"watched": "",
+		"watchedPercent": "",
+		"multiVideos": "",
+		"videosCount": "",
+		"version": "",
+		"part": "",
+		"videos-map": "",
+		"remap": "",
+		"staff-as": "",
+		"staff-kind": {
+			"actor": "Aktyor",
+			"director": "Rejissor",
+			"writter": "Yazıçı",
+			"producer": "",
+			"music": "Musiqi",
+			"crew": "",
+			"other": ""
+		},
+		"rewatch": "Yenidən İzlə",
+		"rewatchEntry": "",
+		"minLeft": "",
+		"released": "",
+		"aired": "",
+		"runtime": "",
+		"status": "",
+		"statusKind": {
+			"unknown": "",
+			"finished": "",
+			"airing": "",
+			"planned": ""
+		},
+		"notAvailable": "",
+		"specials": "",
+		"searchIn": "",
+		"searchResults": "",
+		"searchNone": "",
+		"next": "Növbəti",
+		"thisMovie": "",
+		"thisSerie": "",
+		"titleCount": "",
+		"moreTitles": "",
+		"partOfCollection": "",
+		"chooseVersion": "",
+		"downloadWhich": "",
+		"lastPlayed": "",
+		"versions": ""
+	},
+	"videos-map": {
+		"add": "Daha bir video əlavə et",
+		"no-video": "Bu şouya heç bir video faylı əlavə edilməyib."
+	},
+	"browse": {
+		"mediatypekey": {
+			"all": "Hamısı",
+			"movie": "Filmlər",
+			"collection": "Kolleksiya",
+			"serie": "Seriallar"
+		},
+		"mediatypelabel": "",
+		"sortby": "",
+		"sortby-tt": "",
+		"sortkey": {
+			"relevance": "",
+			"name": "Ad",
+			"airDate": "",
+			"startAir": "",
+			"endAir": "",
+			"createdAt": "",
+			"rating": ""
+		},
+		"sortord": {
+			"az": "A-dan Z-yə",
+			"za": "Z-dən A-ya",
+			"highest": "",
+			"lowest": "",
+			"oldest": "Ən Köhnə",
+			"newest": "Ən Yeni"
+		},
+		"order": "Sıra",
+		"not": "",
+		"clear-filters": "Filtrləri təmizlə",
+		"watchStatus": "İzləmə statusu",
+		"empty": "Bu filtrlərə uyğun heç bir şou tapılmadı.",
+		"empty-title": "Uyğun nəticə tapılmadı",
+		"clear-search": "Axtarışı təmizlə"
+	},
+	"profile": {
+		"history": "Tarixçə",
+		"watchlist": "İzləmə siyahısı",
+		"empty": "Hələlik burada heç nə yoxdur",
+		"empty-description": "Baxmağa başladığınız və ya izləməyi planlaşdırdığınız şoular burada görünəcək.",
+		"empty-action": "Yeni əlavə olunanlara bax",
+		"statuses": {
+			"all": "Hamısı",
+			"completed": "Tamamlandı",
+			"watching": "İzlənilir",
+			"rewatching": "Yenidən İzlənilir",
+			"dropped": "",
+			"planned": ""
+		}
+	},
+	"genres": {
+		"action": "Aksiyon",
+		"adventure": "Macəra",
+		"animation": "Animasiya",
+		"comedy": "Komediya",
+		"crime": "",
+		"documentary": "Sənədli Film",
+		"drama": "Dram",
+		"family": "Ailə",
+		"fantasy": "Fantastika",
+		"history": "Tarix",
+		"horror": "Qorxu",
+		"music": "Musiqi",
+		"mystery": "",
+		"romance": "Romantika",
+		"science-fiction": "Elmi Fantastika",
+		"thriller": "",
+		"war": "Müharibə",
+		"western": "",
+		"kids": "",
+		"reality": "",
+		"politics": "Siyasət",
+		"soap": "",
+		"talk": ""
+	},
+	"misc": {
+		"settings": "Parametrlər",
+		"prev-page": "",
+		"next-page": "Sonraki Səhifə",
+		"delete": "Sil",
+		"delete-name": "",
+		"cancel": "Ləğv Et",
+		"more": "Daha çox",
+		"less": "",
+		"expand": "Genişləndir",
+		"collapse": "",
+		"edit": "Redakte Et",
+		"close": "Bağla",
+		"done": "Hazır",
+		"save": "Yadda saxla",
+		"loading": "Yüklənir",
+		"offline": "",
+		"andMore": ""
+	},
+	"navbar": {
+		"home": "",
+		"browse": "",
+		"profile": "Profil",
+		"download": "Endir",
+		"search": "Axtar",
+		"search-placeholder": "Film və serial axtarın…",
+		"login": "Daxil Ol",
+		"admin": ""
+	},
+	"settings": {
+		"library": {
+			"label": "Kitabxana",
+			"showCollectionItems": {
+				"label": "",
+				"description": "",
+				"on": "",
+				"off": ""
+			},
+			"preferOriginal": {
+				"label": "",
+				"description": "",
+				"always": "Həmişə",
+				"non-logo": "",
+				"never": ""
+			}
+		},
+		"general": {
+			"label": "",
+			"theme": {
+				"label": "",
+				"description": "",
+				"auto": "",
+				"light": "Aydınlıq",
+				"dark": "Qaranlıq"
+			},
+			"language": {
+				"label": "Dil",
+				"description": ""
+			}
+		},
+		"playback": {
+			"label": "",
+			"playmode": {
+				"label": "",
+				"description": ""
+			},
+			"player": {
+				"label": "",
+				"description": "",
+				"auto": "Avto",
+				"vlc": "",
+				"exoplayer": ""
+			},
+			"audioLanguage": {
+				"label": "",
+				"description": "",
+				"original": ""
+			},
+			"subtitleLanguage": {
+				"label": "Altyazı Dili",
+				"description": "",
+				"none": ""
+			},
+			"chapterSkip": {
+				"label": "",
+				"behaviors": {
+					"autoSkip": "",
+					"autoSkipExceptFirstAppearance": "",
+					"showSkipButton": "",
+					"disabled": ""
+				},
+				"types": {
+					"recap": "",
+					"intro": "",
+					"credits": "",
+					"preview": ""
+				},
+				"descriptions": {
+					"recap": "",
+					"intro": "",
+					"credits": "",
+					"preview": ""
+				}
+			}
+		},
+		"downloads": {
+			"label": "Endirmələr",
+			"quality": {
+				"label": "Endirmə keyfiyyəti",
+				"description": "",
+				"ask": ""
+			},
+			"maxConcurrent": {
+				"label": "",
+				"description": ""
+			},
+			"allowCellular": {
+				"label": "",
+				"description": "",
+				"on": "",
+				"off": ""
+			}
+		},
+		"account": {
+			"label": "Hesab",
+			"username": {
+				"label": ""
+			},
+			"avatar": {
+				"label": "",
+				"description": ""
+			},
+			"email": {
+				"label": ""
+			},
+			"password": {
+				"label": "şifrə",
+				"description": "Şifrəni Dəyiş",
+				"oldPassword": "Köhnə Şifrə",
+				"newPassword": "Yeni Şifrə"
+			}
+		},
+		"sessions": {
+			"label": "",
+			"description": "",
+			"current": "",
+			"revoke": "",
+			"last-used": "",
+			"revoke-others": "",
+			"device": {
+				"label": "",
+				"description": "",
+				"login": "Daxil ol",
+				"success": "",
+				"unknown": "",
+				"invalid": ""
+			}
+		},
+		"oidc": {
+			"label": "",
+			"connected": "",
+			"not-connected": "",
+			"open-profile": "",
+			"link": "Link",
+			"delete": ""
+		},
+		"danger": {
+			"label": "",
+			"description": ""
+		},
+		"about": {
+			"label": "",
+			"android-app": {
+				"label": "",
+				"description": ""
+			},
+			"git": {
+				"label": "",
+				"description": ""
+			}
+		}
+	},
+	"player": {
+		"back": "Geri",
+		"previous": "Əvvəlki epizod",
+		"next": "Sonraki epizod",
+		"play": "Oynat",
+		"pause": "Dayandır",
+		"mute": "",
+		"volume": "",
+		"quality": "Keyfiyyət",
+		"audios": "Audio",
+		"videos": "Video",
+		"subtitles": "Altyazılar",
+		"subtitle-none": "",
+		"fullscreen": "",
+		"seek": "",
+		"cast": "",
+		"stop-cast": "",
+		"cast-by": "",
+		"casting": {
+			"connecting": "",
+			"playing": ""
+		},
+		"direct": "",
+		"transmux": "Orijinal",
+		"auto": "Avtomatik",
+		"notInPristine": "",
+		"unsupportedError": "",
+		"not-available": "",
+		"fatal": "",
+		"entry-list": "",
+		"episodes": "Epizodlar",
+		"tracks": "",
+		"subtitle-off": "",
+		"up-next": "",
+		"play-now": "İndi oynat",
+		"ends-at": "",
+		"paused": "Dayandırılıb",
+		"chapters": {
+			"skip": "",
+			"intro": "",
+			"credits": "",
+			"recap": "",
+			"preview": ""
+		}
+	},
+	"miniPlayer": {
+		"open": "",
+		"stop": ""
+	},
+	"remote": {
+		"rewind": "",
+		"forward": ""
+	},
+	"search": {
+		"empty": "Nəticə tapılmadı. Başqa axtarış sorğusu sınayın.",
+		"recentlyAdded": "Son əlavə olunanlar",
+		"results": "Nəticələr",
+		"space": "",
+		"backspace": "",
+		"clear": "Təmizlə",
+		"voice": "Səsinizlə axtarın"
+	},
+	"login": {
+		"login": "Daxil ol",
+		"register": "Qeydiyyatdan keç",
+		"welcome": "Yenidən Xoş Gəlmisiniz",
+		"welcome-description": "Qaldığınız yerdən davam edin.",
+		"library": "Bu serverin kitabxanasından",
+		"shuffle": "",
+		"change-server": "Dəyiş",
+		"or-password": "və ya şifrə ilə",
+		"register-title": "Hesabınızı yaradın",
+		"register-description": "",
+		"guest": "Qonaq olaraq Davam et",
+		"guest-name": "Qonaq",
+		"guest-forbidden": "",
+		"via": "",
+		"add-account": "Hesab əlavə et",
+		"logout": "Hesabdan çıxış",
+		"server": "Server Ünvanı",
+		"email": "E-poçt ünvanı",
+		"username": "İstifadəçi adı",
+		"password": "Şifrə",
+		"confirm": "Şifrəni Təsdiqlə",
+		"or-register": "",
+		"or-login": "",
+		"password-no-match": "Şifrələr uyğun gəlmir.",
+		"delete": "Hesabını Sil",
+		"delete-confirmation": "Bu əməliyyatı geri qaytarmaq mümkün deyil. Əminsiniz?",
+		"register-disabled": "Qeydiyyat deaktiv edilib.",
+		"register-disabled-oidc": "",
+		"device": {
+			"title": "",
+			"instructions": "",
+			"or-login": "Bunun əvəzinə şifrədən istifadə edin"
+		},
+		"switch": {
+			"title": "Kim İzləyir?",
+			"open": "Hesab Dəyiş",
+			"hint": "",
+			"logout-confirmation": ""
+		}
+	},
+	"downloads": {
+		"title": "",
+		"empty": "Hələ heç nə yüklənməyib, bəyəndiyiniz nəyisə axtarmağa başlayın",
+		"empty-title": "Hələ heç nə yüklənməyib",
+		"empty-action": "Kitabxanaya nəzər sal",
+		"error": "",
+		"delete": "",
+		"deleteMessage": "",
+		"cancel": "Endirməni ləğv et",
+		"pause": "Dayandır",
+		"resume": "Davam et",
+		"retry": "",
+		"see": "Endirmələri Gör",
+		"quality": "Endirmə Keyfiyyəti",
+		"original": "",
+		"status": {
+			"pending": "",
+			"preparing": "Hazırlanır",
+			"queued": "Digər yükləmələrin tamamlanması gözlənilir",
+			"downloading": "Endirilir",
+			"paused": "Dayandırılıb",
+			"done": "Endirilib",
+			"failed": "Endirmə uğursuz oldu"
+		}
+	},
+	"errors": {
+		"title": "Xəta",
+		"connection": "",
+		"connection-tips": "",
+		"unknown": "Naməlum xəta",
+		"try-again": "Yenidən sınayın",
+		"re-login": "",
+		"offline": "",
+		"invalid-server": "",
+		"unauthorized": "",
+		"needVerification": "",
+		"needAccount": "",
+		"setup": {
+			"MissingAdminAccount": "",
+			"NoVideoFound": ""
+		}
+	},
+	"mediainfo": {
+		"title": "",
+		"file": "Fayl",
+		"container": "",
+		"video": "",
+		"audio": "Audio",
+		"subtitles": "Altyazılar",
+		"subtitleCount": "",
+		"channels": "",
+		"forced": "",
+		"hearing-impaired": "",
+		"default": "Standart",
+		"external": "Xarici",
+		"duration": "Müddət",
+		"size": "Ölçü",
+		"novideo": "",
+		"noaudio": "Audio yoxdur",
+		"nocontainer": "",
+		"unknown": ""
+	},
+	"admin": {
+		"users": {
+			"label": "",
+			"adminUser": "",
+			"regularUser": "",
+			"set-permissions": "",
+			"delete": "",
+			"unverifed": "",
+			"verify": "",
+			"table": {
+				"username": "",
+				"lastSeen": "",
+				"oidc": ""
+			},
+			"password": "Şifrə",
+			"search": "",
+			"count": ""
+		},
+		"apikeys": {
+			"label": "",
+			"create": "",
+			"edit": "",
+			"delete": "",
+			"name": "Ad (yalnızca hərflər)",
+			"permissions": "İcazələr",
+			"claims": "",
+			"token": "",
+			"env": "",
+			"lazy": {
+				"unclaimed": "",
+				"claimed": "",
+				"revoke": ""
+			},
+			"empty": "",
+			"table": {
+				"name": "Ad",
+				"createdAt": "",
+				"lastUsed": ""
+			}
+		},
+		"scanner": {
+			"label": "",
+			"scan": "",
+			"empty": ""
+		},
+		"unmatched": {
+			"episode": "",
+			"guess": "",
+			"files": "",
+			"match-all": "",
+			"season-unknown": "",
+			"season": "Sezon",
+			"pick-episodes": "",
+			"no-episode": "",
+			"selected": "",
+			"apply": "",
+			"apply-all": "",
+			"select-all": "Hamısını Seç",
+			"step-show": "",
+			"step-episodes": "",
+			"step-files": "",
+			"not-found": "",
+			"invalid": "",
+			"link-failed": "",
+			"unlinked": "",
+			"importing": "",
+			"match-files": "",
+			"absolute-hint": "",
+			"label": "",
+			"rescan": "",
+			"empty": "",
+			"empty-description": "",
+			"search": "",
+			"match": "",
+			"match-file": "",
+			"status-pending": "",
+			"status-running": "",
+			"status-failed": "",
+			"progress-running": "",
+			"progress-pending": "",
+			"progress-failed": ""
+		},
+		"streams": {
+			"title": "",
+			"subtitle": "",
+			"empty": "",
+			"empty-title": "",
+			"guest": "Qonaq",
+			"viewers": "",
+			"noActiveViewer": "",
+			"watching": "",
+			"none": "",
+			"runningVideoTranscodes": "",
+			"runningAudioTranscodes": "",
+			"progress": {
+				"available": "",
+				"transcoding": ""
+			}
+		},
+		"add": {
+			"searchPlaceholder": "",
+			"library": "Kitabxana",
+			"movies": "Filmlər",
+			"series": "Seriallar",
+			"noResults": "",
+			"typeToSearch": ""
+		}
+	}
+}
