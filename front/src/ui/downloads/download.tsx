@@ -382,7 +382,7 @@ export const useDownloadVideo = () => {
 		for (const slug of all) {
 			try {
 				const ret = await start(slug, quality);
-				if (ret?.extras) extras.push(ret.extras);
+				if (ret) extras.push(ret.extras);
 			} catch (e) {
 				const message = (e as { message?: string })?.message ?? String(e);
 				errors.push(all.length > 1 ? `${slug}: ${message}` : message);

@@ -64,11 +64,7 @@
 		},
 		"nextUp": "Next up",
 		"season": "Season {{number}}",
-		"badge": {
-			"movie": "Movie",
-			"ova": "OVA",
-			"special": "Special"
-		},
+		"movie": "Movie",
 		"watched": "Watched",
 		"watchedPercent": "{{percent}}% watched",
 		"multiVideos": "Multiples video files available",
@@ -499,6 +495,10 @@
 		"original": "Original",
 		"season": "Download season",
 		"seasonDone": "This season is already downloaded",
+		"count_one": "{{count}} video",
+		"count_other": "{{count}} videos",
+		"inProgress": "In progress",
+		"retryFailed": "Retry failed ({{count}})",
 		"status": {
 			"pending": "Queued",
 			"preparing": "Preparing",

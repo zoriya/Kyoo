@@ -9,6 +9,7 @@ import { useMutation } from "~/data";
 import { type Serie, Show } from "~/models";
 import { type Button, IconButton, Link, Menu, tooltip } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { exhaustiveCheck } from "~/utils";
 
 type WatchStatus = NonNullable<Serie["watchStatus"]>["status"];
 const WatchStatus = [
@@ -158,7 +159,3 @@ export const WatchListInfo = ({
 			return exhaustiveCheck(status);
 	}
 };
-
-function exhaustiveCheck(v: never): never {
-	return v;
-}

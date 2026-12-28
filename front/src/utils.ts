@@ -122,3 +122,7 @@ export function uniqBy<T>(a: T[], key: (val: T) => string | number): T[] {
 		return true;
 	});
 }
+
+export function exhaustiveCheck(v: never): never {
+	return v;
+}

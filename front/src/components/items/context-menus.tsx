@@ -11,7 +11,7 @@ import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow.svg";
 import Search from "@material-symbols/svg-400/rounded/search-fill.svg";
 import VideoLibrary from "@material-symbols/svg-400/rounded/video_library-fill.svg";
 import { useRouter } from "expo-router";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, type PressableProps, View } from "react-native";
 import { entryDisplayNumber } from "~/components/entries";
@@ -233,13 +233,14 @@ export const ShowContext = ({
 	);
 };
 
-const ShowMenu = ({
+export const ShowMenu = ({
 	id,
 	kind,
 	slug,
 	name,
 	showWatchlist,
 	showDetails,
+	children,
 }: {
 	id: string;
 	kind: "movie" | "serie" | "collection";
@@ -247,6 +248,8 @@ const ShowMenu = ({
 	name: string;
 	showWatchlist: boolean;
 	showDetails: boolean;
+	// extra items, before the admin ones
+	children?: ReactNode;
 }) => {
 	const account = useAccount();
 	const router = useRouter();
@@ -410,6 +413,7 @@ const ShowMenu = ({
 					href={`/${kind}s/${slug}`}
 				/>
 			)}
+			{children}
 			{account?.isAdmin === true && (
 				<Menu.Hidden label={t("navbar.admin")}>
 					{!Platform.isTV && (

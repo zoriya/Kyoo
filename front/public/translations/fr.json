@@ -75,11 +75,7 @@
 			"rewatching": "En revisionnage",
 			"dropped": "Abandonné"
 		},
-		"badge": {
-			"movie": "Film",
-			"ova": "OVA",
-			"special": "Spécial"
-		},
+		"movie": "Film",
 		"watched": "Vu",
 		"watchedPercent": "{{percent}} % vu",
 		"details": "Détails",

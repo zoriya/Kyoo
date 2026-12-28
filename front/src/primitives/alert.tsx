@@ -15,10 +15,12 @@ import { FocusTrap } from "./focus";
 import { Heading, P } from "./text";
 
 export type AlertOptions = {
+	icon?: IconType;
 	title: string;
 	message?: string;
 	buttons?: {
 		text: string;
+		icon?: IconType;
 		style?: "default" | "cancel" | "destructive";
 		onPress?: () => void;
 	}[];
@@ -56,6 +58,7 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
 };
 
 const AlertDialog = ({
+	icon,
 	title,
 	message,
 	buttons: btns,
@@ -65,6 +68,10 @@ const AlertDialog = ({
 	const { t } = useTranslation();
 	const buttons = btns ?? [{ text: t("misc.close"), style: "cancel" }];
 	const cancel = buttons.find((x) => x.style === "cancel");
+	const primary =
+		buttons.find((x) => !x.style || x.style === "default") ??
+		buttons.find((x) => x.style === "destructive") ??
+		buttons[0];
 	const dismiss = () => {
 		close();
 		cancel?.onPress?.();
@@ -91,16 +98,31 @@ const AlertDialog = ({
 							{title}
 						</Heading>
 						{message && (
-							<P className={cn(align === "center" && "text-center")}>
+							<P
+								className={cn(
+									"text-slate-600 dark:text-slate-300",
+									align === "center" && "text-center",
+								)}
+							>
 								{message}
 							</P>
 						)}
 					</View>
-					<View className="flex-row flex-wrap justify-end gap-2 p-4">
-						{buttons.map((button, i) => (
+					<View className="flex-row flex-wrap justify-end gap-2 px-6 pb-6">
+						{buttons.map((button, i) => {
+							const variant =
+								button === primary
+									? button.style === "destructive"
+										? "danger"
+										: "primary"
+									: button.style === "destructive"
+										? "danger-ghost"
+										: "ghost";
+							return (
 							<Button
 								key={i}
 								text={button.text}
+									icon={button.icon}
 								hasTVPreferredFocus={cancel ? button === cancel : i === 0}
 								onPress={() => {
 									close();

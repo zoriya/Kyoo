@@ -43,7 +43,6 @@ export const EntryBox = ({
 	href,
 	watchedPercent,
 	videos = [],
-	badge,
 	onSelectVideos,
 	onPress,
 	onFocus,
@@ -63,7 +62,6 @@ export const EntryBox = ({
 	thumbnail: KImage | null;
 	watchedPercent: number;
 	videos: Entry["videos"];
-	badge: "movie" | "ova" | "special" | null;
 	onSelectVideos: (download?: boolean) => void;
 	onPress?: () => void;
 	hasTVPreferredFocus?: boolean;
@@ -144,18 +142,10 @@ export const EntryBox = ({
 						) : (
 							<ItemProgress watchPercent={watchedPercent} />
 						)}
-						{badge && (
-							<View
-								className={cn(
-									"absolute top-0 left-0 m-1.5 rounded-full px-2 py-0.5",
-									badge === "movie" ? "bg-accent" : "bg-gray-950/70",
-								)}
-							>
-								<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
-									{t(`show.badge.${badge}`)}
-								</P>
-							</View>
-						)}
+						<DownloadStatus
+							videoIds={videos.map((x) => x.id)}
+							className="top-0 left-0 m-1"
+						/>
 						{!videos.length && (
 							<View className="absolute bottom-0 left-0 m-1.5 flex-row items-center gap-1 rounded-full bg-gray-950/70 px-2 py-0.5">
 								<Icon
@@ -167,10 +157,6 @@ export const EntryBox = ({
 								</P>
 							</View>
 						)}
-						<DownloadStatus
-							videoIds={videos.map((x) => x.id)}
-							className="top-0 left-0 m-1"
-						/>
 						{(moreOpened || (highlighted && Platform.OS === "web")) && (
 							<EntryContext
 								id={id}
@@ -219,9 +205,11 @@ export const EntryBox = ({
 					{name ?? t("show.episodeNoMetadata")}
 				</P>
 				<View className="mt-0.5 flex-row gap-2">
-					{number && (
+					{(kind === "movie" || number) && (
 						<P className="text-sm font-medium text-slate-700 dark:text-slate-300">
-							{number}
+							{kind === "movie"
+								? [t("show.movie"), number].filter((x) => x).join(" · ")
+								: number}
 						</P>
 					)}
 					<SubP numberOfLines={1} className="flex-1">
