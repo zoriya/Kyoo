@@ -71,6 +71,9 @@ export const LiveUpdates = () => {
 					refresh(event.show);
 					expire({ path: ["api", "profiles"], nested: true });
 					return;
+				case "request":
+					refresh(event.show);
+					return;
 				case "image":
 					setImagesReady(event.images);
 					return;

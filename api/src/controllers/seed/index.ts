@@ -11,6 +11,22 @@ import { broadcast } from "~/websockets";
 import { SeedMovieResponse, seedMovie } from "./movies";
 import { SeedSerieResponse, seedSerie } from "./series";
 
+const ShowConflict = t.Composite([
+	t.Omit(KError, ["details"]),
+	t.Object({
+		details: t.Object({
+			id: t.String({ format: "uuid" }),
+			slug: t.String({ format: "slug" }),
+			reason: t.UnionEnum(["externalId", "slug"], {
+				description: comment`
+					externalId: this show has the same external ids, this is the same show.
+					slug: this show has the same slug (and the same air year when creating). It might be a different show with the same name.
+				`,
+			}),
+		}),
+	}),
+]);
+
 export const seed = new Elysia()
 	.model({
 		"seed-movie": SeedMovie,
@@ -24,28 +40,21 @@ export const seed = new Elysia()
 			const ret = await seedMovie(body);
 			if ("status" in ret) return status(ret.status, ret as any);
 			// @ts-expect-error idk why
-			return status(ret.updated ? 200 : 201, ret);
+			return status(201, ret);
 		},
 		{
 			detail: {
 				tags: ["movies"],
 				description:
-					"Create a movie & all related metadata. Can also link videos.",
+					"Create a movie & all related metadata. Can also link videos. Existing movies are never updated, use `PUT /movies/{id}` for that.",
 			},
 			body: SeedMovie,
 			response: {
-				200: {
-					...SeedMovieResponse,
-					description: "Existing movie edited/updated.",
-				},
 				201: { ...SeedMovieResponse, description: "Created a new movie." },
 				409: {
-					...t.Union([Resource(), KError]),
+					...ShowConflict,
 					description: comment`
-						A movie with the same slug but a different air date already exists.
-						Change the slug and re-run the request.
-
-						Or a movie with the same external ids already exists (\`details\` contains its id & slug).
+						A movie with the same external ids (or the same slug & air year) already exists, \`details\` contains its id, slug & which one conflicted.
 						Use \`PUT /movies/{id}\` to update it.
 					`,
 				},
@@ -101,10 +110,9 @@ export const seed = new Elysia()
 					description: "No movie found with the given id.",
 				},
 				409: {
-					...KError,
+					...ShowConflict,
 					description: comment`
-						Another movie with the same external ids already exists (\`details\` contains its id & slug).
-						Or the new slug is already used.
+						Another movie with the same external ids or the new slug already exists, \`details\` contains its id, slug & which one conflicted.
 					`,
 				},
 				422: KError,
@@ -117,7 +125,7 @@ export const seed = new Elysia()
 			const ret = await seedSerie(body);
 			if ("status" in ret) return status(ret.status, ret as any);
 			// @ts-expect-error idk why
-			return status(ret.updated ? 200 : 201, ret);
+			return status(201, ret);
 		},
 		{
 			detail: {
@@ -127,18 +135,11 @@ export const seed = new Elysia()
 			},
 			body: SeedSerie,
 			response: {
-				200: {
-					...SeedSerieResponse,
-					description: "Existing serie edited/updated.",
-				},
 				201: { ...SeedSerieResponse, description: "Created a new serie." },
 				409: {
-					...t.Union([Resource(), KError]),
+					...ShowConflict,
 					description: comment`
-						A serie with the same slug but a different air date already exists.
-						Change the slug and re-run the request.
-
-						Or a serie with the same external ids already exists (\`details\` contains its id & slug).
+						A serie with the same external ids (or the same slug & air year) already exists, \`details\` contains its id, slug & which one conflicted.
 						Use \`PUT /series/{id}\` to update it.
 					`,
 				},
@@ -194,10 +195,9 @@ export const seed = new Elysia()
 					description: "No serie found with the given id.",
 				},
 				409: {
-					...KError,
+					...ShowConflict,
 					description: comment`
-						Another serie with the same external ids already exists (\`details\` contains its id & slug).
-						Or the new slug is already used.
+						Another serie with the same external ids or the new slug already exists, \`details\` contains its id, slug & which one conflicted.
 					`,
 				},
 				422: KError,

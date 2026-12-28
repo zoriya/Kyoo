@@ -195,6 +195,7 @@ Recommended.query = (): QueryIdentifier<Show> => ({
 	params: {
 		sort: "random",
 		limit: Platform.isTV ? 20 : 3,
+		ignoreInCollection: true,
 		with: ["firstEntry", "nextEntry"],
 	},
 });

@@ -267,8 +267,8 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 	)
 	.post(
 		"/series/:id/watchstatus",
-		async ({ params: { id }, body, jwt: { sub }, status }) => {
-			const profilePk = await getOrCreateProfile(sub);
+		async ({ params: { id }, body, jwt: { sub, username }, status }) => {
+			const profilePk = await getOrCreateProfile(sub, username);
 			if (!profilePk) {
 				return status(401, {
 					status: 401,
@@ -322,8 +322,8 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 	)
 	.post(
 		"/movies/:id/watchstatus",
-		async ({ params: { id }, body, jwt: { sub }, status }) => {
-			const profilePk = await getOrCreateProfile(sub);
+		async ({ params: { id }, body, jwt: { sub, username }, status }) => {
+			const profilePk = await getOrCreateProfile(sub, username);
 			if (!profilePk) {
 				return status(401, {
 					status: 401,
@@ -377,8 +377,8 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 	.delete(
 		"/series/:id/watchstatus",
 		// @ts-expect-error the t.Composite breaks typecheck idk why
-		async ({ params: { id }, jwt: { sub }, status }) => {
-			const profilePk = await getOrCreateProfile(sub);
+		async ({ params: { id }, jwt: { sub, username }, status }) => {
+			const profilePk = await getOrCreateProfile(sub, username);
 			if (!profilePk) {
 				return status(401, {
 					status: 401,
@@ -433,8 +433,8 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 	)
 	.delete(
 		"/movies/:id/watchstatus",
-		async ({ params: { id }, jwt: { sub }, status }) => {
-			const profilePk = await getOrCreateProfile(sub);
+		async ({ params: { id }, jwt: { sub, username }, status }) => {
+			const profilePk = await getOrCreateProfile(sub, username);
 			if (!profilePk) {
 				return status(401, {
 					status: 401,

@@ -42,7 +42,10 @@ const actionMap = {
 		permissions: ["core.read"],
 		name: (body) => `watch/${body.entry}`,
 		async message(ws, body) {
-			const profilePk = await getOrCreateProfile(ws.data.jwt.sub);
+			const profilePk = await getOrCreateProfile(
+				ws.data.jwt.sub,
+				ws.data.jwt.username,
+			);
 			if (!profilePk) {
 				ws.send({
 					action: "watch",
@@ -200,6 +203,11 @@ export const Event = t.Union([
 			id: t.String({ format: "uuid" }),
 			path: t.String(),
 		}),
+	}),
+	t.Object({
+		action: t.UnionEnum(["created", "updated", "deleted"]),
+		kind: t.Literal("request"),
+		show: ShowRef,
 	}),
 	t.Object({
 		action: t.Literal("updated"),

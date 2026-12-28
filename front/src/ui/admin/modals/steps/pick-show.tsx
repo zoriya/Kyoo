@@ -113,7 +113,7 @@ export const toImage = (poster: KImage | string | null): KImage | null =>
 			}
 		: poster;
 
-const ShowItem = ({
+export const ShowItem = ({
 	show,
 	onSelect,
 }: {

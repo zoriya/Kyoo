@@ -1,12 +1,17 @@
 import {
 	and,
 	count,
+	countDistinct,
 	eq,
 	exists,
+	gt,
 	inArray,
+	isNotNull,
 	isNull,
+	lte,
 	ne,
 	notExists,
+	notInArray,
 	or,
 	type SQLWrapper,
 	sql,
@@ -16,6 +21,7 @@ import { db, type Transaction } from "~/db";
 import {
 	entries,
 	entryVideoJoin,
+	requests,
 	seasons,
 	shows,
 	showTranslations,
@@ -31,6 +37,7 @@ import type { SeedSerie } from "~/models/serie";
 import type { Original } from "~/models/utils";
 import { record } from "~/otel";
 import { getYear, uniq } from "~/utils";
+import { broadcast } from "~/websockets";
 import { enqueueOptImage, flushImageQueue, type ImageTask } from "../images";
 
 // slug is optional when updating a show via its id.
@@ -94,6 +101,10 @@ export const insertShow = record(
 			} catch (e) {
 				if (!isUniqueConstraint(e)) throw e;
 				// another show already has one of our external ids (or our new slug when renaming)
+				const reason =
+					(e as any).cause?.constraint === "kind_slug"
+						? ("slug" as const)
+						: ("externalId" as const);
 				const [duplicate] = await db
 					.select({ id: shows.id, slug: shows.slug })
 					.from(shows)
@@ -101,23 +112,26 @@ export const insertShow = record(
 						and(
 							eq(shows.kind, show.kind),
 							show.id ? ne(shows.id, show.id) : undefined,
-							or(
-								...["themoviedatabase", "tvdb", "imdb"].map((provider) =>
-									eq(
-										sql`${shows.externalId} -> ${provider}::text -> 0 ->> 'dataId'`,
-										show.externalId?.[provider]?.[0]?.dataId ?? null,
+							reason === "slug"
+								? eq(shows.slug, show.slug!)
+								: or(
+										...["themoviedatabase", "tvdb", "imdb"].map((provider) =>
+											eq(
+												sql`${shows.externalId} -> ${provider}::text -> 0 ->> 'dataId'`,
+												show.externalId?.[provider]?.[0]?.dataId ?? null,
+											),
+										),
 									),
-								),
-							),
 						),
 					)
 					.limit(1);
 				return {
 					status: 409 as const,
-					message: duplicate
-						? `A ${show.kind} with the same external ids already exists. Use PUT /${show.kind}s/${duplicate.id} to update it.`
-						: `The slug ${show.slug} is already used.`,
-					details: duplicate,
+					message:
+						reason === "slug"
+							? `The slug ${show.slug} is already used by another ${show.kind}.`
+							: `A ${show.kind} with the same external ids already exists. Use PUT /${show.kind}s/${duplicate.id} to update it.`,
+					details: { ...duplicate, reason },
 				};
 			}
 			if ("status" in ret) return ret;
@@ -147,6 +161,18 @@ export const insertShow = record(
 				}),
 			);
 			await flushImageQueue(tx, imgQueue, 200);
+			// translations missing from the new metadata are outdated
+			await tx
+				.delete(showTranslations)
+				.where(
+					and(
+						eq(showTranslations.pk, ret.pk),
+						ne(
+							showTranslations.language,
+							sql`all(${sqlarr(Object.keys(translations))})`,
+						),
+					),
+				);
 			// we can't unnest values here because show translations contains arrays.
 			await tx
 				.insert(showTranslations)
@@ -224,47 +250,52 @@ async function insertBaseShow(tx: Transaction, show: Show & { slug: string }) {
 		return tx
 			.insert(shows)
 			.values(show)
-			.onConflictDoUpdate({
-				target: [shows.kind, shows.slug],
-				set: conflictUpdateAllExcept(shows, ["pk", "id", "slug", "createdAt"]),
-				// if year is different, this is not an update but a conflict (ex: dune-1984 vs dune-2021)
-				setWhere: sql`date_part('year', ${shows.startAir}) = date_part('year', excluded."start_air")`,
-			})
+			.onConflictDoNothing({ target: [shows.kind, shows.slug] })
 			.returning({
 				pk: shows.pk,
 				kind: shows.kind,
 				id: shows.id,
 				slug: shows.slug,
-				// https://stackoverflow.com/questions/39058213/differentiate-inserted-and-updated-rows-in-upsert-using-system-columns/39204667#39204667
-				updated: sql<boolean>`(xmax <> 0)`.as("updated"),
+				updated: sql<boolean>`false`.as("updated"),
 			});
 	}
 
 	let [ret] = await insert();
 	if (ret) return ret;
 
-	// ret is undefined when the conflict's where return false (meaning we have
-	// a conflicting slug but a different air year.
+	// the slug is already used. if it's the same show (same air year), the caller should update it instead.
+	// otherwise, this is a different show with the same name (ex: dune-1984 vs dune-2021),
 	// try to insert adding the year at the end of the slug.
 	if (show.startAir && !show.slug.endsWith(`${getYear(show.startAir)}`)) {
-		show.slug = `${show.slug}-${getYear(show.startAir)}`;
-		[ret] = await insert();
-		if (ret) return ret;
+		// switch to `on conflict do select` one we switch to pg19
+		const [sameYear] = await tx
+			.select({ pk: shows.pk })
+			.from(shows)
+			.where(
+				and(
+					eq(shows.kind, show.kind),
+					eq(shows.slug, show.slug),
+					sql`date_part('year', ${shows.startAir}) = ${getYear(show.startAir)}`,
+				),
+			)
+			.limit(1);
+		if (!sameYear) {
+			show.slug = `${show.slug}-${getYear(show.startAir)}`;
+			[ret] = await insert();
+			if (ret) return ret;
+		}
 	}
 
-	// if at this point ret is still undefined, we could not reconciliate.
-	// simply bail and let the caller handle this.
-	const [{ pk, id, kind }] = await db
-		.select({ pk: shows.pk, id: shows.id, kind: shows.kind })
+	// the show already exists, let the caller handle this.
+	const [existing] = await tx
+		.select({ id: shows.id, slug: shows.slug })
 		.from(shows)
-		.where(eq(shows.slug, show.slug))
+		.where(and(eq(shows.kind, show.kind), eq(shows.slug, show.slug)))
 		.limit(1);
 	return {
 		status: 409 as const,
-		kind,
-		pk,
-		id,
-		slug: show.slug,
+		message: `A ${show.kind} with the slug ${show.slug} and the same air year already exists. Use PUT /${show.kind}s/${existing.id} to update it.`,
+		details: { ...existing, reason: "slug" as const },
 	};
 }
 
@@ -347,6 +378,63 @@ export async function updateAvailableCount(
 			}),
 		})
 		.where(eq(seasons.showPk, sql`any(${showPkQ})`));
+
+	const fulfilled = await tx
+		.update(requests)
+		.set({ status: "available" })
+		.from(shows)
+		.where(
+			and(
+				eq(requests.showPk, shows.pk),
+				eq(shows.pk, sql`any(${showPkQ})`),
+				notInArray(requests.status, ["denied", "available"]),
+				// at least one video & every aired entry of the season (or the movie) has one
+				exists(
+					db
+						.select({ count: count() })
+						.from(entries)
+						.leftJoin(entryVideoJoin, eq(entryVideoJoin.entryPk, entries.pk))
+						.where(
+							and(
+								eq(entries.showPk, shows.pk),
+								or(
+									and(isNull(requests.seasonNumber), eq(entries.kind, "movie")),
+									and(
+										eq(entries.kind, "episode"),
+										eq(entries.seasonNumber, requests.seasonNumber),
+									),
+								),
+								or(
+									lte(entries.airDate, sql`now()`),
+									isNotNull(entryVideoJoin.entryPk),
+								),
+							),
+						)
+						.having(
+							and(
+								gt(countDistinct(entryVideoJoin.entryPk), 0),
+								eq(
+									countDistinct(entries.pk),
+									countDistinct(entryVideoJoin.entryPk),
+								),
+							),
+						),
+				),
+			),
+		)
+		.returning({
+			id: shows.id,
+			slug: shows.slug,
+			kind: sql<"movie" | "serie">`${shows.kind}`,
+		});
+	await broadcast(
+		tx,
+		fulfilled.map((show) => ({
+			action: "updated" as const,
+			kind: "request" as const,
+			show,
+		})),
+	);
 }
 
 export async function updateAvailableSince(

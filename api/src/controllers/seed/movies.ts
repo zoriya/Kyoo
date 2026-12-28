@@ -46,8 +46,11 @@ export const seedMovie = async (
 			updated: boolean;
 			collection: { id: string; slug: string; updated: boolean } | null;
 	  })
-	| { status: 409; id: string; slug: string }
-	| { status: 409; message: string; details?: { id: string; slug: string } }
+	| {
+			status: 409;
+			message: string;
+			details: { id: string; slug: string; reason: "externalId" | "slug" };
+	  }
 	| { status: 422; message: string }
 > => {
 	if (seed.slug === "random") {

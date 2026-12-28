@@ -45,6 +45,15 @@ export const Event = z.discriminatedUnion("kind", [
 		entry: z.object({ id: z.string(), slug: z.string() }),
 	}),
 	z.object({
+		action: z.enum(["created", "updated", "deleted"]),
+		kind: z.literal("request"),
+		show: z.object({
+			id: z.string(),
+			slug: z.string(),
+			kind: z.enum(["movie", "serie"]),
+		}),
+	}),
+	z.object({
 		action: z.literal("updated"),
 		kind: z.literal("image"),
 		images: z.array(z.object({ id: z.string(), blurhash: z.string() })),

@@ -3,6 +3,7 @@ export * from "./history";
 export * from "./images";
 export * from "./mqueue";
 export * from "./profiles";
+export * from "./requests";
 export * from "./seasons";
 export * from "./shows";
 export * from "./staff";

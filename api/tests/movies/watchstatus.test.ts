@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+import { eq } from "drizzle-orm";
 import {
 	createMovie,
 	getMovie,
@@ -8,7 +9,7 @@ import {
 } from "tests/helpers";
 import { expectStatus } from "tests/utils";
 import { db } from "~/db";
-import { shows } from "~/db/schema";
+import { profiles, shows } from "~/db/schema";
 import { bubble } from "~/models/examples";
 
 beforeAll(async () => {
@@ -29,6 +30,12 @@ describe("Set & get watch status", () => {
 			score: 85,
 		});
 		expectStatus(r, b).toBe(200);
+
+		const [profile] = await db
+			.select({ username: profiles.username })
+			.from(profiles)
+			.where(eq(profiles.id, "39158be0-3f59-4c45-b00d-d25b3bc2b884"));
+		expect(profile.username).toBe("test-username");
 
 		[resp, body] = await getWatchlist("me", {});
 		expectStatus(resp, body).toBe(200);

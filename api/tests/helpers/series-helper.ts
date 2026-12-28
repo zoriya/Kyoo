@@ -22,7 +22,15 @@ export const createSerie = async (serie: SeedSerie) => {
 
 export const getSerie = async (
 	id: string,
-	{ langs, ...query }: { langs?: string; with?: string[] },
+	{
+		langs,
+		user,
+		...query
+	}: {
+		langs?: string;
+		with?: string[];
+		user?: Parameters<typeof getJwtHeaders>[0];
+	},
 ) => {
 	const resp = await handlers.handle(
 		new Request(buildUrl(`series/${id}`, query), {
@@ -30,9 +38,9 @@ export const getSerie = async (
 			headers: langs
 				? {
 						"Accept-Language": langs,
-						...(await getJwtHeaders()),
+						...(await getJwtHeaders(user)),
 					}
-				: await getJwtHeaders(),
+				: await getJwtHeaders(user),
 		}),
 	);
 	const body = await resp.json();

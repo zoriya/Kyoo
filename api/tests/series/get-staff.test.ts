@@ -1,16 +1,19 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+import { eq } from "drizzle-orm";
 import {
 	createSerie,
+	editSerie,
 	getSerieStaff,
 	getStaff,
 	getStaffRoles,
 } from "tests/helpers";
 import { expectStatus } from "tests/utils";
 import { db } from "~/db";
-import { staff } from "~/db/schema";
+import { shows, staff } from "~/db/schema";
 import { madeInAbyss } from "~/models/examples";
 
 beforeAll(async () => {
+	await db.delete(shows);
 	await db.delete(staff);
 	await createSerie(madeInAbyss);
 });
@@ -57,8 +60,13 @@ describe("Get a staff member", () => {
 	});
 	it("Append staff's occupations on reseed", async () => {
 		const role = madeInAbyss.staff[0];
-		const [seedResp, seedBody] = await createSerie({
-			...madeInAbyss,
+		const [existing] = await db
+			.select({ id: shows.id })
+			.from(shows)
+			.where(eq(shows.slug, madeInAbyss.slug));
+		const { slug, ...rest } = madeInAbyss;
+		const [seedResp, seedBody] = await editSerie(existing.id, {
+			...rest,
 			staff: [
 				{ ...role, kind: "director" },
 				{ ...role, kind: "music", character: null },

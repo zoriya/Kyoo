@@ -9,6 +9,7 @@ import {
 	createSerie,
 	createVideo,
 	deleteVideo,
+	editSerie,
 	linkVideos,
 	setMovieStatus,
 	setSerieStatus,
@@ -129,7 +130,8 @@ describe("Broadcast", () => {
 			},
 		]);
 
-		[resp, body] = await createSerie(madeInAbyss);
+		const { slug, ...rest } = madeInAbyss;
+		[resp, body] = await editSerie(body.id, rest);
 		expectStatus(resp, body).toBe(200);
 		expect(await received(1)).toEqual([
 			{

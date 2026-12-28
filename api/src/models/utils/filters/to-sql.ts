@@ -17,7 +17,7 @@ import { comment } from "~/utils";
 import type { FilterDef } from "./index";
 import type { Expression, Operator } from "./parser";
 
-const opMap: Record<Operator, BinaryOperator> = {
+export const opMap: Record<Operator, BinaryOperator> = {
 	eq: eq,
 	ne: ne,
 	gt: gt,

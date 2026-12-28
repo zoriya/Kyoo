@@ -6,6 +6,7 @@ import { imagesH } from "./controllers/images";
 import { historyH } from "./controllers/profiles/history";
 import { nextup } from "./controllers/profiles/nextup";
 import { watchlistH } from "./controllers/profiles/watchlist";
+import { requestsH } from "./controllers/requests";
 import { seasonsH } from "./controllers/seasons";
 import { seed } from "./controllers/seed";
 import { videoLinkH } from "./controllers/seed/video-links";
@@ -131,7 +132,8 @@ export const handlers = new Elysia({ prefix })
 				.use(historyH)
 				.use(nextup)
 				.use(videosReadH)
-				.use(videosMetadata),
+				.use(videosMetadata)
+				.use(requestsH),
 	)
 	.guard(
 		{

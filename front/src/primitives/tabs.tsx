@@ -1,6 +1,6 @@
 import ChevronLeft from "@material-symbols/svg-400/rounded/chevron_left.svg";
 import ChevronRight from "@material-symbols/svg-400/rounded/chevron_right.svg";
-import { type ComponentRef, useRef, useState } from "react";
+import { type ComponentRef, type ReactNode, useRef, useState } from "react";
 import { Platform, ScrollView, View, type ViewInstance } from "react-native";
 import type { Falsy } from "~/utils";
 import { cn } from "~/utils";
@@ -24,6 +24,7 @@ export const Tabs = <T,>({
 				value: T;
 				icon?: IconType;
 				subtitle?: string;
+				badge?: ReactNode;
 		  }
 		| Falsy
 	)[];
@@ -115,6 +116,7 @@ export const Tabs = <T,>({
 										{x.subtitle}
 									</P>
 								)}
+								{x.badge}
 							</PressableFeedback>
 						),
 				)}

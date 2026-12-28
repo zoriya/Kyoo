@@ -146,7 +146,7 @@ class KyooClient(metaclass=Singleton):
 			)
 		) as r:
 			if r.status == 409 and movie.id is None:
-				# a movie with the same external ids (but a different slug) already exists, update it
+				# the movie already exists (same external ids or same slug & year), update it
 				existing = ((await r.json()).get("details") or {}).get("id")
 				if existing:
 					movie.id = existing
@@ -168,7 +168,7 @@ class KyooClient(metaclass=Singleton):
 			)
 		) as r:
 			if r.status == 409 and serie.id is None:
-				# a serie with the same external ids (but a different slug) already exists, update it
+				# the serie already exists (same external ids or same slug & year), update it
 				existing = ((await r.json()).get("details") or {}).get("id")
 				if existing:
 					serie.id = existing

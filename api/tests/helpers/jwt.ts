@@ -1,11 +1,27 @@
 import { SignJWT } from "jose";
 
-export async function getJwtHeaders() {
+export async function getJwtHeaders({
+	sub = "39158be0-3f59-4c45-b00d-d25b3bc2b884",
+	username = "test-username",
+	permissions = [
+		"core.read",
+		"core.write",
+		"users.read",
+		"requests.read",
+		"requests.create",
+		"requests.write",
+		"requests.impersonate",
+	],
+}: {
+	sub?: string;
+	username?: string;
+	permissions?: string[];
+} = {}) {
 	const jwt = await new SignJWT({
-		sub: "39158be0-3f59-4c45-b00d-d25b3bc2b884",
+		sub,
 		sid: "04ac7ecc-255b-481d-b0c8-537c1578e3d5",
-		username: "test-username",
-		permissions: ["core.read", "core.write", "users.read"],
+		username,
+		permissions,
 	})
 		.setProtectedHeader({ alg: "HS256" })
 		.setIssuedAt()

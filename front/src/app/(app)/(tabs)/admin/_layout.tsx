@@ -70,6 +70,12 @@ export default function AdminTabsLayout() {
 				}}
 			/>
 			<TopTabs.Screen
+				name="requests"
+				options={{
+					tabBarLabel: t("requests.label"),
+				}}
+			/>
+			<TopTabs.Screen
 				name="streams"
 				options={{
 					tabBarLabel: t("admin.streams.title"),
@@ -91,7 +97,7 @@ export default function AdminTabsLayout() {
 	);
 }
 
-const tabs = ["unmatched", "streams", "users", "apikeys"] as const;
+const tabs = ["unmatched", "requests", "streams", "users", "apikeys"] as const;
 
 const AdminWebLayout = () => {
 	const { t } = useTranslation();
@@ -127,7 +133,11 @@ const AdminWebLayout = () => {
 								)}
 							>
 								{t(
-									x === "streams" ? "admin.streams.title" : `admin.${x}.label`,
+									x === "streams"
+										? "admin.streams.title"
+										: x === "requests"
+											? "requests.label"
+											: `admin.${x}.label`,
 								)}
 							</P>
 						</Link>

@@ -1,7 +1,8 @@
 import { t } from "elysia";
-import type { Prettify } from "~/utils";
+import { comment, type Prettify } from "~/utils";
 import { Collection, SeedCollection } from "./collections";
 import { bubble, bubbleImages, registerExamples } from "./examples";
+import { ShowRequest } from "./request";
 import { SeedStaff } from "./staff";
 import { SeedStudio, Studio } from "./studio";
 import {
@@ -62,6 +63,12 @@ export const Movie = t.Composite([
 		backdrop: t.Nullable(Image),
 		isAvailable: t.Boolean(),
 		watchStatus: t.Nullable(MovieWatchStatus),
+		request: t.Optional(
+			t.Nullable({
+				...ShowRequest,
+				description: "Null if nobody requested it.",
+			}),
+		),
 	}),
 ]);
 export type Movie = Prettify<typeof Movie.static>;
@@ -85,6 +92,15 @@ export const SeedMovie = t.Composite([
 	t.Omit(BaseMovie, ["nextRefresh"]),
 	t.Object({
 		slug: t.String({ format: "slug", examples: ["bubble"] }),
+		nextRefresh: t.Optional(
+			t.String({
+				format: "date",
+				description: comment`
+					When the metadata of this movie should be refreshed.
+					Defaults to a guess based on its air dates.
+				`,
+			}),
+		),
 		originalLanguage: Language({
 			description: "The language code this movie was made in.",
 		}),

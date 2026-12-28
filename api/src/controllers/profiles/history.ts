@@ -577,8 +577,8 @@ export const historyH = new Elysia({ tags: ["profiles"] })
 	)
 	.post(
 		"/profiles/me/history",
-		async ({ body, jwt: { sub }, status }) => {
-			const profilePk = await getOrCreateProfile(sub);
+		async ({ body, jwt: { sub, username }, status }) => {
+			const profilePk = await getOrCreateProfile(sub, username);
 			if (!profilePk) {
 				return status(401, {
 					status: 401,
@@ -611,8 +611,8 @@ export const historyH = new Elysia({ tags: ["profiles"] })
 	)
 	.post(
 		"/series/:id/seasons/:season/history",
-		async ({ params: { id, season }, jwt: { sub }, status }) => {
-			const profilePk = await getOrCreateProfile(sub);
+		async ({ params: { id, season }, jwt: { sub, username }, status }) => {
+			const profilePk = await getOrCreateProfile(sub, username);
 			if (!profilePk) {
 				return status(401, {
 					status: 401,

@@ -6,7 +6,15 @@ import { getJwtHeaders } from "./jwt";
 
 export const getMovie = async (
 	id: string,
-	{ langs, ...query }: { langs?: string; with?: string[] },
+	{
+		langs,
+		user,
+		...query
+	}: {
+		langs?: string;
+		with?: string[];
+		user?: Parameters<typeof getJwtHeaders>[0];
+	},
 ) => {
 	const resp = await handlers.handle(
 		new Request(buildUrl(`movies/${id}`, query), {
@@ -14,9 +22,9 @@ export const getMovie = async (
 			headers: langs
 				? {
 						"Accept-Language": langs,
-						...(await getJwtHeaders()),
+						...(await getJwtHeaders(user)),
 					}
-				: await getJwtHeaders(),
+				: await getJwtHeaders(user),
 		}),
 	);
 	const body = await resp.json();

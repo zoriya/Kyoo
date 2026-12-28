@@ -16,8 +16,11 @@ beforeAll(async () => {
 });
 
 describe("Collection members in /shows", () => {
-	it("Hides collection members by default", async () => {
-		const [resp, body] = await getShows({ langs: "en" });
+	it("Hides collection members with ignoreInCollection=true", async () => {
+		const [resp, body] = await getShows({
+			langs: "en",
+			ignoreInCollection: true,
+		});
 
 		expectStatus(resp, body).toBe(200);
 		expect(body.items.map((x: { slug: string }) => x.slug).sort()).toEqual([
@@ -26,11 +29,8 @@ describe("Collection members in /shows", () => {
 		]);
 	});
 
-	it("Returns collection members with ignoreInCollection=false", async () => {
-		const [resp, body] = await getShows({
-			langs: "en",
-			ignoreInCollection: false,
-		});
+	it("Returns collection members by default", async () => {
+		const [resp, body] = await getShows({ langs: "en" });
 
 		expectStatus(resp, body).toBe(200);
 		expect(body.items.map((x: { slug: string }) => x.slug).sort()).toEqual([

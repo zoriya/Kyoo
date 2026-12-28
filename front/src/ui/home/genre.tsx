@@ -114,6 +114,7 @@ GenreGrid.query = (genre: Genre): QueryIdentifier<Show> => ({
 		sort: "random",
 		// Limit the initial numbers of items
 		limit: Platform.isTV ? 20 : 10,
+		ignoreInCollection: true,
 		with: ["firstEntry", "nextEntry"],
 	},
 });
