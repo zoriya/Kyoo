@@ -34,6 +34,10 @@ on:
         description: Don't send for review (required when the console has pending changes, send them from the console after)
         type: boolean
         default: false
+      run-id:
+        description: Publish the AABs of this run instead of building new ones (eg a failed release run)
+        type: string
+        default: ""
   workflow_call:
     inputs:
       tracks:
@@ -96,6 +100,7 @@ jobs:
   build:
     name: Build ${{ matrix.target }} AAB
     needs: setup
+    if: ${{ !inputs.run-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -218,16 +223,24 @@ jobs:
   publish:
     name: Publish to Google Play
     needs: [setup, build]
+    if: ${{ !cancelled() && needs.setup.result == 'success' && (needs.build.result == 'success' || (inputs.run-id && needs.build.result == 'skipped')) }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
     steps:
       - name: Download AABs
         uses: actions/download-artifact@v8
         with:
           path: aabs
+          pattern: kyoo-*.aab
+          run-id: ${{ inputs.run-id || github.run_id }}
+          github-token: ${{ github.token }}
 
       # Both bundles go out in one release: they share a package name and are told
       # apart by their versionCode and the leanback feature the tv one declares.
       - name: Publish to Google Play
+        id: publish
+        continue-on-error: ${{ inputs.manual-review != true }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
@@ -237,3 +250,22 @@ jobs:
           tracks: ${{ needs.setup.outputs.tracks }}
           status: ${{ inputs.status || 'completed' }}
           changesNotSentForReview: ${{ inputs.manual-review == true }}
+
+      # Play refuses to send changes for review through the api while the app has a
+      # rejected submission (or other pending console changes). The failed edit is
+      # dropped, so we can upload again and leave the review to the console.
+      - name: Publish to Google Play without sending for review
+        if: ${{ steps.publish.outcome == 'failure' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.zoriya.kyoo
+          releaseFiles: aabs/kyoo-phone.aab/app-release.aab,aabs/kyoo-tv.aab/app-release.aab
+          releaseName: ${{ needs.setup.outputs.name }}
+          tracks: ${{ needs.setup.outputs.tracks }}
+          status: ${{ inputs.status || 'completed' }}
+          changesNotSentForReview: true
+
+      - name: Ask for a manual review
+        if: ${{ steps.publish.outcome == 'failure' }}
+        run: echo "::warning::Play didn't accept sending this release for review automatically. Send it from https://play.google.com/console > Kyoo > Publishing overview."
