@@ -589,6 +589,25 @@
 				"lastUsed": "Last used"
 			}
 		},
+		"webhooks": {
+			"label": "Webhooks",
+			"create": "Create webhook",
+			"name": "Name (lowercase letters, digits, - or _)",
+			"url": "URL",
+			"kinds": "Events",
+			"allKinds": "All events",
+			"signature": {
+				"title": "Verifying requests",
+				"description": "Every request is signed following Standard Webhooks (asymmetric v2a). Receivers can verify it with this public key:"
+			},
+			"test": "Send test event",
+			"testOk": "Test event delivered (status {{status}})",
+			"testFailed": "Test event failed: {{error}}",
+			"empty": "No webhook yet.",
+			"table": {
+				"lastDelivery": "Last delivery"
+			}
+		},
 		"scanner": {
 			"label": "Scanner",
 			"scan": "Trigger library scan",
