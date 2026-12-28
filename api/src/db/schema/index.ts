@@ -9,3 +9,4 @@ export * from "./shows";
 export * from "./staff";
 export * from "./studios";
 export * from "./videos";
+export * from "./webhooks";

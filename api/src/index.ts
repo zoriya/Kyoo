@@ -9,6 +9,7 @@ import { db, migrate } from "./db";
 import { setupLogging } from "./logtape";
 import { setupOtel } from "./otel";
 import { comment } from "./utils";
+import { createWebhookKey, processWebhooks, syncEnvWebhooks } from "./webhooks";
 import { listenBroadcasts } from "./websockets";
 
 await setupLogging();
@@ -18,6 +19,9 @@ const logger = getLogger();
 await migrate();
 
 const disposeImages = await processImages();
+await syncEnvWebhooks();
+await createWebhookKey();
+const disposeWebhooks = await processWebhooks();
 
 const PATH_IGNORE = new Set(["/api/health", "/api/ready"]);
 logger.info("Skipping request logging for these paths: {dropList}", {
@@ -97,6 +101,15 @@ const app = new Elysia({
 							Can be used by external tools (seerr...) to sync requests.
 						`,
 					},
+					{
+						name: "webhooks",
+						description: comment`
+							Webhooks receive the same events as websockets, POSTed as json.
+							User events (watchstatus, progress) of every user are sent with a \`user\` field.
+							Requests are signed following https://www.standardwebhooks.com/ (asymmetric \`v2a\` scheme),
+							verify them with the key from \`GET /webhooks/public-key\` & the webhook's name as endpoint id.
+						`,
+					},
 				],
 				components: {
 					securitySchemes: {
@@ -126,6 +139,7 @@ process.on("SIGTERM", () => {
 			state: "stopping",
 		});
 		disposeImages();
+		disposeWebhooks();
 		disposeBroadcasts();
 		await db.$client.end();
 		logger.info("API service state changed: {state}", {

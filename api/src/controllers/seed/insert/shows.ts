@@ -31,13 +31,13 @@ import {
 	isUniqueConstraint,
 	sqlarr,
 } from "~/db/utils";
+import { broadcast } from "~/events";
 import type { SeedCollection } from "~/models/collections";
 import type { SeedMovie } from "~/models/movie";
 import type { SeedSerie } from "~/models/serie";
 import type { Original } from "~/models/utils";
 import { record } from "~/otel";
 import { getYear, uniq } from "~/utils";
-import { broadcast } from "~/websockets";
 import { enqueueOptImage, flushImageQueue, type ImageTask } from "../images";
 
 // slug is optional when updating a show via its id.

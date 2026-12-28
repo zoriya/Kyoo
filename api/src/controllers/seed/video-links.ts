@@ -5,11 +5,11 @@ import { auth } from "~/auth";
 import { db, type Transaction } from "~/db";
 import { entries, entryVideoJoin, shows, videos } from "~/db/schema";
 import { sqlarr, unnest } from "~/db/utils";
+import { broadcast } from "~/events";
 import { KError, KErrorT } from "~/models/error";
 import { bubble } from "~/models/examples";
 import { isUuid } from "~/models/utils";
 import { SeedVideo } from "~/models/video";
-import { broadcast } from "~/websockets";
 import { computeVideoSlug } from "./insert/entries";
 import {
 	clearAvailableSince,

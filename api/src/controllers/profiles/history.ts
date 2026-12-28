@@ -21,6 +21,7 @@ import { db, type Transaction } from "~/db";
 import { entries, history, profiles, shows, videos } from "~/db/schema";
 import { watchlist } from "~/db/schema/watchlist";
 import { coalesce, getColumns, sqlarr } from "~/db/utils";
+import { notify } from "~/events";
 import { Entry } from "~/models/entry";
 import { KError } from "~/models/error";
 import { madeInAbyss } from "~/models/examples";
@@ -37,7 +38,6 @@ import {
 import { desc } from "~/models/utils/descriptions";
 import type { WatchlistStatus } from "~/models/watchlist";
 import { traverse } from "~/utils";
-import { notify } from "~/websockets";
 import {
 	entryFilters,
 	type entryProgressQ,

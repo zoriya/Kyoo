@@ -20,6 +20,7 @@ import { streamsH } from "./controllers/streams";
 import { studiosH } from "./controllers/studios";
 import { videosMetadata } from "./controllers/video-metadata";
 import { videosReadH } from "./controllers/videos";
+import { webhooksH } from "./controllers/webhooks";
 import { dbRaw } from "./db";
 import { KError } from "./models/error";
 import { appWs } from "./websockets";
@@ -103,6 +104,7 @@ export const prefix = "/api";
 export const handlers = new Elysia({ prefix })
 	.use(base)
 	.use(appWs)
+	.use(webhooksH)
 	.use(auth)
 	.guard(
 		{

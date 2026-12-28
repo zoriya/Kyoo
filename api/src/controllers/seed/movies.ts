@@ -1,8 +1,8 @@
 import { t } from "elysia";
 import { db } from "~/db";
+import { broadcast } from "~/events";
 import type { SeedMovie } from "~/models/movie";
 import { getYear } from "~/utils";
-import { broadcast } from "~/websockets";
 import { insertCollection } from "./insert/collection";
 import { insertEntries } from "./insert/entries";
 import { insertShow } from "./insert/shows";

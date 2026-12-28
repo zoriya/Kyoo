@@ -67,6 +67,8 @@ const permissions = [
 	"users.delete",
 	"apikeys.read",
 	"apikeys.write",
+	"webhooks.read",
+	"webhooks.write",
 	"core.read",
 	"core.write",
 	"core.play",

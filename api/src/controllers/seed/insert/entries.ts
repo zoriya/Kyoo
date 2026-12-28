@@ -7,11 +7,11 @@ import {
 	videos,
 } from "~/db/schema";
 import { conflictUpdateAllExcept, unnest, unnestValues } from "~/db/utils";
+import { broadcast } from "~/events";
 import type { SeedEntry as SEntry, SeedExtra as SExtra } from "~/models/entry";
 import { KErrorT } from "~/models/error";
 import { record } from "~/otel";
 import { duplicates } from "~/utils";
-import { broadcast } from "~/websockets";
 import { enqueueOptImage, flushImageQueue, type ImageTask } from "../images";
 import { updateAvailableCount, updateAvailableSince } from "./shows";
 
