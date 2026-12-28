@@ -87,6 +87,7 @@ export const expo: ExpoConfig = {
 				],
 			},
 		],
+		"./plugins/with-optional-mic",
 		"./plugins/withNotificationIcon",
 		[
 			"react-native-localization-settings",
