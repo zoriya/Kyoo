@@ -75,11 +75,7 @@
 			"rewatching": "En revisionnage",
 			"dropped": "Abandonné"
 		},
-		"badge": {
-			"movie": "Film",
-			"ova": "OVA",
-			"special": "Spécial"
-		},
+		"movie": "Film",
 		"watched": "Vu",
 		"watchedPercent": "{{percent}} % vu",
 		"details": "Détails",
@@ -404,9 +400,7 @@
 	},
 	"downloads": {
 		"empty": "Rien de téléchargé pour l'instant, commencez à rechercher quelque chose que vous aimez",
-		"error": "Erreur : {{error}}",
 		"delete": "Supprimer un item télechargé",
-		"deleteMessage": "Voulez-vous vraiment supprimer un item télechgargé ?",
 		"pause": "Pause",
 		"resume": "Reprendre",
 		"retry": "Réessayer",

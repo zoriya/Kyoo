@@ -234,11 +234,9 @@
 	"downloads": {
 		"delete": "Usuń",
 		"empty": "Nic jeszcze nie pobrano, zacznij przeglądać w celu znalezienia czegoś, co Ci się podoba",
-		"deleteMessage": "Chcesz usunąć ten element z lokalnej pamięci?",
 		"pause": "Zatrzymaj",
 		"resume": "Wznów",
-		"retry": "Ponów",
-		"error": "Błąd:{{error}}"
+		"retry": "Ponów"
 	},
 	"mediainfo": {
 		"audio": "Audio",

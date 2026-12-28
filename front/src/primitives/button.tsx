@@ -12,8 +12,46 @@ import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
 import { P } from "./text";
 
+const variants = {
+	primary: {
+		container:
+			"bg-accent web:highlighted:brightness-115 native:highlighted:bg-accent-highlight",
+		text: "text-white dark:text-white",
+		icon: "fill-white dark:fill-white",
+	},
+	danger: {
+		container:
+			"bg-red-600 web:highlighted:brightness-115 native:highlighted:bg-red-700",
+		text: "text-white dark:text-white",
+		icon: "fill-white dark:fill-white",
+	},
+	outline: {
+		container:
+			"border border-outline bg-transparent highlighted:bg-slate-500/15",
+		text: "text-slate-900 dark:text-slate-100",
+		icon: "fill-slate-900 dark:fill-slate-100",
+	},
+	ghost: {
+		container: "bg-transparent highlighted:bg-slate-500/20",
+		text: "text-slate-700 dark:text-slate-200",
+		icon: "fill-slate-700 dark:fill-slate-200",
+	},
+	soft: {
+		container: "bg-slate-500/15 highlighted:bg-slate-500/30",
+		text: "text-slate-900 dark:text-slate-100",
+		icon: "fill-slate-900 dark:fill-slate-100",
+	},
+	// on top of an image or a video
+	overlay: {
+		container: "bg-slate-50/15 highlighted:bg-slate-50/25",
+		text: "text-slate-50 dark:text-slate-50",
+		icon: "fill-slate-50 dark:fill-slate-50",
+	},
+};
+
 export const Button = <AsProps = PressableProps>({
 	text,
+	variant = "primary",
 	icon,
 	ricon,
 	left,
@@ -29,6 +67,7 @@ export const Button = <AsProps = PressableProps>({
 }: {
 	disabled?: boolean | null;
 	text?: string;
+	variant?: keyof typeof variants;
 	icon?: ComponentProps<typeof Icon>["icon"] | Falsy;
 	left?: ReactElement | Falsy;
 	ricon?: ComponentProps<typeof Icon>["icon"] | Falsy;
@@ -47,10 +86,10 @@ export const Button = <AsProps = PressableProps>({
 			disabled={disabled ?? undefined}
 			className={cn(
 				"group flex-row items-center justify-center overflow-hidden",
-				"rounded-full bg-accent py-2.5 pr-6 pl-4 outline-0",
-				// a filter draws the view in its own layer, clipping the ring on android
-				"ring-highlight transition-[filter,box-shadow] web:highlighted:brightness-115",
-				"focus-visible:ring-3 native:highlighted:bg-accent-highlight native:highlighted:ring-3",
+				"rounded-full py-2.5 pr-6 pl-4 outline-0",
+				"transition-[filter,box-shadow,transform,background-color]",
+				"highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45",
+				variants[variant].container,
 				disabled && "opacity-50",
 				className,
 			)}
@@ -59,17 +98,15 @@ export const Button = <AsProps = PressableProps>({
 			{icon && (
 				<Icon
 					icon={icon}
-					className={cn(
-						"mr-2 h-5 w-5 fill-white dark:fill-white",
-						iconClassName,
-					)}
+					className={cn("mr-2 h-5 w-5", variants[variant].icon, iconClassName)}
 				/>
 			)}
 			{left}
 			{text && (
 				<P
 					className={cn(
-						"text-center text-[15px] font-semibold text-white dark:text-white",
+						"text-center text-[15px] font-semibold",
+						variants[variant].text,
 						textClassName,
 					)}
 				>
@@ -81,10 +118,7 @@ export const Button = <AsProps = PressableProps>({
 			{ricon && (
 				<Icon
 					icon={ricon}
-					className={cn(
-						"ml-2 h-5 w-5 fill-white dark:fill-white",
-						iconClassName,
-					)}
+					className={cn("ml-2 h-5 w-5", variants[variant].icon, iconClassName)}
 				/>
 			)}
 		</Container>

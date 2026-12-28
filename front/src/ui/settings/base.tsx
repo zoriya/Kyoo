@@ -64,18 +64,10 @@ export const PrefButton = <AsProps = PressableProps>({
 	...props
 }: ComponentProps<typeof Button<AsProps>>) => (
 	<Button
-		className={cn(
-			"bg-slate-500/15 py-1.5 pr-4 pl-4 highlighted:bg-slate-500/30",
-			className,
-		)}
-		textClassName={cn(
-			"text-sm font-medium text-slate-900 dark:text-slate-100",
-			textClassName,
-		)}
-		iconClassName={cn(
-			"h-4 w-4 fill-slate-900 dark:fill-slate-100",
-			iconClassName,
-		)}
+		variant="soft"
+		className={cn("py-1.5 pr-4 pl-4", className)}
+		textClassName={cn("text-sm font-medium", textClassName)}
+		iconClassName={cn("h-4 w-4", iconClassName)}
 		{...(props as any)}
 	/>
 );

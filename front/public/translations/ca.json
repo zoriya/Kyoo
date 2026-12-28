@@ -295,9 +295,7 @@
 	},
 	"downloads": {
 		"empty": "Encara no has baixat res; explora per trobar alguna cosa que t'agradi",
-		"error": "Error: {{error}}",
 		"delete": "Suprimeix l'element",
-		"deleteMessage": "Vols eliminar aquest element de l'emmagatzematge local?",
 		"pause": "Pausa",
 		"resume": "Reprèn",
 		"retry": "Torna-ho a provar"

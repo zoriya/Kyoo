@@ -17,7 +17,7 @@ import { v4 as uuidv4 } from "uuid";
 import { entryDisplayNumber } from "~/components/entries";
 import { type QueryIdentifier, useMutation, usePrefill } from "~/data";
 import type { Quality, Show, Video, VideoInfo } from "~/models";
-import { showImages } from "~/models/utils/images";
+import { type PreferOriginal, showImages } from "~/models/utils/images";
 import { useAlert } from "~/primitives";
 import { useAccount, useAccounts, useToken } from "~/providers/account-context";
 import { Header } from "~/ui/details/hero";
@@ -168,9 +168,87 @@ const extrasDir = (file: string) =>
 			.replace(/\.mkv$/, ""),
 	);
 
-// opens the quality popup, it starts the download again with the selected quality
+const fetchingExtras = new Set<string>();
+
+// cast receivers can't extract subtitles from the mkv & the server might be
+// unreachable while casting, keep them (and the thumbnail...) next to it.
+// called again to retry the ones that failed.
+const fetchExtras = async (
+	id: string,
+	authToken: string | null,
+	preferOriginal: PreferOriginal,
+) => {
+	const download = readDownload(id);
+	if (!download || fetchingExtras.has(id)) return;
+	fetchingExtras.add(id);
+	const { apiUrl, file, info, extras } = download;
+	const fetched = new Set(
+		[
+			extras?.thumbnail,
+			extras?.logo,
+			...(extras?.fonts ?? []),
+			...Object.values(extras?.subtitles ?? {}),
+		].map((x) => x?.split("/").pop()),
+	);
+	const dir = extrasDir(file);
+	dir.create({ intermediates: true, idempotent: true });
+	const fetchExtra = async (path: string, name: string) => {
+		const target = new File(dir, name);
+		if (fetched.has(name)) return target;
+		return File.downloadFileAsync(encodeURI(`${apiUrl}${path}`), target, {
+			headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+			idempotent: true,
+		}).catch((e) => {
+			console.warn(`Could not download ${path}`, e);
+			return null;
+		});
+	};
+	const show = Object.values(download.owners)[0]?.video.show;
+	const images = show ? showImages(show, preferOriginal) : null;
+	const thumbnailFile = images?.thumbnail
+		? await fetchExtra(images.thumbnail.high, "thumbnail.jpg")
+		: null;
+	const logoFile = images?.logo
+		? await fetchExtra(images.logo.medium, "logo.jpg")
+		: null;
+	const fonts = await Promise.all(
+		info.fonts.map((x) => fetchExtra(x, x.split("/").pop()!)),
+	);
+	const subtitles = await Promise.all(
+		info.subtitles.map(async (sub, i) => {
+			if (!sub.link) return null;
+			// receivers render ass & pgs themselves, they only read vtt otherwise
+			const ext =
+				sub.codec === "ass" || sub.codec === "ssa"
+					? sub.codec
+					: sub.codec.includes("pgs")
+						? "sup"
+						: null;
+			const file = await fetchExtra(
+				ext ? sub.link : `${sub.link}?format=vtt`,
+				`${i}.${ext ?? "vtt"}`,
+			);
+			return file && ([`subtitle-${sub.link}`, file.uri] as const);
+		}),
+	);
+	fetchingExtras.delete(id);
+	// deleted while we were fetching them
+	if (!readDownload(id)) {
+		if (dir.exists) dir.delete();
+		return;
+	}
+	update(id, {
+		extras: {
+			thumbnail: thumbnailFile?.uri ?? null,
+			logo: logoFile?.uri ?? null,
+			fonts: fonts.flatMap((x) => (x ? [x.uri] : [])),
+			subtitles: Object.fromEntries(subtitles.filter((x) => !!x)),
+		},
+	});
+};
+
 const AskQualityContext = createContext<
-	(asking: { slug: string; info: VideoInfo }) => void
+	(asking: { slugs: string[]; info?: VideoInfo }) => void
 >(() => {});
 
 export const useDownloadVideo = () => {
@@ -225,7 +303,7 @@ export const useDownloadVideo = () => {
 
 		const info = (await get(Info.infoQuery(slug))) as VideoInfo;
 		const selected = requested ?? defaultQuality;
-		if (selected === "ask") return askQuality({ slug, info });
+		if (selected === "ask") return askQuality({ slugs: [slug], info });
 		// android 13+ hides the download's notification without it
 		await PermissionsAndroid.request(
 			PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
@@ -293,71 +371,31 @@ export const useDownloadVideo = () => {
 			throw e;
 		}
 
-		// cast receivers can't extract subtitles from the mkv & the server might
-		// be unreachable while casting, keep them (and the thumbnail...) next to it.
-		const dir = extrasDir(file.uri);
-		dir.create({ intermediates: true, idempotent: true });
-		const fetchExtra = (path: string, name: string) =>
-			File.downloadFileAsync(
-				encodeURI(`${apiUrl}${path}`),
-				new File(dir, name),
-				{
-					headers,
-					idempotent: true,
-				},
-			).catch((e) => {
-				console.warn(`Could not download ${path}`, e);
-				return null;
-			});
-		const images = video.show ? showImages(video.show, preferOriginal) : null;
-		const thumbnailFile = images?.thumbnail
-			? await fetchExtra(images.thumbnail.high, "thumbnail.jpg")
-			: null;
-		const logoFile = images?.logo
-			? await fetchExtra(images.logo.medium, "logo.jpg")
-			: null;
-		const fonts = await Promise.all(
-			info.fonts.map((x) => fetchExtra(x, x.split("/").pop()!)),
-		);
-		const subtitles = await Promise.all(
-			info.subtitles.map(async (sub, i) => {
-				if (!sub.link) return null;
-				// receivers render ass & pgs themselves, they only read vtt otherwise
-				const ext =
-					sub.codec === "ass" || sub.codec === "ssa"
-						? sub.codec
-						: sub.codec.includes("pgs")
-							? "sup"
-							: null;
-				const file = await fetchExtra(
-					ext ? sub.link : `${sub.link}?format=vtt`,
-					`${i}.${ext ?? "vtt"}`,
-				);
-				return file && ([`subtitle-${sub.link}`, file.uri] as const);
-			}),
-		);
-		// deleted while we were fetching them
-		if (!readDownload(video.id)) {
-			if (dir.exists) dir.delete();
-			return;
-		}
-		update(video.id, {
-			extras: {
-				thumbnail: thumbnailFile?.uri ?? null,
-				logo: logoFile?.uri ?? null,
-				fonts: fonts.flatMap((x) => (x ? [x.uri] : [])),
-				subtitles: Object.fromEntries(subtitles.filter((x) => !!x)),
-			},
-		});
+		return { extras: fetchExtras(video.id, authToken, preferOriginal) };
 	};
-	return (slug: string, quality?: Quality) =>
-		start(slug, quality).catch((e) =>
+	return async (slugs: string | string[], quality?: Quality) => {
+		const all = typeof slugs === "string" ? [slugs] : slugs;
+		if (all.length > 1 && !quality && defaultQuality === "ask")
+			return askQuality({ slugs: all });
+		const errors: string[] = [];
+		const extras: Promise<unknown>[] = [];
+		for (const slug of all) {
+			try {
+				const ret = await start(slug, quality);
+				if (ret) extras.push(ret.extras);
+			} catch (e) {
+				const message = (e as { message?: string })?.message ?? String(e);
+				errors.push(all.length > 1 ? `${slug}: ${message}` : message);
+			}
+		}
+		await Promise.all(extras);
+		if (errors.length)
 			alert({
 				title: t("downloads.status.failed"),
-				message: e?.message ?? String(e),
+				message: errors.join("\n"),
 				align: "left",
-			}),
-		);
+			});
+	};
 };
 
 export const deleteDownload = (
@@ -440,7 +478,8 @@ const Prefill = ({ downloads }: { downloads: Download[] }) => {
 };
 
 export const DownloadsProvider = ({ children }: { children: ReactNode }) => {
-	const { apiUrl } = useToken();
+	const { apiUrl, authToken } = useToken();
+	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const owner = useAccount()?.id ?? "guest";
 	const { lastReset } = useContext(StateContext);
 	const [all, setAll] = useState(() =>
@@ -459,8 +498,8 @@ export const DownloadsProvider = ({ children }: { children: ReactNode }) => {
 			: [],
 	);
 	const [asking, setAsking] = useState<{
-		slug: string;
-		info: VideoInfo;
+		slugs: string[];
+		info?: VideoInfo;
 	} | null>(null);
 	const downloadVideo = useDownloadVideo();
 
@@ -481,10 +520,23 @@ export const DownloadsProvider = ({ children }: { children: ReactNode }) => {
 		}
 	}, [accounts]);
 
+	const retryExtras = useEffectEvent(async (ids: string[]) => {
+		// one at a time, there can be a lot of them
+		// only the current server's token can fetch them
+		for (const id of ids)
+			if (readDownload(id)?.apiUrl === apiUrl)
+				await fetchExtras(id, authToken, preferOriginal);
+	});
+
 	useEffect(() => {
 		if (!canDownload) return;
-		const sub = native!.addListener("onUpdate", sync);
+		const onUpdate = (x: NativeDownload) => {
+			sync(x);
+			if (x.status === "done") retryExtras([x.id]);
+		};
+		const sub = native!.addListener("onUpdate", onUpdate);
 		for (const x of native!.getAll()) sync(x);
+		retryExtras(storage.getAllKeys());
 		return () => sub.remove();
 	}, []);
 
@@ -499,7 +551,7 @@ export const DownloadsProvider = ({ children }: { children: ReactNode }) => {
 				{asking && (
 					<QualityPopup
 						info={asking.info}
-						onSelect={(quality) => downloadVideo(asking.slug, quality)}
+						onSelect={(quality) => downloadVideo(asking.slugs, quality)}
 						close={() => setAsking(null)}
 					/>
 				)}

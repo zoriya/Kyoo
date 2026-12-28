@@ -112,7 +112,8 @@ export const DeviceLoginPage = ({ apiUrl }: { apiUrl: string }) => {
 					text={t("login.device.or-login")}
 					as={Link}
 					href="/login?form=true"
-					className="bg-slate-500/20 px-6 highlighted:scale-105 highlighted:bg-slate-500/40 native:highlighted:bg-slate-500/40"
+					variant="soft"
+					className="px-6"
 					hasTVPreferredFocus
 				/>
 				{info?.allowGuests && (
@@ -122,7 +123,8 @@ export const DeviceLoginPage = ({ apiUrl }: { apiUrl: string }) => {
 						href="/"
 						replace
 						onPress={() => addGuestAccount(apiUrl, info.guestClaims ?? {})}
-						className="bg-slate-500/20 px-6 highlighted:scale-105 highlighted:bg-slate-500/40 native:highlighted:bg-slate-500/40"
+						variant="soft"
+						className="px-6"
 					/>
 				)}
 			</View>

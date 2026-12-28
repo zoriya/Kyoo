@@ -115,19 +115,10 @@ const CollectionItem = ({ item, upNext }: { item: Show; upNext: boolean }) => {
 									? t("show.rewatch")
 									: t("show.play")
 							}
-							className={cn(
-								"mt-2 self-start py-2 pr-4 pl-3 md:mt-1.5",
-								!upNext &&
-									"border border-outline bg-transparent highlighted:bg-slate-500/15",
-							)}
-							iconClassName={cn(
-								"mr-1.5 h-4 w-4",
-								!upNext && "fill-slate-700 dark:fill-slate-200",
-							)}
-							textClassName={cn(
-								"text-[13px]",
-								!upNext && "text-slate-700 dark:text-slate-200",
-							)}
+							variant={upNext ? "primary" : "outline"}
+							className="mt-2 self-start py-2 pr-4 pl-3 md:mt-1.5"
+							iconClassName="mr-1.5 h-4 w-4"
+							textClassName="text-[13px]"
 						/>
 					</View>
 				</View>

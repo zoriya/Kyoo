@@ -55,9 +55,7 @@ export const entryDetailsHero = (
 		logo: null,
 		thumbnail: show.thumbnail,
 		eyebrow:
-			entry.kind === "movie"
-				? t("show.badge.movie")
-				: entryDisplayNumber(entry),
+			entry.kind === "movie" ? t("show.movie") : entryDisplayNumber(entry),
 		subtitle: [
 			displayRuntime(entry.runtime),
 			entry.airDate?.toLocaleDateString(undefined, { dateStyle: "medium" }),

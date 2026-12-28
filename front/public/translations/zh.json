@@ -211,9 +211,7 @@
 	},
 	"downloads": {
 		"empty": "尚未下载任何内容，请开始浏览您喜欢的内容",
-		"error": "错误：{{error}}",
 		"delete": "删除项目",
-		"deleteMessage": "您是否要从本地存储中删除此项目？",
 		"pause": "暂停",
 		"resume": "恢复",
 		"retry": "重试"

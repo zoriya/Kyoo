@@ -1,7 +1,7 @@
 import Check from "@material-symbols/svg-400/rounded/check-fill.svg";
 import FilterNone from "@material-symbols/svg-400/rounded/filter_none.svg";
 import CloudOff from "@material-symbols/svg-400/rounded/videocam_off.svg";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	Platform,
@@ -25,6 +25,7 @@ import {
 	Skeleton,
 	ThumbnailBackground,
 } from "~/primitives";
+import { DownloadStatus } from "~/ui/downloads/button";
 import { cn, displayRuntime } from "~/utils";
 
 export const EntryLine = ({
@@ -44,6 +45,9 @@ export const EntryLine = ({
 	className,
 	onSelectVideos,
 	videos = [],
+	showName,
+	meta: metaOverride,
+	action,
 	onPress,
 	...props
 }: {
@@ -63,6 +67,12 @@ export const EntryLine = ({
 	upNext?: boolean;
 	onSelectVideos?: (download?: boolean) => void;
 	videos: Entry["videos"];
+	// shown above the name, for lists mixing shows
+	showName?: string;
+	// replaces the air date & runtime
+	meta?: string;
+	// shown on the right, a download's pause button for example
+	action?: ReactNode;
 	className?: string;
 } & PressableProps) => {
 	const { t } = useTranslation();
@@ -70,15 +80,17 @@ export const EntryLine = ({
 	const [self, setSelf] = useState<ViewInstance | null>(null);
 	const [videosButton, setVideosButton] = useState<ViewInstance | null>(null);
 	const multi = (videos?.length ?? 0) > 1;
-	const meta = [
-		airDate
-			? // @ts-expect-error Source https://www.i18next.com/translation-function/formatting#datetime
-				t("{{val, datetime}}", { val: airDate })
-			: null,
-		displayRuntime(runtime),
-	]
-		.filter((x) => x)
-		.join(" · ");
+	const meta =
+		metaOverride ??
+		[
+			airDate
+				? // @ts-expect-error Source https://www.i18next.com/translation-function/formatting#datetime
+					t("{{val, datetime}}", { val: airDate })
+				: null,
+			displayRuntime(runtime),
+		]
+			.filter((x) => x)
+			.join(" · ");
 
 	return (
 		<FocusGroup autoFocus focusable trapFocusLeft trapFocusRight>
@@ -111,13 +123,10 @@ export const EntryLine = ({
 								!videos?.length && "grayscale",
 							)}
 						>
-							{kind === "movie" && (
-								<View className="absolute top-0 left-0 m-1.5 rounded-full bg-accent px-2 py-0.5">
-									<P className="font-headers text-xs font-semibold tracking-widest text-slate-50 uppercase dark:text-slate-50">
-										{t("show.badge.movie")}
-									</P>
-								</View>
-							)}
+							<DownloadStatus
+								videoIds={videos?.map((x) => x.id) ?? []}
+								className="top-0 left-0 m-1"
+							/>
 							{(watchedPercent ?? 0) >= 100 && (
 								<View className="absolute top-0 right-0 m-1.5 rounded-full bg-gray-950/70 p-1">
 									<Icon
@@ -125,6 +134,9 @@ export const EntryLine = ({
 										className="h-4 w-4 fill-slate-50 dark:fill-slate-50"
 									/>
 								</View>
+							)}
+							{(watchedPercent ?? 0) < 100 && (
+								<ItemProgress watchPercent={watchedPercent ?? 0} />
 							)}
 							{!videos?.length && (
 								<View className="absolute bottom-0 left-0 m-1.5 flex-row items-center gap-1 rounded-full bg-gray-950/70 px-2 py-0.5">
@@ -136,9 +148,6 @@ export const EntryLine = ({
 										{t("show.notAvailable")}
 									</P>
 								</View>
-							)}
-							{(watchedPercent ?? 0) < 100 && (
-								<ItemProgress watchPercent={watchedPercent ?? 0} />
 							)}
 						</ThumbnailBackground>
 					</View>
@@ -189,23 +198,33 @@ export const EntryLine = ({
 								)}
 							</View>
 						)}
+						{showName && (
+							<P
+								numberOfLines={1}
+								className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+							>
+								{showName}
+							</P>
+						)}
 						<P
-							numberOfLines={2}
+							// keeps the show name, title & meta beside the thumbnail
+							numberOfLines={showName ? 1 : 2}
 							className={cn(
 								"font-semibold text-slate-900 dark:text-white",
 								"group-highlighted:underline",
 								!videos?.length && "text-slate-600 dark:text-slate-300",
 							)}
 						>
-							{displayNumber ? (
+							{(kind === "movie" || displayNumber) && (
 								<P className="font-medium text-slate-500 dark:text-slate-400">
-									{`${displayNumber} `}
+									{`${kind === "movie" ? t("show.movie") : displayNumber} `}
 								</P>
-							) : null}
+							)}
 							{name ?? t("show.episodeNoMetadata")}
 						</P>
 						<P className="text-xs text-slate-500 dark:text-slate-400">{meta}</P>
 					</View>
+					{action && <View className="-mx-2 self-center">{action}</View>}
 					{(Platform.OS === "web" || moreOpened) && (
 						<EntryContext
 							id={id}

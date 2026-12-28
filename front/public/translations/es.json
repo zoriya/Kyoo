@@ -218,9 +218,7 @@
 	},
 	"downloads": {
 		"empty": "Nada descargado aún, empieza a buscar algo que te guste",
-		"error": "Error: {{error}}",
 		"delete": "Eliminar elemento",
-		"deleteMessage": "¿Quieres eliminar este elemento de tu almacenamiento local?",
 		"pause": "Pausa",
 		"resume": "Reanudar",
 		"retry": "Reintentar"

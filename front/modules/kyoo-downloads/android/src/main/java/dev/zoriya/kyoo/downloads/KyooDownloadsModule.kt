@@ -1,13 +1,8 @@
 package dev.zoriya.kyoo.downloads
 
-import android.app.job.JobInfo
 import android.app.job.JobScheduler
-import android.content.ComponentName
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
-import android.os.PersistableBundle
-import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -61,9 +56,13 @@ class KyooDownloadsModule : Module() {
         .put("headers", JSONObject(options.headers))
         .put("texts", JSONObject(options.texts))
       synchronized(DownloadJobService) {
-        DownloadJobService.write(context, options.id, JSONObject().put("status", "pending").put("task", task))
+        DownloadJobService.write(
+          context,
+          options.id,
+          JSONObject().put("status", "pending").put("queuedAt", System.currentTimeMillis()).put("task", task),
+        )
       }
-      schedule(options.id)
+      DownloadJobService.fill(context)
     }
 
     Function("pause") { id: String -> DownloadJobService.pause(context, id) }
@@ -74,7 +73,7 @@ class KyooDownloadsModule : Module() {
         if (state?.getString("status") != "paused") return@Function
         DownloadJobService.write(context, id, state.put("status", "pending"))
       }
-      schedule(id)
+      DownloadJobService.fill(context)
     }
 
     AsyncFunction("remove") { id: String, file: String? ->
@@ -82,6 +81,7 @@ class KyooDownloadsModule : Module() {
         DownloadJobService.read(context, id).also { DownloadJobService.remove(context, id) }
       }
       scheduler.cancel(id.hashCode())
+      DownloadJobService.fill(context)
       if (file != null) {
         synchronized(DownloadJobService.locks.getOrPut(id) { Any() }) {
           File(Uri.parse(file).path!!).delete()
@@ -110,39 +110,19 @@ class KyooDownloadsModule : Module() {
         .putBoolean("allowCellular", options.allowCellular)
         .commit()
       slots.resize(maxConcurrent, options.maxConcurrent)
+      DownloadJobService.fill(context)
       if (!cellularChanged) return@Function
       for ((id, state) in DownloadJobService.readAll(context)) {
-        if (state.getString("status") in DownloadJobService.ACTIVE && scheduler.getPendingJob(id.hashCode()) != null) schedule(id)
+        if (state.getString("status") in DownloadJobService.ACTIVE && scheduler.getPendingJob(id.hashCode()) != null) DownloadJobService.schedule(context, id)
       }
     }
 
     Function("getAll") {
+      // a force stop cancels every job, resume them where they were
+      DownloadJobService.fill(context)
       DownloadJobService.readAll(context).map { (id, state) ->
-        // a force stop cancels every job, resume them where they were
-        if (state.getString("status") in DownloadJobService.ACTIVE && scheduler.getPendingJob(id.hashCode()) == null) {
-          runCatching { schedule(id) }.onFailure { state.put("status", "failed").put("error", it.message) }
-        }
         state.keys().asSequence().filter { it != "task" }.associateWith { state.get(it) } + ("id" to id)
       }
-    }
-  }
-
-  private fun schedule(id: String) {
-    val job = JobInfo.Builder(id.hashCode(), ComponentName(context, DownloadJobService::class.java))
-      .setRequiredNetworkType(
-        if (DownloadJobService.settings(context).getBoolean("allowCellular", true)) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_UNMETERED,
-      )
-      .setPersisted(true)
-      .setExtras(PersistableBundle().apply { putString("id", id) })
-      .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) setUserInitiated(true) }
-      .build()
-    if (scheduler.schedule(job) != JobScheduler.RESULT_SUCCESS) {
-      synchronized(DownloadJobService) {
-        DownloadJobService.read(context, id)?.let {
-          DownloadJobService.write(context, id, it.put("status", "failed").put("error", "Could not schedule the download"))
-        }
-      }
-      throw CodedException("Could not schedule the download")
     }
   }
 }

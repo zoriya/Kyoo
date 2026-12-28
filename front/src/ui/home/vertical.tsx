@@ -117,8 +117,7 @@ const Banner = ({ show }: { show: Show }) => {
 										: t("show.play")
 								}
 								className="py-2.5 pr-5 pl-4"
-								textClassName="text-sm font-semibold text-slate-50 dark:text-slate-50"
-								iconClassName="fill-slate-50 dark:fill-slate-50"
+								textClassName="text-sm"
 							/>
 						)}
 						<Button
@@ -127,8 +126,9 @@ const Banner = ({ show }: { show: Show }) => {
 								router.push(show.href);
 							}}
 							text={t("home.info")}
-							className="bg-slate-50/10 px-4.5 py-2.5 highlighted:bg-slate-50/20"
-							textClassName="text-sm font-medium text-slate-50 dark:text-slate-50"
+							variant="overlay"
+							className="px-4.5 py-2.5"
+							textClassName="text-sm font-medium"
 						/>
 					</View>
 				</View>

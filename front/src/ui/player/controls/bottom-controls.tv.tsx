@@ -177,14 +177,7 @@ export const BottomControls = ({
 const Pill = <AsProps = PressableProps>(
 	props: ComponentProps<typeof Button<AsProps>>,
 ) => {
-	return (
-		<Button
-			className="border-0 bg-slate-50/15 py-2.5 pr-5 pl-3.5"
-			textClassName="text-slate-50 dark:text-slate-50"
-			iconClassName="fill-slate-50 dark:fill-slate-50"
-			{...props}
-		/>
-	);
+	return <Button variant="overlay" className="py-2.5 pr-5 pl-3.5" {...props} />;
 };
 
 const TracksPill = ({ children: _, ...props }: PressableProps) => {

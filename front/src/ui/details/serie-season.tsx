@@ -21,6 +21,7 @@ import { statusIconColors, statusIcons } from "~/ui/requests";
 import { cn, getDisplayDate } from "~/utils";
 import { Header } from "./hero";
 import { SeasonHeader } from "./season";
+import { SeasonMenu } from "./serie-toolbar";
 
 export const NextSeason = ({
 	slug,
@@ -95,14 +96,19 @@ export const SeasonHeading = ({
 	return (
 		<View className="w-full max-w-7xl self-center px-4 max-md:px-2 md:px-10">
 			<View className="gap-1.5 px-3 pt-4 pb-2">
-				<P className="text-xs font-semibold tracking-wider text-accent uppercase dark:text-purple-300">
-					{[data.name && label, getDisplayDate(data)]
-						.filter((x) => x)
-						.join(" · ")}
-				</P>
-				<H3 className="text-2xl font-bold text-slate-900 dark:text-white">
-					{data.name ?? label}
-				</H3>
+				<View className="flex-row items-center gap-2">
+					<View className="flex-1 gap-1.5">
+						<P className="text-xs font-semibold tracking-wider text-accent uppercase dark:text-purple-300">
+							{[data.name && label, getDisplayDate(data)]
+								.filter((x) => x)
+								.join(" · ")}
+						</P>
+						<H3 className="text-2xl font-bold text-slate-900 dark:text-white">
+							{data.name ?? label}
+						</H3>
+					</View>
+					<SeasonMenu slug={slug} season={season} />
+				</View>
 				<CroppedText
 					numberOfLines={3}
 					className="text-sm text-slate-600 dark:text-slate-300"

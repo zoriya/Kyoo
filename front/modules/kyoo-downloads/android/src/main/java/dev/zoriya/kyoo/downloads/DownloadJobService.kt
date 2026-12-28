@@ -4,14 +4,17 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobService
 import android.app.job.JobScheduler
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PersistableBundle
 import android.os.SystemClock
 import android.util.Log
 import org.json.JSONObject
@@ -67,7 +70,10 @@ class DownloadJobService : JobService() {
         } finally {
           release()
         }
-        if (!stopped) jobFinished(params, reschedule)
+        if (!stopped) {
+          jobFinished(params, reschedule)
+          if (!reschedule) fill(this@DownloadJobService)
+        }
       }
     }
 
@@ -253,6 +259,37 @@ class DownloadJobService : JobService() {
         write(context, id, state!!.put("status", "paused"))
       }
       context.getSystemService(JobScheduler::class.java).cancel(id.hashCode())
+      fill(context)
+    }
+
+    // only a few downloads have a job at a time, the others wait here as pending.
+    // android refuses more than 150 jobs per app & the server prepares every
+    // download asked, even if we can't download it yet.
+    fun fill(context: Context) = synchronized(this) {
+      val scheduler = context.getSystemService(JobScheduler::class.java)
+      val (scheduled, waiting) = readAll(context).entries
+        .filter { it.value.getString("status") in ACTIVE }
+        .partition { scheduler.getPendingJob(it.key.hashCode()) != null }
+      val free = settings(context).getInt("maxConcurrent", 2) + 2 - scheduled.size
+      for ((id, state) in waiting.sortedBy { it.value.optLong("queuedAt") }.take(maxOf(free, 0))) {
+        runCatching { schedule(context, id) }.onFailure {
+          write(context, id, state.put("status", "failed").put("error", it.message ?: "Could not schedule the download"))
+        }
+      }
+    }
+
+    fun schedule(context: Context, id: String) {
+      val job = JobInfo.Builder(id.hashCode(), ComponentName(context, DownloadJobService::class.java))
+        .setRequiredNetworkType(
+          if (settings(context).getBoolean("allowCellular", true)) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_UNMETERED,
+        )
+        .setPersisted(true)
+        .setExtras(PersistableBundle().apply { putString("id", id) })
+        .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) setUserInitiated(true) }
+        .build()
+      if (context.getSystemService(JobScheduler::class.java).schedule(job) != JobScheduler.RESULT_SUCCESS) {
+        throw IllegalStateException("Could not schedule the download")
+      }
     }
 
     fun open(task: JSONObject, method: String): HttpURLConnection {

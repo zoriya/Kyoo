@@ -218,9 +218,7 @@
 	},
 	"downloads": {
 		"empty": "Nu a fost încă descărcat nimic, începeți să căutați ceva care vă place",
-		"error": "Eroare: {{error}}",
 		"delete": "Ștergeți elementul",
-		"deleteMessage": "Doriți să eliminați acest articol din spațiul de stocare local?",
 		"pause": "Pauză",
 		"resume": "Relua",
 		"retry": "Reîncercați"

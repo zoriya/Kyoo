@@ -32,7 +32,8 @@ export const QualityPopup = ({
 	onSelect,
 	close,
 }: {
-	info: VideoInfo;
+	// missing for multiple videos
+	info?: VideoInfo;
 	onSelect: (quality: Quality) => void;
 	close: () => void;
 }) => {
@@ -40,7 +41,10 @@ export const QualityPopup = ({
 
 	return (
 		<Popup icon={HighQuality} title={t("downloads.quality")} close={close}>
-			{availableQualities(info).map((x) => (
+			{(info
+				? availableQualities(info)
+				: (["original", ...Object.keys(qualityHeights)] as Quality[])
+			).map((x) => (
 				<PressableFeedback
 					key={x}
 					onPress={() => {
@@ -57,7 +61,7 @@ export const QualityPopup = ({
 						<P className="group-highlighted:text-slate-200">
 							{x === "original" ? t("downloads.original") : x}
 						</P>
-						{x === "original" && (
+						{x === "original" && info && (
 							<SubP className="group-highlighted:text-slate-200">
 								{info.size}
 							</SubP>

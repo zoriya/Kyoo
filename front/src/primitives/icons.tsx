@@ -91,8 +91,8 @@ export const IconButton = <AsProps = PressableProps>({
 			focusRipple
 			className={cn(
 				"self-center overflow-hidden rounded-full p-2 outline-0",
-				"highlighted:bg-gray-400/50",
-				"outline-highlight focus-visible:outline-3 native:highlighted:outline-3",
+				"transition-[box-shadow,transform,background-color]",
+				"highlighted:scale-105 highlighted:bg-gray-400/50 highlighted:shadow-lg highlighted:shadow-black/45",
 				className,
 			)}
 			disabled={disabled}
@@ -122,8 +122,8 @@ export const IconFab = <AsProps = PressableProps>({
 		<Container
 			className={cn(
 				"group h-10 w-10 overflow-hidden rounded-full bg-accent p-2 outline-0",
-				"transition-transform duration-150 highlighted:scale-130",
-				"highlighted:outline-3 highlighted:outline-highlight",
+				"transition-[box-shadow,transform]",
+				"highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45",
 				className,
 			)}
 			{...(props as AsProps)}

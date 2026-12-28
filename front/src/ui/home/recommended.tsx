@@ -153,8 +153,7 @@ const RecommendedCard = ({ show }: { show: Show }) => {
 									: t("show.play")
 							}
 							className="py-2 pr-4.5 pl-3.5"
-							textClassName="text-sm font-semibold text-slate-50 dark:text-slate-50"
-							iconClassName="fill-slate-50 dark:fill-slate-50"
+							textClassName="text-sm"
 						/>
 					)}
 					{show.kind !== "collection" && (

@@ -163,7 +163,7 @@ export const ItemGrid = ({
 										router.push(playHref);
 									}}
 									icon={PlayArrow}
-									className="h-10 w-10 shadow-lg shadow-accent/50 highlighted:scale-110"
+									className="h-10 w-10"
 									iconClassName="fill-slate-50 dark:fill-slate-50"
 									{...tooltip(t("show.play"))}
 								/>

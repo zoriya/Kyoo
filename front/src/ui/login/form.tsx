@@ -149,9 +149,9 @@ export const FormPage = ({
 										as={Link}
 										href="/accounts"
 										replace
-										className="self-end bg-transparent px-4 highlighted:scale-105 highlighted:bg-slate-500/20 native:highlighted:bg-slate-500/20"
-										textClassName="text-sm font-medium text-slate-600 dark:text-slate-300"
-										iconClassName="fill-slate-600 dark:fill-slate-300"
+										variant="ghost"
+										className="self-end px-4"
+										textClassName="text-sm font-medium"
 									/>
 								</View>
 							</View>

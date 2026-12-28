@@ -4,7 +4,7 @@ import {
 	useLocalSearchParams,
 	useRouter,
 } from "expo-router";
-import { useCallback, useReducer } from "react";
+import { useCallback } from "react";
 import { twMerge } from "tailwind-merge";
 
 export type Falsy = undefined | null | false | "";
@@ -12,10 +12,6 @@ export type Falsy = undefined | null | false | "";
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
-
-export const useForceRerender = () => {
-	return useReducer((x) => x + 1, 0)[1];
-};
 
 export function setServerData(_key: string, _val: any) {}
 export function getServerData(key: string): any {
@@ -121,4 +117,8 @@ export function uniqBy<T>(a: T[], key: (val: T) => string | number): T[] {
 		seen[k] = true;
 		return true;
 	});
+}
+
+export function exhaustiveCheck(v: never): never {
+	return v;
 }

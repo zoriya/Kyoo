@@ -294,9 +294,7 @@
 	},
 	"downloads": {
 		"empty": "",
-		"error": "",
 		"delete": "",
-		"deleteMessage": "",
 		"pause": "",
 		"resume": "",
 		"retry": ""
