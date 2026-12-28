@@ -138,7 +138,7 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 					t.Boolean({
 						description:
 							"If a movie or serie is part of collection, don't return it.",
-						default: true,
+						default: false,
 					}),
 				),
 				with: t.Array(t.UnionEnum(["firstEntry", "nextEntry", "request"]), {

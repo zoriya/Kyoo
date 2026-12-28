@@ -34,8 +34,7 @@ export const browseQuery = ({
 			: "name",
 		filter,
 		query: search,
-		// The api hides collection members by default; only send the param to opt out.
-		ignoreInCollection: showCollectionItems ? false : undefined,
+		ignoreInCollection: !showCollectionItems,
 		// for the cards' play button
 		with: ["firstEntry", "nextEntry"],
 	},

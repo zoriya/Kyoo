@@ -683,6 +683,23 @@
 		"seasonCount_other": "{{count}} seasons",
 		"search": "Search & request",
 		"votes_one": "{{count}} request",
-		"votes_other": "{{count}} requests"
+		"votes_other": "{{count}} requests",
+		"label": "Requests",
+		"approve": "Approve",
+		"deny": "Deny",
+		"review": "Review",
+		"reviewShow": "Review {{name}}",
+		"reason": "Reason (optional)",
+		"selected_one": "{{count}} season selected",
+		"selected_other": "{{count}} seasons selected",
+		"noneSelected": "No season selected",
+		"denySeasons_one": "Deny {{count}} season",
+		"denySeasons_other": "Deny {{count}} seasons",
+		"empty": "No requests",
+		"table": {
+			"show": "Show",
+			"requestedBy": "Requested by",
+			"date": "Requested at"
+		}
 	}
 }

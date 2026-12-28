@@ -133,9 +133,11 @@ const HeroRequest = ({
 						? t("requests.upvote")
 						: t("requests.request")
 			}
-			disabled={isPending}
+			disabled={isPending || req?.status === "denied"}
 			onPress={() => mutate(req?.mine ? "DELETE" : "POST")}
-			{...(req?.mine && tooltip(t("requests.cancel")))}
+			{...(req?.mine &&
+				req.status !== "denied" &&
+				tooltip(t("requests.cancel")))}
 			{...props}
 		/>
 	);

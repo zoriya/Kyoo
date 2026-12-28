@@ -1,5 +1,7 @@
+import type { ComponentProps } from "react";
 import { View } from "react-native";
 import { cn } from "~/utils";
+import { Icon } from "./icons";
 import { PressableFeedback } from "./links";
 import { P } from "./text";
 
@@ -11,7 +13,11 @@ export const Segmented = <T extends string | number>({
 	stretch = outline,
 	className,
 }: {
-	options: { label: string; value: T }[];
+	options: {
+		label: string;
+		value: T;
+		icon?: ComponentProps<typeof Icon>["icon"];
+	}[];
 	value: T;
 	setValue: (value: T) => void;
 	// a bordered bar sharing the whole width, for menus
@@ -57,6 +63,19 @@ export const Segmented = <T extends string | number>({
 								),
 					)}
 				>
+					{x.icon && (
+						<Icon
+							icon={x.icon}
+							className={cn(
+								"mr-1.5 h-4.5 w-4.5",
+								outline
+									? x.value === value && "fill-accent dark:fill-purple-200"
+									: x.value === value
+										? "fill-slate-50 dark:fill-slate-50"
+										: "fill-slate-600 dark:fill-slate-300",
+							)}
+						/>
+					)}
 					<P
 						numberOfLines={1}
 						className={cn(

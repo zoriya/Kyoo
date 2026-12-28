@@ -172,7 +172,7 @@ const SeasonRequest = ({
 						: t("show.episodeCount", { count: season.entriesCount })}
 				</SubP>
 			</View>
-			{!req?.mine ? (
+			{req?.status === "denied" ? null : !req?.mine ? (
 				<Button
 					icon={req ? ThumbUp : AddCircle}
 					text={req ? t("requests.upvote") : t("requests.request")}

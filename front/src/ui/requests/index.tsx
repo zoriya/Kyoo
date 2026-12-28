@@ -9,8 +9,9 @@ import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import type { RequestStatus } from "~/models";
-import { Button, Icon, Link, P, SubP } from "~/primitives";
+import { Avatar, Button, Icon, Link, P, SubP, tooltip } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { cn } from "~/utils";
 
 export const statusIcons: Record<
 	RequestStatus,
@@ -23,7 +24,7 @@ export const statusIcons: Record<
 	available: DownloadDone,
 };
 
-export const statusColors: Record<RequestStatus, string> = {
+const statusColors: Record<RequestStatus, string> = {
 	pending: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
 	approved: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
 	available: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
@@ -37,6 +38,55 @@ export const statusIconColors: Record<RequestStatus, string> = {
 	available: "fill-emerald-500 dark:fill-emerald-500",
 	denied: "fill-red-500 dark:fill-red-500",
 	failed: "fill-red-500 dark:fill-red-500",
+};
+
+export const Requesters = ({
+	users,
+	max = 4,
+}: {
+	users: { id: string; username: string | null }[];
+	max?: number;
+}) => {
+	return (
+		<View className="flex-row items-center">
+			{users.slice(0, max).map((x, i) => (
+				<Avatar
+					key={x.id}
+					src={`/auth/users/${x.id}/logo`}
+					placeholder={x.username ?? "?"}
+					className={cn("h-7 w-7 border-2 border-card", i > 0 && "-ml-2")}
+					placeholderClassName="text-xs font-semibold"
+					{...tooltip(x.username ?? "?")}
+				/>
+			))}
+			{users.length > max && (
+				<View className="-ml-2 h-7 min-w-7 items-center justify-center rounded-full border-2 border-card bg-slate-500/30 px-1.5">
+					<P className="text-[11px] font-semibold">+{users.length - max}</P>
+				</View>
+			)}
+		</View>
+	);
+};
+
+export const StatusPill = ({
+	status,
+	reason,
+}: {
+	status: RequestStatus;
+	reason?: string | null;
+}) => {
+	const { t } = useTranslation();
+	return (
+		<P
+			className={cn(
+				"shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium",
+				statusColors[status],
+			)}
+			{...(reason && tooltip(reason))}
+		>
+			{t(`requests.status.${status}`)}
+		</P>
+	);
 };
 
 export const RequestSearch = ({ query }: { query: string }) => {
