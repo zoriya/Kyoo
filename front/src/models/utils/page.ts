@@ -12,6 +12,3 @@ export const Paged = <Parser extends ZodType>(ItemParser: Parser) =>
 		next: z.string().nullable(),
 		items: z.array(ItemParser),
 	});
-
-export const isPage = <T = unknown>(obj: unknown): obj is Page<T> =>
-	(typeof obj === "object" && obj && "items" in obj) || false;

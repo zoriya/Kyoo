@@ -225,9 +225,7 @@
 	},
 	"downloads": {
 		"empty": "Noch nichts heruntergeladen, suche nach etwas das du magst",
-		"error": "Fehler: {{error}}",
 		"delete": "Element löschen",
-		"deleteMessage": "Möchtest du dieses Element von deinem lokalen Speicher löschen?",
 		"pause": "Pause",
 		"resume": "Fortsetzen",
 		"retry": "Erneut versuchen"

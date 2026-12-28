@@ -68,8 +68,3 @@ export const useLocalSetting = <T extends string>(setting: string, def: T) => {
 	const [val, setter] = useMMKVString(`settings.${setting}`, storage);
 	return [(val ?? def) as T, setter] as const;
 };
-
-export const getLocalSetting = (setting: string, def: string) => {
-	if (Platform.OS === "web" && typeof window === "undefined") return def;
-	return storage.getString(`settings.${setting}`) ?? setting;
-};

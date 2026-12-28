@@ -239,9 +239,7 @@
 	},
 	"downloads": {
 		"empty": "Nog niets gedownload, blader om iets te vinden wat je leuk vind",
-		"error": "Fout:{{error}}",
 		"delete": "Verwijder item",
-		"deleteMessage": "Wil je dit bestand verwijderen van je lokale opslag?",
 		"pause": "Pauzeer",
 		"resume": "Hervat",
 		"retry": "Probeer opnieuw"

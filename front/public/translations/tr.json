@@ -224,9 +224,7 @@
 	},
 	"downloads": {
 		"empty": "Henüz hiçbir şey indirilmedi, sevdiğiniz bir şeyler keşfetmeye çalışın",
-		"error": "Hata: {{error}}",
 		"delete": "Öğeyi sil",
-		"deleteMessage": "Bu öğeyi yerel depolamanızdan silmek istiyor musunuz?",
 		"pause": "Durdur",
 		"resume": "Devam et",
 		"retry": "Yeniden Dene"

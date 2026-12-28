@@ -1,4 +1,3 @@
-export { Footer, Header, Main, Nav, UL } from "@expo/html-elements";
 export * from "./alert";
 export * from "./avatar";
 export * from "./button";
