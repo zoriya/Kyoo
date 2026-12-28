@@ -497,6 +497,8 @@
 		"see": "See downloads",
 		"quality": "Download quality",
 		"original": "Original",
+		"season": "Download season",
+		"seasonDone": "This season is already downloaded",
 		"status": {
 			"pending": "Queued",
 			"preparing": "Preparing",

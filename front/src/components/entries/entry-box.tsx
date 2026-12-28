@@ -25,7 +25,7 @@ import {
 	ThumbnailBackground,
 	useHighlighted,
 } from "~/primitives";
-import { DownloadedBadge } from "~/ui/downloads/button";
+import { DownloadStatus } from "~/ui/downloads/button";
 import { cn, displayRuntime } from "~/utils";
 import { EntryContext } from "../items/context-menus";
 import { ItemProgress } from "../items/item-grid";
@@ -167,7 +167,7 @@ export const EntryBox = ({
 								</P>
 							</View>
 						)}
-						<DownloadedBadge
+						<DownloadStatus
 							videoIds={videos.map((x) => x.id)}
 							className="top-0 left-0 m-1"
 						/>

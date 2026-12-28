@@ -5,12 +5,13 @@ import ErrorIcon from "@material-symbols/svg-400/rounded/error.svg";
 import HourglassTop from "@material-symbols/svg-400/rounded/hourglass_top.svg";
 import PauseCircle from "@material-symbols/svg-400/rounded/pause_circle.svg";
 import VideoSettings from "@material-symbols/svg-400/rounded/video_settings.svg";
-import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { ToastAndroid, View } from "react-native";
+import { useMutation } from "~/data";
+import type { Entry, Page } from "~/models";
 import {
 	Icon,
-	Menu,
+	P,
 	PressableFeedback,
 	SubP,
 	tooltip,
@@ -95,6 +96,49 @@ export const useDownloadAction = (slugs: string[]) => {
 	};
 };
 
+export const useDownloadSeason = (serie: string, season: number) => {
+	const { t } = useTranslation();
+	const downloads = useDownloads();
+	const downloadVideo = useDownloadVideo();
+	const { mutate: get } = useMutation((next?: string) => ({
+		method: "GET",
+		path: ["api", "series", serie, "entries"],
+		params: next
+			? { next }
+			: {
+					filter: `seasonNumber eq ${season} and isAvailable eq true`,
+					sort: "order",
+					limit: 250,
+				},
+	}));
+
+	return async () => {
+		const entries: Pick<Entry, "videos" | "progress">[] = [];
+		let next: string | undefined;
+		do {
+			const page = (await get(next)) as Page<(typeof entries)[number]>;
+			entries.push(...page.items);
+			next = page.next ?? undefined;
+		} while (next);
+		const slugs = entries.flatMap((x) => {
+			if (!x.videos?.length) return [];
+			// already downloaded (one of its versions)
+			if (
+				downloads.some(
+					(d) => d.status !== "failed" && x.videos!.some((v) => v.id === d.id),
+				)
+			)
+				return [];
+			const video =
+				x.videos.find((v) => v.id === x.progress?.videoId) ?? x.videos[0];
+			return [video.slug];
+		});
+		if (!slugs.length)
+			return ToastAndroid.show(t("downloads.seasonDone"), ToastAndroid.SHORT);
+		await downloadVideo(slugs);
+	};
+};
+
 export const DownloadButton = ({
 	videos,
 	onSelectVideos,
@@ -139,32 +183,57 @@ export const DownloadButton = ({
 	);
 };
 
-export const DownloadMenuItem = ({ slug }: { slug: string }) => {
-	const { label, icon, onPress } = useDownloadAction([slug]);
+export const DownloadStatus = ({
+	videoIds,
+	className,
+}: {
+	videoIds: string[];
+	className?: string;
+}) => {
+	const { t } = useTranslation();
+	const download = useDownloads().find((x) => videoIds.includes(x.id));
+	const percent = useDownloadPercent(download);
 
-	if (!canDownload) return null;
-	return <Menu.Item label={label} icon={icon} onSelect={onPress} />;
+	if (!canDownload || !download) return null;
+	return (
+		<View
+			className={cn(
+				"absolute flex-row items-center gap-1 rounded-full bg-gray-800/70 p-1",
+				className,
+			)}
+			{...tooltip(t(`downloads.status.${download.status}`))}
+		>
+			<Icon
+				icon={icons[download.status]}
+				className={cn(
+					"h-4 w-4 fill-slate-200 dark:fill-slate-200",
+					download.status === "failed" && "fill-red-500 dark:fill-red-500",
+				)}
+			/>
+			{(download.status === "downloading" ||
+				download.status === "preparing" ||
+				download.status === "paused") && (
+				<P className="pr-1 text-xs font-semibold text-slate-200 dark:text-slate-200">
+					{percent}%
+				</P>
+			)}
+		</View>
+	);
 };
 
-const DownloadedBadgeImpl = ({
-	videoIds,
+export const DownloadedBadge = ({
 	showId,
 	className,
 }: {
-	videoIds?: string[];
-	showId?: string;
+	showId: string;
 	className?: string;
 }) => {
 	const { t } = useTranslation();
 	const downloaded = useDownloads().some(
-		(x) =>
-			x.status === "done" &&
-			(videoIds
-				? videoIds.includes(x.id)
-				: !!showId && x.video.show?.id === showId),
+		(x) => x.status === "done" && x.video.show?.id === showId,
 	);
 
-	if (!downloaded) return null;
+	if (!canDownload || !downloaded) return null;
 	return (
 		<View
 			className={cn("absolute rounded-full bg-gray-800/70 p-1", className)}
@@ -173,11 +242,4 @@ const DownloadedBadgeImpl = ({
 			<Icon icon={DownloadDone} className="h-4 w-4 fill-slate-200" />
 		</View>
 	);
-};
-
-export const DownloadedBadge = (
-	props: ComponentProps<typeof DownloadedBadgeImpl>,
-) => {
-	if (!canDownload) return null;
-	return <DownloadedBadgeImpl {...props} />;
 };

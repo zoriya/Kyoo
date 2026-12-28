@@ -31,7 +31,7 @@ import {
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
 import { Header } from "~/ui/details/hero";
-import { DownloadMenuItem } from "~/ui/downloads/button";
+import { useDownloadAction } from "~/ui/downloads/button";
 import { canDownload } from "~/ui/downloads/download";
 import { useSetting } from "~/ui/settings/base";
 import { cn, getDisplayDate } from "~/utils";
@@ -68,6 +68,7 @@ export const EntryContext = ({
 	Partial<ComponentProps<typeof IconButton>>) => {
 	const account = useAccount();
 	const { t } = useTranslation();
+	const downloadAction = useDownloadAction(videoSlug ? [videoSlug] : []);
 
 	const markAsSeenMutation = useMutation(() => ({
 		method: "POST",
@@ -150,7 +151,13 @@ export const EntryContext = ({
 									download
 								/>
 							) : (
-								<DownloadMenuItem slug={videoSlug} />
+								canDownload && (
+									<Menu.Item
+										label={downloadAction.label}
+										icon={downloadAction.icon}
+										onSelect={downloadAction.onPress}
+									/>
+								)
 							)}
 							<Menu.Item
 								label={t("home.episodeMore.mediainfo")}
@@ -251,6 +258,11 @@ const ShowMenu = ({
 	});
 
 	const mutation = useWatchStatus({ id, kind, slug });
+	const downloadAction = useDownloadAction(
+		data?.kind === "movie" && data.videos?.length === 1
+			? [data.videos[0].slug]
+			: [],
+	);
 
 	const metadataRefreshMutation = useMutation(() => ({
 		method: "POST",
@@ -376,7 +388,13 @@ const ShowMenu = ({
 							download
 						/>
 					) : (
-						<DownloadMenuItem slug={data.videos[0].slug} />
+						canDownload && (
+							<Menu.Item
+								label={downloadAction.label}
+								icon={downloadAction.icon}
+								onSelect={downloadAction.onPress}
+							/>
+						)
 					)}
 					<Menu.Item
 						label={t("home.episodeMore.mediainfo")}

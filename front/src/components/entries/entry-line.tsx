@@ -25,6 +25,7 @@ import {
 	Skeleton,
 	ThumbnailBackground,
 } from "~/primitives";
+import { DownloadStatus } from "~/ui/downloads/button";
 import { cn, displayRuntime } from "~/utils";
 
 export const EntryLine = ({
@@ -137,6 +138,10 @@ export const EntryLine = ({
 									</P>
 								</View>
 							)}
+							<DownloadStatus
+								videoIds={videos?.map((x) => x.id) ?? []}
+								className="top-0 left-0 m-1"
+							/>
 							{(watchedPercent ?? 0) < 100 && (
 								<ItemProgress watchPercent={watchedPercent ?? 0} />
 							)}

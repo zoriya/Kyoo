@@ -1,4 +1,5 @@
 import Close from "@material-symbols/svg-400/rounded/close.svg";
+import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg";
 import FormatList from "@material-symbols/svg-400/rounded/format_list_bulleted.svg";
 import MoreVert from "@material-symbols/svg-400/rounded/more_vert.svg";
 import SearchIcon from "@material-symbols/svg-400/rounded/search.svg";
@@ -16,12 +17,21 @@ import {
 	Skeleton,
 	Tabs,
 	tooltip,
+	useAlert,
 } from "~/primitives";
 import { useAccount } from "~/providers/account-context";
+import { useDownloadSeason } from "~/ui/downloads/button";
+import { canDownload } from "~/ui/downloads/download";
 import { cn } from "~/utils";
 import { SeasonHeader } from "./season";
 
-const SeasonMenu = ({ slug, season }: { slug: string; season: number }) => {
+export const SeasonMenu = ({
+	slug,
+	season,
+}: {
+	slug: string;
+	season: number;
+}) => {
 	const { t } = useTranslation();
 	const account = useAccount();
 	const markAsSeen = useMutation(() => ({
@@ -29,7 +39,10 @@ const SeasonMenu = ({ slug, season }: { slug: string; season: number }) => {
 		path: ["api", "series", slug, "seasons", `${season}`, "history"],
 		invalidate: { path: ["api", "series", slug], nested: true },
 	}));
-	if (!account || season === 0) return null;
+	const alert = useAlert();
+	const downloadSeason = useDownloadSeason(slug, season);
+	const canMark = !!account && season !== 0;
+	if (!canMark && !canDownload) return null;
 
 	return (
 		<Menu
@@ -39,14 +52,33 @@ const SeasonMenu = ({ slug, season }: { slug: string; season: number }) => {
 			{...tooltip(t("misc.more"))}
 		>
 			{() => (
-				<Menu.Item
-					label={t("show.watchlistMark.completed")}
-					icon={watchListIcon("completed")}
-					onSelect={() => {
-						if (markAsSeen.isPending) return;
-						markAsSeen.mutate();
-					}}
-				/>
+				<>
+					{canMark && (
+						<Menu.Item
+							label={t("show.watchlistMark.completed")}
+							icon={watchListIcon("completed")}
+							onSelect={() => {
+								if (markAsSeen.isPending) return;
+								markAsSeen.mutate();
+							}}
+						/>
+					)}
+					{canDownload && (
+						<Menu.Item
+							label={t("downloads.season")}
+							icon={DownloadIcon}
+							onSelect={() =>
+								downloadSeason().catch((e) =>
+									alert({
+										title: t("downloads.status.failed"),
+										message: e?.message ?? String(e),
+										align: "left",
+									}),
+								)
+							}
+						/>
+					)}
+				</>
 			)}
 		</Menu>
 	);
