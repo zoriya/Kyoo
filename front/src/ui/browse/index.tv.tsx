@@ -77,9 +77,10 @@ const Summary = ({
 				text={text}
 				ricon={sortOrd === "asc" ? ArrowUpward : ArrowDownward}
 				focusable={false}
-				className="max-w-150 border-0 bg-black/60 py-1.5 pr-3 pl-1"
-				textClassName="text-sm text-slate-200 dark:text-slate-200"
-				iconClassName="h-5 w-5 fill-slate-200 dark:fill-slate-200"
+				variant="overlay"
+				// over posters, it needs a darker background to stay readable
+				className="max-w-150 bg-black/60 py-1.5 pr-3 pl-1"
+				textClassName="text-sm"
 			/>
 		</Animated.View>
 	);

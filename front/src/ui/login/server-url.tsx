@@ -97,8 +97,7 @@ export const ServerUrlPage = () => {
 					href="/"
 					replace
 					onPress={() => addGuestAccount(resolvedUrl!, info.guestClaims ?? {})}
-					className="bg-slate-500/20 highlighted:bg-slate-500/40"
-					textClassName="text-slate-900 dark:text-slate-100"
+					variant="soft"
 				/>
 			)}
 		</FormPage>

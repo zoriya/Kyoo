@@ -107,8 +107,7 @@ export const SessionsSettings = () => {
 									text={t("settings.sessions.revoke-others")}
 									disabled={isPending || isRevokingOthers}
 									onPress={() => revoke(revokeOthers)}
-									className="border border-rose-500/50 bg-transparent highlighted:bg-rose-500/15"
-									textClassName="text-rose-600 dark:text-rose-300"
+									variant="danger"
 								/>
 							</View>
 						)}
@@ -175,8 +174,7 @@ const DeviceLogin = () => {
 				text={t("settings.sessions.device.login")}
 				disabled={isPending || code.length !== 9}
 				onPress={submit}
-				className="bg-accent highlighted:bg-accent-highlight"
-				textClassName="text-slate-50 dark:text-slate-50"
+				variant="primary"
 			/>
 		</Preference>
 	);

@@ -123,9 +123,8 @@ export const Spotlight = ({ item, show }: { item: HeroItem; show: Show }) => {
 								? `${t("show.play")} ${entryDisplayNumber(next)}`
 								: t("show.play")
 						}
-						className="border-0 bg-slate-50/15 py-2.5 pr-5 pl-4 max-sm:flex-1 not-tv:bg-accent highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45"
-						textClassName="text-slate-200 dark:text-slate-200 font-semibold"
-						iconClassName="fill-slate-200 dark:fill-slate-200"
+						variant={Platform.isTV ? "overlay" : "primary"}
+						className="py-2.5 pr-5 pl-4 max-sm:flex-1"
 						hasTVPreferredFocus
 						onFocus={() => setHero(item, { header: true })}
 					/>
@@ -135,9 +134,10 @@ export const Spotlight = ({ item, show }: { item: HeroItem; show: Show }) => {
 					href={show.href}
 					icon={Info}
 					text={t("home.info")}
-					className="border-0 bg-slate-50/15 py-2.5 pr-5 pl-4 max-sm:w-11 max-sm:px-0 dark:bg-slate-50/15 highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45"
-					textClassName="text-slate-50 max-sm:hidden dark:text-slate-50"
-					iconClassName="max-sm:mr-0 fill-slate-50 dark:fill-slate-50"
+					variant="overlay"
+					className="py-2.5 pr-5 pl-4 max-sm:w-11 max-sm:px-0"
+					textClassName="max-sm:hidden"
+					iconClassName="max-sm:mr-0"
 					hasTVPreferredFocus={!playHref}
 					onFocus={() => setHero(item, { header: true })}
 				/>

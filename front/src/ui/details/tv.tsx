@@ -194,14 +194,7 @@ const Meta = ({ show }: { show: Show }) => {
 
 const HeroButton = <AsProps = PressableProps>(
 	props: ComponentProps<typeof Button<AsProps>>,
-) => (
-	<Button
-		className="border-0 bg-slate-50/15 py-2 pr-5 pl-3 highlighted:scale-105 highlighted:shadow-lg highlighted:shadow-black/45"
-		textClassName="text-slate-200 dark:text-slate-200"
-		iconClassName="fill-slate-200 dark:fill-slate-200"
-		{...props}
-	/>
-);
+) => <Button variant="overlay" className="py-2 pr-5 pl-3" {...props} />;
 
 const DetailsHeader = ({
 	show,

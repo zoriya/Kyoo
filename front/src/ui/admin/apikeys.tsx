@@ -176,9 +176,9 @@ const ApiKeysHeader = ({ create }: { create: () => void }) => {
 				icon={Add}
 				text={t("admin.apikeys.create")}
 				onPress={create}
-				className="h-10 self-start border border-outline bg-transparent pr-4 pl-3.5 highlighted:bg-slate-500/15"
-				textClassName="text-sm font-medium text-slate-900 dark:text-slate-100"
-				iconClassName="fill-slate-900 dark:fill-slate-100"
+				variant="outline"
+				className="h-10 self-start pr-4 pl-3.5"
+				textClassName="text-sm font-medium"
 			/>
 			<View className="flex-row items-center gap-4 rounded-t-2xl border-b border-outline bg-card px-5 py-3.5">
 				<SubP className="flex-1 text-xs font-semibold tracking-widest uppercase">
@@ -398,31 +398,24 @@ const ApiKeyPopup = ({
 								setError((e as KyooError).message);
 							}
 						}}
-						className="min-w-24 border border-rose-500/50 bg-transparent sm:mr-auto highlighted:bg-rose-500/15"
-						textClassName="text-rose-600 dark:text-rose-300"
-						iconClassName="fill-rose-600 dark:fill-rose-300"
+						variant="danger"
+						className="min-w-24 sm:mr-auto"
 					/>
 				)}
 				{readonly ? (
 					<Button
 						text={t("misc.close")}
 						onPress={close}
-						className={cn(
-							"min-w-24",
-							"border border-outline bg-transparent highlighted:bg-slate-500/15",
-						)}
-						textClassName="text-slate-900 dark:text-slate-100"
+						variant="outline"
+						className="min-w-24"
 					/>
 				) : (
 					<>
 						<Button
 							text={t("misc.cancel")}
 							onPress={close}
-							className={cn(
-								"min-w-24",
-								"border border-outline bg-transparent highlighted:bg-slate-500/15",
-							)}
-							textClassName="text-slate-900 dark:text-slate-100"
+							variant="outline"
+							className="min-w-24"
 						/>
 						<Button
 							text={apikey ? t("misc.save") : t("admin.apikeys.create")}

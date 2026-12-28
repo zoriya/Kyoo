@@ -1,5 +1,6 @@
-import ChevronRight from "@material-symbols/svg-400/rounded/chevron_right.svg";
+import Delete from "@material-symbols/svg-400/rounded/delete.svg";
 import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg";
+import MoreVert from "@material-symbols/svg-400/rounded/more_vert.svg";
 import Pause from "@material-symbols/svg-400/rounded/pause.svg";
 import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow.svg";
 import Refresh from "@material-symbols/svg-400/rounded/refresh.svg";
@@ -8,25 +9,28 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EntryLine, entryDisplayNumber } from "~/components/entries";
+import { ShowMenu } from "~/components/items/context-menus";
 import { useCached } from "~/data";
 import { humanFileSize, type Show } from "~/models";
 import {
 	H1,
 	H3,
-	Icon,
 	IconButton,
 	Link,
+	Menu,
 	P,
 	Poster,
 	PressableFeedback,
 	SubP,
 	tooltip,
+	useAlert,
 } from "~/primitives";
 import { EmptyView } from "~/ui/empty-view";
 import { Player } from "~/ui/player";
 import { displayRuntime, exhaustiveCheck } from "~/utils";
 import {
 	type Download,
+	deleteDownload,
 	pauseDownload,
 	resumeDownload,
 	useDownloads,
@@ -162,11 +166,16 @@ const ShowHeader = ({
 	downloads: Download[];
 }) => {
 	const { t } = useTranslation();
+	const alert = useAlert();
+	const all = useDownloads().filter((x) => x.video.show?.id === show.id);
 
 	return (
 		<View className="border-y border-outline bg-selected">
-			<Link href={`/${show.kind}s/${show.slug}`} className="group py-2.5">
-				<View className="w-full max-w-7xl flex-row items-center gap-3 self-center px-7 max-md:px-5 md:px-13">
+			<View className="w-full max-w-7xl flex-row items-center self-center pr-5 max-md:pr-3 md:pr-11">
+				<Link
+					href={`/${show.kind}s/${show.slug}`}
+					className="group flex-1 flex-row items-center gap-3 py-2.5 pl-7 max-md:pl-5 md:pl-13"
+				>
 					<Poster
 						src={show.poster}
 						quality="low"
@@ -188,9 +197,46 @@ const ShowHeader = ({
 							)}
 						</SubP>
 					</View>
-					<Icon icon={ChevronRight} />
-				</View>
-			</Link>
+				</Link>
+				<Menu Trigger={IconButton} icon={MoreVert} {...tooltip(t("misc.more"))}>
+					{() => (
+						<ShowMenu
+							id={show.id}
+							kind={show.kind}
+							slug={show.slug}
+							name={show.name}
+							showWatchlist
+							showDetails
+						>
+							<Menu.Item
+								label={t("downloads.deleteShow")}
+								icon={Delete}
+								onSelect={() =>
+									alert({
+										icon: Delete,
+										title: t("downloads.deleteShow"),
+										message: t("downloads.deleteShowMessage", {
+											count: all.length,
+											name: show.name,
+										}),
+										buttons: [
+											{ text: t("misc.cancel"), style: "cancel" },
+											{
+												text: t("misc.delete"),
+												icon: Delete,
+												style: "destructive",
+												onPress: () => {
+													for (const x of all) deleteDownload(x);
+												},
+											},
+										],
+									})
+								}
+							/>
+						</ShowMenu>
+					)}
+				</Menu>
+			</View>
 		</View>
 	);
 };

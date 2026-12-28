@@ -145,9 +145,9 @@ export const BottomControls = ({
 								icon={MenuIcon}
 								text={t("player.episodes")}
 								onPress={openEntries}
-								className="hidden h-9 border-0 bg-slate-50/15 py-0 pr-4 pl-3 touch:flex"
-								textClassName="text-sm text-slate-50 dark:text-slate-50"
-								iconClassName="fill-slate-50 dark:fill-slate-50"
+								variant="overlay"
+								className="hidden h-9 py-0 pr-4 pl-3 touch:flex"
+								textClassName="text-sm"
 							/>
 						)}
 					</View>

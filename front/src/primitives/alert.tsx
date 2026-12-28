@@ -12,6 +12,7 @@ import { Portal } from "react-native-teleport";
 import { cn } from "~/utils";
 import { Button } from "./button";
 import { FocusTrap } from "./focus";
+import { Icon, type Icon as IconType } from "./icons";
 import { Heading, P } from "./text";
 
 export type AlertOptions = {
@@ -86,15 +87,37 @@ const AlertDialog = ({
 				focusable={false}
 			>
 				<Pressable
-					className="w-full max-w-md cursor-default! rounded-md bg-background"
+					className="w-full max-w-md cursor-default! rounded-2xl border border-outline bg-background shadow-2xl shadow-black/40"
 					onPress={(e) => e.preventDefault()}
 					tabIndex={-1}
 					focusable={false}
 				>
 					<View
-						className={cn("gap-2 p-6", align === "center" && "items-center")}
+						className={cn("gap-3 p-6", align === "center" && "items-center")}
 					>
-						<Heading className={cn(align === "center" && "text-center")}>
+						{icon && (
+							<View
+								className={cn(
+									"h-12 w-12 items-center justify-center rounded-full",
+									primary.style === "destructive"
+										? "bg-red-500/15"
+										: "bg-accent/15 dark:bg-purple-300/15",
+								)}
+							>
+								<Icon
+									icon={icon}
+									className={cn(
+										"h-6 w-6",
+										primary.style === "destructive"
+											? "fill-red-600 dark:fill-red-400"
+											: "fill-accent dark:fill-purple-300",
+									)}
+								/>
+							</View>
+						)}
+						<Heading
+							className={cn("text-xl", align === "center" && "text-center")}
+						>
 							{title}
 						</Heading>
 						{message && (
@@ -109,30 +132,24 @@ const AlertDialog = ({
 						)}
 					</View>
 					<View className="flex-row flex-wrap justify-end gap-2 px-6 pb-6">
-						{buttons.map((button, i) => {
-							const variant =
-								button === primary
-									? button.style === "destructive"
-										? "danger"
-										: "primary"
-									: button.style === "destructive"
-										? "danger-ghost"
-										: "ghost";
-							return (
+						{buttons.map((button, i) => (
 							<Button
 								key={i}
 								text={button.text}
-									icon={button.icon}
+								icon={button.icon}
+								variant={
+									button !== primary
+										? "ghost"
+										: button.style === "destructive"
+											? "danger"
+											: "primary"
+								}
 								hasTVPreferredFocus={cancel ? button === cancel : i === 0}
 								onPress={() => {
 									close();
 									button.onPress?.();
 								}}
-								className={cn(
-									button.style === "cancel" && "border-transparent",
-									button.style === "destructive" &&
-										"border-red-700 highlighted:bg-red-700",
-								)}
+								className={cn(!button.icon && "px-5")}
 							/>
 						))}
 					</View>

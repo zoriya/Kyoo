@@ -1,22 +1,21 @@
+import Delete from "@material-symbols/svg-400/rounded/delete.svg";
 import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg";
 import DownloadDone from "@material-symbols/svg-400/rounded/download_done.svg";
 import Downloading from "@material-symbols/svg-400/rounded/downloading.svg";
 import ErrorIcon from "@material-symbols/svg-400/rounded/error.svg";
 import HourglassTop from "@material-symbols/svg-400/rounded/hourglass_top.svg";
+import Pause from "@material-symbols/svg-400/rounded/pause.svg";
 import PauseCircle from "@material-symbols/svg-400/rounded/pause_circle.svg";
+import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow.svg";
+import Refresh from "@material-symbols/svg-400/rounded/refresh.svg";
 import VideoSettings from "@material-symbols/svg-400/rounded/video_settings.svg";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ToastAndroid, View } from "react-native";
+import { entryDisplayNumber } from "~/components/entries";
 import { useMutation } from "~/data";
-import type { Entry, Page } from "~/models";
-import {
-	Icon,
-	P,
-	PressableFeedback,
-	SubP,
-	tooltip,
-	useAlert,
-} from "~/primitives";
+import { type Entry, humanFileSize, type Page } from "~/models";
+import { Icon, P, tooltip, useAlert } from "~/primitives";
 import { cn } from "~/utils";
 import {
 	canDownload,
@@ -44,13 +43,37 @@ export const useDownloadAction = (slugs: string[]) => {
 	const download = useDownloads().find((x) => slugs.includes(x.slug));
 	const downloadVideo = useDownloadVideo();
 
+	const percent = useDownloadPercent(download);
+	const router = useRouter();
+
 	const start = () => downloadVideo(slugs[0], download?.quality);
 	const onPress = () => {
 		if (!download) return start();
+		const entry = download.video.entries?.[0];
 		alert({
-			title: t(`downloads.status.${download.status}`),
-			message: download.error ?? undefined,
-			align: download.status === "failed" ? "left" : "center",
+			icon: icons[download.status],
+			title: entry
+				? `${entryDisplayNumber(entry)} ${entry.name ?? ""}`.trim()
+				: (download.video.show?.name ?? download.video.path),
+			message: [
+				entry && download.video.show?.name,
+				[
+					t(`downloads.status.${download.status}`),
+					(download.status === "downloading" ||
+						download.status === "preparing" ||
+						download.status === "paused") &&
+						`${percent}%`,
+					download.quality === "original"
+						? t("downloads.original")
+						: download.quality,
+					download.size && humanFileSize(download.size),
+				]
+					.filter((x) => x)
+					.join(" · "),
+				download.error,
+			]
+				.filter((x) => x)
+				.join("\n"),
 			buttons: [
 				{ text: t("misc.close"), style: "cancel" },
 				{
@@ -58,31 +81,35 @@ export const useDownloadAction = (slugs: string[]) => {
 						download.status === "done" || download.status === "failed"
 							? t("misc.delete")
 							: t("downloads.cancel"),
+					icon: Delete,
 					style: "destructive",
 					onPress: () => deleteDownload(download),
 				},
-				...(download.status === "pending" ||
-				download.status === "preparing" ||
-				download.status === "queued" ||
-				download.status === "downloading"
-					? [
-							{
-								text: t("downloads.pause"),
-								onPress: () => pauseDownload(download),
-							},
-						]
-					: []),
-				...(download.status === "paused"
-					? [
-							{
-								text: t("downloads.resume"),
-								onPress: () => resumeDownload(download),
-							},
-						]
-					: []),
 				...(download.status === "failed"
-					? [{ text: t("downloads.retry"), onPress: start }]
-					: []),
+					? [{ text: t("downloads.retry"), icon: Refresh, onPress: start }]
+					: download.status === "paused"
+						? [
+								{
+									text: t("downloads.resume"),
+									icon: PlayArrow,
+									onPress: () => resumeDownload(download),
+								},
+							]
+						: download.status === "done"
+							? [
+									{
+										text: t("show.play"),
+										icon: PlayArrow,
+										onPress: () => router.push(`/watch/${download.slug}`),
+									},
+								]
+							: [
+									{
+										text: t("downloads.pause"),
+										icon: Pause,
+										onPress: () => pauseDownload(download),
+									},
+								]),
 			],
 		});
 	};
@@ -137,50 +164,6 @@ export const useDownloadSeason = (serie: string, season: number) => {
 			return ToastAndroid.show(t("downloads.seasonDone"), ToastAndroid.SHORT);
 		await downloadVideo(slugs);
 	};
-};
-
-export const DownloadButton = ({
-	videos,
-	onSelectVideos,
-	className,
-	iconClassName,
-}: {
-	videos: { slug: string }[];
-	// to pick the video to download when there are multiple
-	onSelectVideos?: () => void;
-	className?: string;
-	iconClassName?: string;
-}) => {
-	const { download, label, icon, onPress } = useDownloadAction(
-		videos.map((x) => x.slug),
-	);
-	const percent = useDownloadPercent(download);
-
-	if (!canDownload || !videos.length) return null;
-	return (
-		<PressableFeedback
-			onPress={videos.length > 1 ? onSelectVideos : onPress}
-			className={cn(
-				"flex-row items-center self-center overflow-hidden rounded-full p-2 outline-0",
-				"highlighted:bg-gray-400/50",
-				className,
-			)}
-			{...tooltip(label)}
-		>
-			<Icon
-				icon={icon}
-				className={cn(
-					download?.status === "done" && "fill-accent dark:fill-accent",
-					download?.status === "failed" && "fill-red-500 dark:fill-red-500",
-					iconClassName,
-				)}
-			/>
-			{(download?.status === "downloading" ||
-				download?.status === "preparing") && (
-				<SubP className="ml-1">{percent}%</SubP>
-			)}
-		</PressableFeedback>
-	);
 };
 
 export const DownloadStatus = ({

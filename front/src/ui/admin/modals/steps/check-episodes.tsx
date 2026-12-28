@@ -797,9 +797,9 @@ const AddVideo = ({ onSelect }: { onSelect: (video: Video) => void }) => {
 						<Button
 							icon={LibraryAdd}
 							text={t("videos-map.add")}
-							className="h-14 rounded-xl border border-dashed border-slate-500/50 bg-transparent highlighted:border-accent highlighted:bg-slate-500/10"
-							textClassName="text-[15px] font-semibold text-slate-900 dark:text-slate-100"
-							iconClassName="h-6 w-6 fill-slate-900 dark:fill-slate-100"
+							variant="outline"
+							className="h-14 rounded-xl border-dashed border-slate-500/50 highlighted:border-accent"
+							iconClassName="h-6 w-6"
 							{...props}
 						/>
 					);

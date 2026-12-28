@@ -51,8 +51,8 @@ export const EmptyView = ({
 						href={secondary.href}
 						onPress={secondary.onPress}
 						text={secondary.text}
-						className="border border-outline bg-transparent px-6 highlighted:bg-slate-500/15"
-						textClassName="text-slate-900 dark:text-slate-100"
+						variant="outline"
+						className="px-6"
 					/>
 				)}
 			</View>
