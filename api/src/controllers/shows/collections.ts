@@ -233,6 +233,10 @@ export const collections = new Elysia({
 				description: "Max page size.",
 			}),
 			after: t.Optional(t.String({ description: desc.after })),
+			with: t.Array(t.UnionEnum(["request"]), {
+				default: [],
+				description: "Include related resources in the response.",
+			}),
 		}),
 		headers: t.Object({
 			"accept-language": AcceptLanguage({ autoFallback: true }),
@@ -242,7 +246,7 @@ export const collections = new Elysia({
 		"/:id/movies",
 		async ({
 			params: { id },
-			query: { limit, after, query, sort, filter },
+			query: { limit, after, query, sort, filter, with: relations },
 			headers: { "accept-language": languages, ...headers },
 			jwt: { sub },
 			request: { url },
@@ -278,6 +282,7 @@ export const collections = new Elysia({
 					filter,
 				),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });
@@ -298,7 +303,7 @@ export const collections = new Elysia({
 		"/:id/series",
 		async ({
 			params: { id },
-			query: { limit, after, query, sort, filter },
+			query: { limit, after, query, sort, filter, with: relations },
 			headers: { "accept-language": languages, ...headers },
 			jwt: { sub },
 			request: { url },
@@ -334,6 +339,7 @@ export const collections = new Elysia({
 					filter,
 				),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });
@@ -354,7 +360,7 @@ export const collections = new Elysia({
 		"/:id/shows",
 		async ({
 			params: { id },
-			query: { limit, after, query, sort, filter },
+			query: { limit, after, query, sort, filter, with: relations },
 			headers: { "accept-language": languages, ...headers },
 			jwt: { sub },
 			request: { url },
@@ -386,6 +392,7 @@ export const collections = new Elysia({
 				sort,
 				filter: and(eq(shows.collectionPk, collection.pk), filter),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });
