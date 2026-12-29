@@ -11,6 +11,7 @@ import { db } from "~/db";
 import { entries, shows } from "~/db/schema";
 import { watchlist } from "~/db/schema/watchlist";
 import { coalesce, getColumns, rowToModel } from "~/db/utils";
+import { notify } from "~/events";
 import { Entry } from "~/models/entry";
 import { KError } from "~/models/error";
 import { bubble, madeInAbyss } from "~/models/examples";
@@ -32,7 +33,6 @@ import {
 	SeedSerieWatchStatus,
 	SerieWatchStatus,
 } from "~/models/watchlist";
-import { notify } from "~/websockets";
 import { getOrCreateProfile } from "./profile";
 
 async function setWatchStatus({

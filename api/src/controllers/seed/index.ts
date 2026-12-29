@@ -2,12 +2,12 @@ import { and, eq } from "drizzle-orm";
 import Elysia, { t } from "elysia";
 import { db } from "~/db";
 import { shows } from "~/db/schema";
+import { broadcast } from "~/events";
 import { KError } from "~/models/error";
 import { SeedMovie } from "~/models/movie";
 import { SeedSerie } from "~/models/serie";
 import { isUuid, Resource } from "~/models/utils";
 import { comment } from "~/utils";
-import { broadcast } from "~/websockets";
 import { SeedMovieResponse, seedMovie } from "./movies";
 import { SeedSerieResponse, seedSerie } from "./series";
 

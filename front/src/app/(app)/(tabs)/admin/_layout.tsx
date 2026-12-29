@@ -93,11 +93,24 @@ export default function AdminTabsLayout() {
 					tabBarLabel: t("admin.apikeys.label"),
 				}}
 			/>
+			<TopTabs.Screen
+				name="webhooks"
+				options={{
+					tabBarLabel: t("admin.webhooks.label"),
+				}}
+			/>
 		</TopTabs>
 	);
 }
 
-const tabs = ["unmatched", "requests", "streams", "users", "apikeys"] as const;
+const tabs = [
+	"unmatched",
+	"requests",
+	"streams",
+	"users",
+	"apikeys",
+	"webhooks",
+] as const;
 
 const AdminWebLayout = () => {
 	const { t } = useTranslation();

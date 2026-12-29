@@ -9,12 +9,12 @@ import {
 	sqlarr,
 	unnestValues,
 } from "~/db/utils";
+import { broadcast } from "~/events";
 import { KError } from "~/models/error";
 import { bubbleVideo } from "~/models/examples";
 import { isUuid } from "~/models/utils";
 import { Guess, SeedVideo, Video } from "~/models/video";
 import { comment, uniqBy } from "~/utils";
-import { broadcast } from "~/websockets";
 import { clearAvailableSince, updateAvailableCount } from "./insert/shows";
 import { linkVideos } from "./video-links";
 

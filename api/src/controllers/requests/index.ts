@@ -10,13 +10,13 @@ import {
 	shows,
 } from "~/db/schema";
 import { array, getColumns, jsonbBuildObject } from "~/db/utils";
+import { broadcast } from "~/events";
 import { KError } from "~/models/error";
 import { madeInAbyss } from "~/models/examples";
 import { Request, RequestStatus } from "~/models/request";
 import type { Profile } from "~/models/user";
 import { isUuid } from "~/models/utils";
 import { comment, uniq } from "~/utils";
-import { broadcast } from "~/websockets";
 import { getOrCreateProfile } from "../profiles/profile";
 
 export const requestsH = new Elysia({ tags: ["requests"] })

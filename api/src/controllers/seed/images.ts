@@ -11,10 +11,10 @@ import sharp, { type Sharp } from "sharp";
 import { db, type Transaction } from "~/db";
 import { images } from "~/db/schema";
 import { unnestValues } from "~/db/utils";
+import { broadcast } from "~/events";
 import type { Image } from "~/models/utils";
 import { record } from "~/otel";
 import { getFile } from "~/utils";
-import { broadcast } from "~/websockets";
 
 const logger = getLogger();
 
