@@ -81,7 +81,6 @@ export const seedMovie = async (
 	const col = await insertCollection(collection, {
 		startAir: movie.airDate,
 		endAir: movie.airDate,
-		nextRefresh,
 	});
 
 	const show = await insertShow(

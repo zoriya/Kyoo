@@ -13,11 +13,7 @@ export const insertCollection = record(
 	"insertCollection",
 	async (
 		collection: SeedCollection | null | undefined,
-		item: {
-			startAir: string | null;
-			endAir: string | null;
-			nextRefresh: string;
-		},
+		item: { startAir: string | null; endAir: string | null },
 	) => {
 		if (!collection) return null;
 		const { translations, genres, ...col } = collection;
@@ -51,7 +47,8 @@ export const insertCollection = record(
 					status: "unknown",
 					startAir: item.startAir,
 					endAir: item.endAir,
-					nextRefresh: item.nextRefresh,
+					// new collections are refreshed right away to fetch their missing items,
+					nextRefresh: new Date().toISOString().split("T")[0],
 					entriesCount: 0,
 					original: {
 						language: col.originalLanguage,
@@ -95,6 +92,7 @@ export const insertCollection = record(
 							"createdAt",
 							"startAir",
 							"endAir",
+							"nextRefresh",
 						]),
 						startAir: sql`least(${shows.startAir}, excluded.start_air)`,
 						endAir: sql`greatest(${shows.endAir}, excluded.end_air)`,

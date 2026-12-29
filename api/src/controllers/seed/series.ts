@@ -117,7 +117,6 @@ export const seedSerie = async (
 	const col = await insertCollection(collection, {
 		startAir: serie.startAir,
 		endAir: serie.endAir,
-		nextRefresh,
 	});
 
 	const show = await insertShow(

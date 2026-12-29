@@ -5,6 +5,7 @@ import { expectStatus } from "tests/utils";
 import { db } from "~/db";
 import { shows } from "~/db/schema";
 import { bubble } from "~/models/examples/bubble";
+import { dune1984 } from "~/models/examples/dune-1984";
 import { dune } from "~/models/examples/dune-2021";
 import { duneCollection } from "~/models/examples/dune-collection";
 
@@ -24,6 +25,33 @@ describe("Collection seeding", () => {
 		expect(body.id).toBeString();
 		expect(body.slug).toBe("dune");
 		expect(body.collection.slug).toBe("dune-collection");
+	});
+
+	it("New collections are due for a refresh", async () => {
+		const [col] = await db
+			.select({ nextRefresh: shows.nextRefresh })
+			.from(shows)
+			.where(eq(shows.slug, "dune-collection"));
+		expect(col.nextRefresh).toBe(today());
+	});
+
+	it("Seeding an item keeps the collection's refresh date", async () => {
+		await db
+			.update(shows)
+			.set({ nextRefresh: "2100-01-01" })
+			.where(eq(shows.slug, "dune-collection"));
+		const [resp, body] = await createMovie({
+			...dune1984,
+			collection: duneCollection,
+		});
+		expectStatus(resp, body).toBe(201);
+		expect(body.collection.slug).toBe("dune-collection");
+
+		const [col] = await db
+			.select({ nextRefresh: shows.nextRefresh })
+			.from(shows)
+			.where(eq(shows.slug, "dune-collection"));
+		expect(col.nextRefresh).toBe("2100-01-01");
 	});
 
 	it("Can update a collection", async () => {
