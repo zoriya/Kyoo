@@ -32,11 +32,18 @@ class CompositeProvider(Provider):
 
 	@override
 	async def get_movie(self, external_id: dict[str, str]) -> Movie | None:
+		info = None
+		if self._themoviedb.name not in external_id:
+			info = await self._tvdb.get_movie(external_id)
+			if info is None:
+				return None
+			external_id = MetadataId.map_dict(info.external_id) | external_id
+
 		ret = await self._themoviedb.get_movie(external_id)
 		if ret is None:
 			return None
 		# we only use tvdb for collections, since tmdb doesn't have them for series
-		info = await self._tvdb.get_movie(MetadataId.map_dict(ret.external_id))
+		info = info or await self._tvdb.get_movie(MetadataId.map_dict(ret.external_id))
 		if info is None:
 			return ret
 		ret.staff = info.staff
@@ -56,6 +63,13 @@ class CompositeProvider(Provider):
 	async def get_serie(
 		self, external_id: dict[str, str], *, skip_entries=False
 	) -> Serie | None:
+		info = None
+		if self._tvdb.name not in external_id:
+			info = await self._themoviedb.get_serie(external_id, skip_entries=True)
+			if info is None:
+				return None
+			external_id = MetadataId.map_dict(info.external_id) | external_id
+
 		ret = await self._tvdb.get_serie(external_id)
 		if ret is None:
 			return None
@@ -71,7 +85,7 @@ class CompositeProvider(Provider):
 			logger.error("Could not enrich with anidb ids", exc_info=e)
 
 		# themoviedb has better global info than tvdb but tvdb has better entries info
-		info = await self._themoviedb.get_serie(
+		info = info or await self._themoviedb.get_serie(
 			MetadataId.map_dict(ret.external_id), skip_entries=True
 		)
 		if info is None:
