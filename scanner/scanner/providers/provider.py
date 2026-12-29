@@ -5,6 +5,7 @@ from langcodes import Language
 
 from scanner.models.metadataid import MetadataId
 
+from ..models.collection import Collection
 from ..models.movie import Movie, SearchMovie
 from ..models.serie import SearchSerie, Serie
 
@@ -37,6 +38,10 @@ class Provider(ABC):
 	async def get_serie(
 		self, external_id: dict[str, str], *, skip_entries=False
 	) -> Serie | None:
+		raise NotImplementedError
+
+	@abstractmethod
+	async def get_collection(self, external_id: dict[str, str]) -> Collection | None:
 		raise NotImplementedError
 
 	async def find_movie(

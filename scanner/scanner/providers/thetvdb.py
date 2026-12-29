@@ -10,7 +10,7 @@ from langcodes import Language
 from langcodes.data_dicts import LANGUAGE_REPLACEMENTS
 
 from ..cache import cache
-from ..models.collection import Collection, CollectionTranslation
+from ..models.collection import Collection
 from ..models.entry import Entry, EntryContent, EntryTranslation
 from ..models.genre import Genre
 from ..models.metadataid import EpisodeId, MetadataId, SeasonId
@@ -316,7 +316,7 @@ class TVDB(Provider):
 			else [],
 			entries=entries,
 			extras=[],
-			collection=await self._get_collection(ret),
+			collection=None,
 			studios=[],
 			staff=self._parse_staff(ret),
 		)
@@ -372,91 +372,10 @@ class TVDB(Provider):
 
 		return ret
 
-	async def _get_collection(self, current: dict[str, Any]) -> Collection | None:
-		col = next(
-			(
-				x
-				for x in current["lists"]
-				# we blacklist mcu (id 4) to prefer sub collections (like `Iron man` instead of a big one)
-				# we blacklist `TheTVDB’s Best Shows of 2020` (id 7289)
-				if x.get("isOfficial") == True and x["id"] != 4 and x["id"] != 7289
-			),
-			None,
-		)
-		if col is None:
-			return None
-
-		data = (await self._get(f"lists/{col['id']}/extended"))["data"]
-		first_entity = data["entities"][0]
-		kind = (
-			"movie"
-			if "movieId" in first_entity and first_entity["movieId"] is not None
-			else "series"
-		)
-		first_id = (
-			first_entity["movieId"] if kind == "movie" else first_entity["seriesId"]
-		)
-		show = (
-			current
-			if current["id"] == first_id
-			else (
-				await self._get(
-					f"{'movies' if kind == 'movie' else 'series'}/{first_id}/extended",
-				)
-			)["data"]
-		)
-
-		async def get_translation(lang: str) -> CollectionTranslation:
-			trans = (
-				await self._get(
-					f"lists/{data['id']}/translations/{lang}",
-					not_found_fail="Collection translation not found",
-				)
-			)["data"]
-			return CollectionTranslation(
-				name=next(
-					(x["name"] for x in trans if x.get("isPrimary")), data["name"]
-				),
-				latin_name=None,
-				description=trans[0].get("overview"),
-				tagline=None,
-				aliases=[x["name"] for x in trans if x.get("isAlias")],
-				tags=[],
-				poster=data.get("image")
-				if lang == "eng"
-				else self._pick_image(show["artworks"], kind, "posters", lang),
-				thumbnail=self._pick_image(show["artworks"], kind, "backgrounds", lang),
-				banner=self._pick_image(show["artworks"], kind, "banners", lang),
-				logo=self._pick_image(show["artworks"], kind, "clearlogo", lang),
-			)
-
-		trans = await asyncio.gather(
-			*(get_translation(x) for x in data["nameTranslations"])
-		)
-
-		return Collection(
-			slug=data["url"],
-			original_language=Language.get(show["originalLanguage"]),
-			genres=[
-				cast(Genre, self._genre_map[x["slug"]])
-				for x in (show.get("genres", []) or [])
-				if self._genre_map[x["slug"]] is not None
-			],
-			rating={},
-			backdrop=self._pick_image(show["artworks"], kind, "backgrounds", None),
-			external_id={
-				self.name: [
-					MetadataId(
-						data_id=data["id"],
-						link=f"https://thetvdb.com/lists/{data['url']}",
-					)
-				]
-			},
-			translations={
-				Language.get(lang): tl
-				for lang, tl in zip(data["nameTranslations"], trans)
-			},
-		)
+	@override
+	async def get_collection(self, external_id: dict[str, str]) -> Collection | None:
+		# we only use themoviedb's collections
+		return None
 
 	async def get_seasons(self, season_id: str | int) -> Season:
 		info = (await self._get(f"seasons/{season_id}/extended"))["data"]
@@ -725,7 +644,7 @@ class TVDB(Provider):
 
 		return entry
 
-	# movies are always handled by themoviedb, we only complete collections for them
+	# movies are always handled by themoviedb, we only complete staff & backdrop for them
 	@override
 	async def search_movies(
 		self, title: str, year: int | None, *, language: list[Language]
@@ -824,7 +743,7 @@ class TVDB(Provider):
 				for trans in ret["translations"]["nameTranslations"]
 				if trans.get("isAlias") is None or False
 			},
-			collection=await self._get_collection(ret),
+			collection=None,
 			studios=[],
 			staff=self._parse_staff(ret),
 		)
