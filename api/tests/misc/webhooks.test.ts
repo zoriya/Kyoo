@@ -166,7 +166,7 @@ describe("Webhooks", () => {
 
 	it("Send user events with their user", async () => {
 		// a running worker gets woken up by the insert
-		const release = await processWebhooks();
+		const release = await processWebhooks(true);
 		const [resp, body] = await setMovieStatus(bubble.slug, {
 			status: "completed",
 			score: 80,

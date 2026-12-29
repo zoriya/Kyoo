@@ -357,11 +357,15 @@ const WebhookPopup = ({
 							setTestResult(null);
 							try {
 								const ret = await test();
-								setTestResult(
-									ret.error
-										? t("admin.webhooks.testFailed", { error: ret.error })
-										: t("admin.webhooks.testOk", { status: ret.status }),
-								);
+								if (ret.error) {
+									setTestResult(
+										t("admin.webhooks.testFailed", { error: ret.error }),
+									);
+								} else {
+									setTestResult(
+										t("admin.webhooks.testOk", { status: ret.status }),
+									);
+								}
 							} catch (e) {
 								setError((e as KyooError).message);
 							}
@@ -390,12 +394,13 @@ const WebhookPopup = ({
 							disabled={isPending || !name || !url}
 							onPress={async () => {
 								setError(null);
+								const body = {
+									name: name !== webhook?.name ? name : undefined,
+									url: url !== webhook?.url ? url : undefined,
+									kinds: selected.length ? selected : null,
+								};
 								try {
-									await mutate({
-										name: name !== webhook?.name ? name : undefined,
-										url: url !== webhook?.url ? url : undefined,
-										kinds: selected.length ? selected : null,
-									});
+									await mutate(body);
 									close();
 								} catch (e) {
 									setError((e as KyooError).message);
