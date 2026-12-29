@@ -3,9 +3,6 @@ import { db } from "~/db";
 import { shows, showTranslations } from "~/db/schema";
 import { conflictUpdateAllExcept } from "~/db/utils";
 import type { SeedCollection } from "~/models/collections";
-import type { SeedMovie } from "~/models/movie";
-import type { SeedSerie } from "~/models/serie";
-import type { Original } from "~/models/utils";
 import { record } from "~/otel";
 import { uniq } from "~/utils";
 import { enqueueOptImage, flushImageQueue, type ImageTask } from "../images";
@@ -16,20 +13,18 @@ export const insertCollection = record(
 	"insertCollection",
 	async (
 		collection: SeedCollection | null | undefined,
-		show: (
-			| ({ kind: "movie" } & Omit<SeedMovie, "slug">)
-			| ({ kind: "serie" } & Omit<SeedSerie, "slug">)
-		) & {
+		item: {
+			startAir: string | null;
+			endAir: string | null;
 			nextRefresh: string;
 		},
-		original: Pick<Original, "language" | "name" | "latinName">,
 	) => {
 		if (!collection) return null;
 		const { translations, genres, ...col } = collection;
 
 		return await db.transaction(async (tx) => {
 			const imgQueue: ImageTask[] = [];
-			const ori = translations[original.language];
+			const ori = translations[col.originalLanguage];
 			// if a collection with the same external ids exists, use its slug to update it instead of creating a duplicate.
 			const [existing] = await tx
 				.select({ slug: shows.slug })
@@ -54,14 +49,14 @@ export const insertCollection = record(
 				.values({
 					kind: "collection",
 					status: "unknown",
-					startAir: show.kind === "movie" ? show.airDate : show.startAir,
-					endAir: show.kind === "movie" ? show.airDate : show.endAir,
-					nextRefresh: show.nextRefresh,
+					startAir: item.startAir,
+					endAir: item.endAir,
+					nextRefresh: item.nextRefresh,
 					entriesCount: 0,
 					original: {
-						language: original.language,
-						name: original.name,
-						latinName: original.latinName,
+						language: col.originalLanguage,
+						name: ori?.name ?? null,
+						latinName: ori?.latinName ?? null,
 						poster: enqueueOptImage(imgQueue, {
 							url: ori?.poster,
 							table: shows,
@@ -83,7 +78,7 @@ export const insertCollection = record(
 							column: sql`${shows.original}['logo']`,
 						}),
 					},
-					genres: uniq(show.genres),
+					genres: uniq(genres),
 					...col,
 					backdrop: enqueueOptImage(imgQueue, {
 						url: col.backdrop,
