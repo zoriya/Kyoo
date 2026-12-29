@@ -3,11 +3,13 @@ import Elysia, { t } from "elysia";
 import { db } from "~/db";
 import { shows } from "~/db/schema";
 import { broadcast } from "~/events";
+import { SeedCollection } from "~/models/collections";
 import { KError } from "~/models/error";
 import { SeedMovie } from "~/models/movie";
 import { SeedSerie } from "~/models/serie";
 import { isUuid, Resource } from "~/models/utils";
 import { comment } from "~/utils";
+import { seedCollection } from "./collections";
 import { SeedMovieResponse, seedMovie } from "./movies";
 import { SeedSerieResponse, seedSerie } from "./series";
 
@@ -198,6 +200,66 @@ export const seed = new Elysia()
 					...ShowConflict,
 					description: comment`
 						Another serie with the same external ids or the new slug already exists, \`details\` contains its id, slug & which one conflicted.
+					`,
+				},
+				422: KError,
+			},
+		},
+	)
+	.put(
+		"/collections/:id",
+		async ({ params: { id }, body, status }) => {
+			const [existing] = await db
+				.select({ id: shows.id, endAir: shows.endAir })
+				.from(shows)
+				.where(and(eq(shows.kind, "collection"), eq(shows.id, id)))
+				.limit(1);
+			if (!existing) {
+				return status(404, {
+					status: 404,
+					message: "No collection found with the given id.",
+				});
+			}
+			const ret = await seedCollection(body, existing);
+			if ("status" in ret) return status(ret.status, ret);
+			return ret;
+		},
+		{
+			detail: {
+				tags: ["collections"],
+				description: comment`
+					Update an existing collection & its metadata.
+					Collections are created when seeding one of their movies or series.
+				`,
+			},
+			params: t.Object({
+				id: t.String({
+					format: "uuid",
+					description: "The id of the collection to update.",
+				}),
+			}),
+			body: t.Composite([
+				t.Omit(SeedCollection, ["slug"]),
+				t.Object({
+					slug: t.Optional(
+						t.String({
+							format: "slug",
+							description:
+								"Rename the collection. Leave it unset to keep the current slug.",
+						}),
+					),
+				}),
+			]),
+			response: {
+				200: Resource(),
+				404: {
+					...KError,
+					description: "No collection found with the given id.",
+				},
+				409: {
+					...ShowConflict,
+					description: comment`
+						Another collection with the same external ids or the new slug already exists, \`details\` contains its id, slug & which one conflicted.
 					`,
 				},
 				422: KError,

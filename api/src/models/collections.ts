@@ -1,5 +1,6 @@
 import { t } from "elysia";
 import type { Prettify } from "elysia/types";
+import { comment } from "~/utils";
 import { bubbleImages, duneCollection, registerExamples } from "./examples";
 import {
 	DbMetadata,
@@ -76,6 +77,15 @@ export const SeedCollection = t.Composite([
 	t.Omit(BaseCollection, ["startAir", "endAir", "nextRefresh"]),
 	t.Object({
 		slug: t.String({ format: "slug" }),
+		nextRefresh: t.Optional(
+			t.String({
+				format: "date",
+				description: comment`
+					When the metadata of this collection should be refreshed.
+					Defaults to a guess based on its air dates.
+				`,
+			}),
+		),
 		originalLanguage: Language({
 			description: "The language code this collection's items were made in.",
 		}),
