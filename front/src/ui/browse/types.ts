@@ -35,7 +35,7 @@ export const browseQuery = ({
 		filter,
 		query: search,
 		ignoreInCollection: !showCollectionItems,
-		// for the cards' play button
-		with: ["firstEntry", "nextEntry"],
+		// for the cards' play & request buttons (unavailable shows only appear when searching)
+		with: ["firstEntry", "nextEntry", ...(search ? ["request"] : [])],
 	},
 });

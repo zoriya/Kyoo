@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { EntrySelect } from "~/components/entries/select";
 import type { Entry } from "~/models";
-import { Icon, Link, P, PressableFeedback } from "~/primitives";
-import { cn, displayRuntime } from "~/utils";
+import { Button, Link, P } from "~/primitives";
+import { displayRuntime } from "~/utils";
 
 export const PlayButton = ({
 	subtitle,
@@ -24,92 +24,76 @@ export const PlayButton = ({
 }) => {
 	const { t } = useTranslation();
 	const [picking, setPicking] = useState(false);
+	const multi = target.videos.length > 1;
+	const inProgress = target.percent > 5 && !target.completed;
 
 	return (
-		<View className="min-w-0 shrink flex-row rounded-full shadow-[0_6px_20px_rgba(107,0,184,.45)] max-md:flex-1">
-			<Link
-				href={target.videos.length > 1 ? null : target.href}
-				onPress={target.videos.length > 1 ? () => setPicking(true) : undefined}
+		<>
+			<Button
+				as={Link}
+				href={multi ? null : target.href}
+				onPress={multi ? () => setPicking(true) : undefined}
 				disabled={!target.videos.length}
-				className={cn(
-					"min-w-0 shrink overflow-hidden bg-accent outline-0 max-md:flex-1",
-					"highlighted:bg-accent-highlight",
-					target.videos.length > 1 ? "rounded-l-full" : "rounded-full",
-					!target.videos.length && "opacity-60",
-				)}
+				icon={PlayArrow}
+				split={
+					multi && {
+						icon: ExpandMore,
+						label: t("show.multiVideos"),
+						onPress: () => setPicking(true),
+					}
+				}
+				className="h-15.5 min-w-0 shrink shadow-[0_6px_20px_rgba(107,0,184,.45)] max-md:h-11 max-md:flex-1"
+				iconClassName="mr-3 h-6 w-6 max-md:mr-2 max-md:h-5 max-md:w-5"
 			>
-				<View className="flex-row items-center gap-3 pt-3 pr-7 pb-2.5 pl-5 max-md:h-10 max-md:justify-center max-md:gap-2 max-md:px-4 max-md:py-0">
-					<Icon
-						icon={PlayArrow}
-						className="h-6 w-6 fill-white max-md:h-5 max-md:w-5 dark:fill-white"
-					/>
-					<View className="min-w-0 shrink max-md:flex-row max-md:items-baseline max-md:gap-1.5">
-						<P
-							numberOfLines={1}
-							className="shrink-0 text-base leading-5 font-semibold text-white max-md:text-[15px] dark:text-white"
-						>
-							{target.displayNumber
-								? t(
-										target.completed
-											? "show.rewatchEntry"
-											: target.percent > 5
-												? "show.continue"
-												: "show.playEntry",
-										{ entry: target.displayNumber },
-									)
-								: t(
-										target.completed
-											? "show.rewatch"
-											: target.percent > 5
-												? "downloads.resume"
-												: "show.play",
-									)}
+				<View className="min-w-0 shrink max-md:flex-row max-md:items-baseline max-md:gap-1.5">
+					<P
+						numberOfLines={1}
+						className="shrink-0 text-base leading-5 font-semibold text-white max-md:text-[15px] dark:text-white"
+					>
+						{target.displayNumber
+							? t(
+									target.completed
+										? "show.rewatchEntry"
+										: target.percent > 5
+											? "show.continue"
+											: "show.playEntry",
+									{ entry: target.displayNumber },
+								)
+							: t(
+									target.completed
+										? "show.rewatch"
+										: target.percent > 5
+											? "downloads.resume"
+											: "show.play",
+								)}
+					</P>
+					<P
+						numberOfLines={1}
+						className="shrink text-xs leading-4 text-purple-200 max-md:text-[13px] dark:text-purple-200"
+					>
+						<P className="text-purple-200 md:hidden dark:text-purple-200">
+							{"· "}
 						</P>
-						<P
-							numberOfLines={1}
-							className="shrink text-xs leading-4 text-purple-200 max-md:text-[13px] dark:text-purple-200"
-						>
-							<P className="text-purple-200 md:hidden dark:text-purple-200">
-								{"· "}
-							</P>
-							{target.percent > 5 && !target.completed && target.runtime
-								? t("show.minLeft", {
-										count: Math.round(
-											(target.runtime * (100 - target.percent)) / 100,
-										),
-									})
-								: [subtitle, displayRuntime(target.runtime)]
-										.filter((x) => x)
-										.join(" · ")}
-						</P>
-					</View>
+						{inProgress && target.runtime
+							? t("show.minLeft", {
+									count: Math.round(
+										(target.runtime * (100 - target.percent)) / 100,
+									),
+								})
+							: [subtitle, displayRuntime(target.runtime)]
+									.filter((x) => x)
+									.join(" · ")}
+					</P>
 				</View>
-				<View
-					className={cn(
-						"h-1",
-						target.percent > 5 && !target.completed && "bg-white/25",
-					)}
-				>
-					{target.percent > 5 && !target.completed && (
+				{inProgress && (
+					<View className="absolute inset-x-0 bottom-0 h-1 bg-white/25">
 						<View
 							className="h-1 bg-white"
 							style={{ width: `${target.percent}%` }}
 						/>
-					)}
-				</View>
-			</Link>
-			{target.videos.length > 1 && (
-				<PressableFeedback
-					onPress={() => setPicking(true)}
-					aria-label={t("show.multiVideos")}
-					className="justify-center rounded-r-full border-l border-white/25 bg-accent-dark pr-4 pl-3 outline-0 highlighted:bg-accent-highlight"
-				>
-					<Icon
-						icon={ExpandMore}
-						className="h-5 w-5 fill-white dark:fill-white"
-					/>
-				</PressableFeedback>
-			)}
+					</View>
+				)}
+			</Button>
 			<EntrySelect
 				entry={
 					picking
@@ -123,6 +107,6 @@ export const PlayButton = ({
 				}
 				onClose={() => setPicking(false)}
 			/>
-		</View>
+		</>
 	);
 };

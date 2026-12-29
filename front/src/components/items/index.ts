@@ -23,7 +23,10 @@ export const itemMap = (
 		watchPercent:
 			item.kind === "movie" ? (item.watchStatus?.percent ?? null) : null,
 		availableCount: item.kind === "serie" ? item.availableCount : null,
+		seasonsCount: item.kind === "serie" ? item.seasonsCount : null,
 		seenCount: item.kind === "serie" ? item.watchStatus?.seenCount : null,
+		isAvailable: item.kind === "collection" || item.isAvailable,
+		request: item.kind !== "collection" ? item.request : undefined,
 	};
 };
 

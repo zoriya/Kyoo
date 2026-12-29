@@ -1,8 +1,11 @@
 import AddCircle from "@material-symbols/svg-400/rounded/add_circle.svg";
+import ExpandMore from "@material-symbols/svg-400/rounded/keyboard_arrow_down-fill.svg";
 import ThumbUp from "@material-symbols/svg-400/rounded/thumb_up.svg";
 import VideoLibrary from "@material-symbols/svg-400/rounded/video_library-fill.svg";
+import { useRouter } from "expo-router";
+import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { type PressableProps, View } from "react-native";
 import { entryDisplayNumber } from "~/components/entries";
 import { ShowContext } from "~/components/items/context-menus";
 import { WatchListInfo } from "~/components/items/watchlist-info";
@@ -20,7 +23,6 @@ import {
 	CroppedText,
 	Head,
 	ImageBackground,
-	Link,
 	P,
 	Poster,
 	Skeleton,
@@ -74,31 +76,40 @@ const RatingInfo = ({ data }: { data: Show }) => {
 	);
 };
 
-const HeroRequest = ({
+export const HeroRequest = ({
 	show,
 	...props
-}: {
-	show: Movie | Serie;
-	className: string;
-	textClassName: string;
-	iconClassName: string;
-}) => {
+}: { show: Movie | Serie } & Pick<
+	ComponentProps<typeof Button<PressableProps>>,
+	| "variant"
+	| "className"
+	| "textClassName"
+	| "iconClassName"
+	| "hasTVPreferredFocus"
+	| "onFocus"
+>) => {
 	const { t } = useTranslation();
+	const router = useRouter();
 	const account = useAccount();
 	const { items: seasons } = useInfiniteDLE({
 		...SeasonHeader.query(show.slug),
 		enabled: show.kind === "serie",
 	});
+	const missing = seasons
+		.filter(
+			(x) =>
+				x.seasonNumber !== 0 && x.entriesCount > 0 && x.availableCount === 0,
+		)
+		.map((x) => x.seasonNumber);
 	const { mutate, isPending } = useMutation((method: "POST" | "DELETE") => ({
 		method,
 		path: ["api", `${show.kind}s`, show.slug, "requests"],
 		body: method === "POST" ? {} : undefined,
-		invalidate: { path: ["api", `${show.kind}s`, show.slug], nested: true },
+		params:
+			method === "DELETE" && show.kind === "serie"
+				? { seasons: missing }
+				: undefined,
 	}));
-
-	const missing = seasons.filter(
-		(x) => x.seasonNumber !== 0 && x.entriesCount > 0 && x.availableCount === 0,
-	);
 
 	if (
 		!account?.claims.permissions.includes("requests.create") ||
@@ -106,23 +117,10 @@ const HeroRequest = ({
 	)
 		return null;
 
-	if (missing.length > 1) {
-		const status = show.request?.items.find((x) => x.mine)?.status;
-		return (
-			<Button
-				as={Link}
-				href={`/series/${show.slug}/request`}
-				icon={status ? statusIcons[status] : AddCircle}
-				text={status ? t("requests.requested") : t("requests.request")}
-				{...props}
-			/>
-		);
-	}
-	const req = show.request?.items.find(
-		(x) =>
-			x.seasonNumber ===
-			(show.kind === "movie" ? null : missing[0].seasonNumber),
+	const requests = show.request?.items.filter(
+		(x) => show.kind === "movie" || missing.includes(x.seasonNumber!),
 	);
+	const req = requests?.find((x) => x.mine) ?? requests?.[0];
 	return (
 		<Button
 			icon={req?.mine ? statusIcons[req.status] : req ? ThumbUp : AddCircle}
@@ -135,6 +133,13 @@ const HeroRequest = ({
 			}
 			disabled={isPending || req?.status === "denied"}
 			onPress={() => mutate(req?.mine ? "DELETE" : "POST")}
+			split={
+				missing.length > 1 && {
+					icon: ExpandMore,
+					label: t("requests.pickSeasons"),
+					onPress: () => router.push(`/series/${show.slug}/request`),
+				}
+			}
 			{...(req?.mine &&
 				req.status !== "denied" &&
 				tooltip(t("requests.cancel")))}
@@ -145,6 +150,8 @@ const HeroRequest = ({
 
 export const Hero = ({ data }: { data: Show }) => {
 	const { t } = useTranslation();
+	const account = useAccount();
+	const canRequest = account?.claims.permissions.includes("requests.create");
 	const [preferOriginal] = useSetting("preferOriginal", "non-logo");
 	const images = showImages(data, preferOriginal);
 	const show = data.kind === "collection" ? data.firstShow : data;
@@ -204,29 +211,42 @@ export const Hero = ({ data }: { data: Show }) => {
 						</View>
 						<RatingInfo data={data} />
 						<View className="mt-3.5 flex-row items-center gap-0.5 md:mt-11 md:gap-3 xl:mt-4">
-							{show && (show.kind === "movie" || entry) && (
-								<PlayButton
-									name={(entry ?? show).name}
-									displayNumber={entry ? entryDisplayNumber(entry) : null}
-									percent={
-										(show.kind === "movie"
-											? show.watchStatus?.percent
-											: entry!.progress?.percent) ?? 0
-									}
-									runtime={
-										show.kind === "movie" ? show.runtime : entry!.runtime
-									}
-									href={show.kind === "movie" ? show.playHref : entry!.href}
-									videos={
-										(show.kind === "movie" ? show.videos : entry!.videos) ?? []
-									}
-									lastPlayed={entry?.progress?.videoId ?? null}
-									completed={
-										show.watchStatus?.status === "completed" &&
-										!(show.kind === "serie" && show.nextEntry)
-									}
-									subtitle={data.kind === "collection" ? show.name : undefined}
+							{show && !show.isAvailable && canRequest ? (
+								<HeroRequest
+									show={show}
+									className="h-15.5 shadow-[0_6px_20px_rgba(107,0,184,.45)] max-md:h-11 max-md:flex-1"
+									textClassName="text-base max-md:text-[15px]"
+									iconClassName="mr-3 h-6 w-6 max-md:mr-2 max-md:h-5 max-md:w-5"
 								/>
+							) : (
+								show &&
+								(show.kind === "movie" || entry) && (
+									<PlayButton
+										name={(entry ?? show).name}
+										displayNumber={entry ? entryDisplayNumber(entry) : null}
+										percent={
+											(show.kind === "movie"
+												? show.watchStatus?.percent
+												: entry!.progress?.percent) ?? 0
+										}
+										runtime={
+											show.kind === "movie" ? show.runtime : entry!.runtime
+										}
+										href={show.kind === "movie" ? show.playHref : entry!.href}
+										videos={
+											(show.kind === "movie" ? show.videos : entry!.videos) ??
+											[]
+										}
+										lastPlayed={entry?.progress?.videoId ?? null}
+										completed={
+											show.watchStatus?.status === "completed" &&
+											!(show.kind === "serie" && show.nextEntry)
+										}
+										subtitle={
+											data.kind === "collection" ? show.name : undefined
+										}
+									/>
+								)
 							)}
 							{data.kind !== "collection" && (
 								<WatchListInfo
@@ -243,7 +263,7 @@ export const Hero = ({ data }: { data: Show }) => {
 									iconClassName="mx-0 lg:mr-2 fill-slate-600 xl:fill-white dark:fill-slate-200 xl:dark:fill-white"
 								/>
 							)}
-							{data.kind !== "collection" && (
+							{data.kind === "serie" && data.isAvailable && (
 								<HeroRequest
 									show={data}
 									className="h-12 min-w-12 bg-slate-900/10 px-3 outline-highlight md:px-4 xl:bg-slate-50/15 dark:bg-slate-50/15 highlighted:bg-gray-400/50 highlighted:ring-0 highlighted:outline-3"

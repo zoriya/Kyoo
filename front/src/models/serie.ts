@@ -44,6 +44,7 @@ const serie = z.object({
 
 	entriesCount: z.int().gte(0),
 	availableCount: z.int().gte(0),
+	seasonsCount: z.int().gte(0),
 	request: ShowRequest.nullable().optional(),
 
 	createdAt: zdate(),
@@ -113,5 +114,8 @@ export class Serie extends EntityMixin(
 	}
 	get playHref() {
 		return (this.nextEntry ?? this.firstEntry)?.href ?? null;
+	}
+	get isAvailable() {
+		return this.availableCount > 0;
 	}
 }

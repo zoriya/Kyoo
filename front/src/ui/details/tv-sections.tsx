@@ -145,6 +145,7 @@ CollectionItems.query = (slug: string): QueryIdentifier<Show> => ({
 	path: ["api", "collections", slug, "shows"],
 	params: {
 		sort: ["airDate"],
+		with: ["request"],
 	},
 	infinite: true,
 });

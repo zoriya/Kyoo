@@ -21,6 +21,7 @@ export const watchlistQuery = (
 	path: ["api", "profiles", slug, "watchlist"],
 	params: {
 		...(status !== "all" ? { filter: `watchStatus eq ${status}` } : {}),
+		with: ["request"],
 	},
 });
 
