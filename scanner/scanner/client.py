@@ -9,6 +9,7 @@ from aiohttp import ClientResponse, ClientResponseError, ClientSession
 from asyncpg import Connection
 from pydantic import TypeAdapter
 
+from .models.collection import Collection
 from .models.movie import Movie
 from .models.page import Page
 from .models.request import Request
@@ -176,6 +177,21 @@ class KyooClient(metaclass=Singleton):
 			await self.raise_for_status(r)
 			return Resource.model_validate(await r.json())
 
+	async def upsert_collection(self, collection: Collection) -> Resource:
+		async with self._client.put(
+			f"collections/{collection.id}",
+			data=collection.model_dump_json(by_alias=True, exclude={"slug"}),
+		) as r:
+			await self.raise_for_status(r)
+			return Resource.model_validate(await r.json())
+
+	async def get_collection_shows(self, id: str) -> list[Show]:
+		async with self._client.get(
+			f"collections/{id}/shows", params={"limit": 250}
+		) as r:
+			await self.raise_for_status(r)
+			return Page[Show].model_validate(await r.json()).items
+
 	async def get_shows_to_refresh(self, next: str | None) -> Page[Show]:
 		now = datetime.now(timezone.utc).date()
 		async with self._client.get(
@@ -191,6 +207,11 @@ class KyooClient(metaclass=Singleton):
 
 	async def get_serie(self, slug: str) -> Show:
 		async with self._client.get(f"series/{slug}") as r:
+			await self.raise_for_status(r)
+			return Show.model_validate(await r.json())
+
+	async def get_collection(self, slug: str) -> Show:
+		async with self._client.get(f"collections/{slug}") as r:
 			await self.raise_for_status(r)
 			return Show.model_validate(await r.json())
 

@@ -210,6 +210,7 @@ async def refresh_movie_by_slug(
 				year=show.air_date.year if show.air_date is not None else None,
 				external_id=MetadataId.map_dict(show.external_id),
 				videos=[],
+				show_id=show.id,
 				priority=1,
 			)
 		]
@@ -241,6 +242,39 @@ async def refresh_serie_by_slug(
 				year=show.start_air.year if show.start_air is not None else None,
 				external_id=MetadataId.map_dict(show.external_id),
 				videos=[],
+				show_id=show.id,
+				priority=1,
+			)
+		]
+	)
+	return ret
+
+
+@router.post(
+	"/collections/{slug}/refresh",
+	status_code=201,
+	response_description="Collection refresh request created.",
+)
+async def refresh_collection_by_slug(
+	slug: str,
+	client: Annotated[KyooClient, Depends(get_client)],
+	requests: Annotated[RequestCreator, Depends(get_request_creator)],
+	_: Annotated[None, Security(validate_bearer, scopes=["scanner.add"])],
+) -> RequestRet:
+	"""
+	Refresh an existing collection & fetch its missing movies/series
+	"""
+
+	show = await client.get_collection(slug)
+	[ret] = await requests.enqueue(
+		[
+			Request(
+				kind="collection",
+				title=show.name,
+				year=show.start_air.year if show.start_air is not None else None,
+				external_id=MetadataId.map_dict(show.external_id),
+				videos=[],
+				show_id=show.id,
 				priority=1,
 			)
 		]
