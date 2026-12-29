@@ -4,11 +4,14 @@ from fastapi import (
 	APIRouter,
 	BackgroundTasks,
 	Depends,
+	HTTPException,
 	Security,
 )
 from fastapi import (
 	Request as HttpRequest,
 )
+from pydantic import ValidationError
+from standardwebhooks import WebhookVerificationError
 
 from ..client import KyooClient
 from ..fsscan import create_scanner
@@ -20,6 +23,7 @@ from ..models.page import Page
 from ..models.request import CreateRequest, Request, RequestRet
 from ..models.serie import SearchSerie
 from ..models.videos import Video
+from ..models.webhook import WebhookEvent
 from ..providers.composite import CompositeProvider
 from ..requests import RequestCreator
 from ..status import StatusService
@@ -280,3 +284,45 @@ async def refresh_collection_by_slug(
 		]
 	)
 	return ret
+
+
+@router.post(
+	"/webhook",
+	status_code=204,
+	response_description="Event received.",
+)
+async def receive_webhook(
+	request: HttpRequest,
+	client: Annotated[KyooClient, Depends(get_client)],
+	requests: Annotated[RequestCreator, Depends(get_request_creator)],
+):
+	"""
+	Receive kyoo's webhooks (register it with `WEBHOOK_SCANNER_URL=http://scanner:4389/webhook`).
+	Fetch new collections (& their missing items) right away.
+	"""
+
+	wk = await client.get_webhook()
+	body = await request.body()
+	try:
+		_ = wk.verify(body, dict(request.headers), json_parse=False)
+	except WebhookVerificationError:
+		raise HTTPException(status_code=401, detail="Invalid webhook signature")
+	try:
+		event = WebhookEvent.model_validate_json(body)
+	except ValidationError as e:
+		raise HTTPException(status_code=422, detail=e.errors())
+	if event.kind != "collection" or event.action != "created" or event.id is None:
+		return
+	show = await client.get_collection(event.id)
+	_ = await requests.enqueue(
+		[
+			Request(
+				kind="collection",
+				title=show.name,
+				year=show.start_air.year if show.start_air is not None else None,
+				external_id=MetadataId.map_dict(show.external_id),
+				videos=[],
+				show_id=show.id,
+			)
+		]
+	)

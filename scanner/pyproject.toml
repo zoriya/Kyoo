@@ -21,6 +21,7 @@ dependencies = [
     "pydantic-xml>=2.14.0",
     "pyjwt[crypto]>=2.10.1",
     "python-slugify>=8.0.4",
+    "standardwebhooks[asymmetric]>=1.4.2",
     "watchfiles>=1.0.5",
 ]
 

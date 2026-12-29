@@ -8,6 +8,7 @@ from typing import Literal
 from aiohttp import ClientResponse, ClientResponseError, ClientSession
 from asyncpg import Connection
 from pydantic import TypeAdapter
+from standardwebhooks import WebhookAsymmetric
 
 from .models.collection import Collection
 from .models.movie import Movie
@@ -23,6 +24,7 @@ from .models.videos import (
 	VideoInfo,
 	VideoLink,
 )
+from .models.webhook import WebhookKey
 from .utils import Singleton
 
 logger = getLogger(__name__)
@@ -37,6 +39,7 @@ class KyooClient(metaclass=Singleton):
 				"Content-type": "application/json",
 			},
 		)
+		self._webhook: WebhookAsymmetric | None = None
 		if api_key := os.environ.get("KYOO_APIKEY"):
 			self._client.headers["X-API-KEY"] = api_key
 
@@ -191,6 +194,17 @@ class KyooClient(metaclass=Singleton):
 		) as r:
 			await self.raise_for_status(r)
 			return Page[Show].model_validate(await r.json()).items
+
+	async def get_webhook(self) -> WebhookAsymmetric:
+		if self._webhook is not None:
+			return self._webhook
+		async with self._client.get("webhooks/public-key") as r:
+			await self.raise_for_status(r)
+			self._webhook = WebhookAsymmetric(
+				os.environ.get("WEBHOOK_NAME", "scanner"),
+				[WebhookKey.model_validate(await r.json()).public_key],
+			)
+			return self._webhook
 
 	async def get_shows_to_refresh(self, next: str | None) -> Page[Show]:
 		now = datetime.now(timezone.utc).date()

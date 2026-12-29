@@ -70,6 +70,8 @@ services:
     environment:
       - JWT_ISSUER=${PUBLIC_URL}
       - IMAGES_PATH=/images
+      - WEBHOOK_SCANNER_URL=http://scanner:4389/webhook
+      - WEBHOOK_SCANNER_KINDS=collection
     env_file:
       - ./.env
     volumes:
