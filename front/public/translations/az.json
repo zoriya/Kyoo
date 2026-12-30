@@ -63,11 +63,6 @@
 		},
 		"nextUp": "",
 		"season": "",
-		"badge": {
-			"movie": "Film",
-			"ova": "",
-			"special": ""
-		},
 		"watched": "",
 		"watchedPercent": "",
 		"multiVideos": "",
@@ -484,9 +479,7 @@
 		"empty": "Hələ heç nə yüklənməyib, bəyəndiyiniz nəyisə axtarmağa başlayın",
 		"empty-title": "Hələ heç nə yüklənməyib",
 		"empty-action": "Kitabxanaya nəzər sal",
-		"error": "",
 		"delete": "",
-		"deleteMessage": "",
 		"cancel": "Endirməni ləğv et",
 		"pause": "Dayandır",
 		"resume": "Davam et",
