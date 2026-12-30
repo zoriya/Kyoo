@@ -87,7 +87,7 @@ Append the returned signature as a `x-presign=$signature` query parameter to any
 ```
 `/login/$provider` {redirectUrl, tenant?}
 `/logged/$provider` {code, state, error} (callback called automatically, don't call it manually)
-`/callback/$provider` {code, tenant?} (if called with the `Authorization` header, links account w/ provider else create a new account) (see diagram below)
+`/callback/$provider` {token, tenant?} (if called with the `Authorization` header, links account w/ provider else create a new account) (see diagram below)
 `/unlink/$provider` Remove provider from current account
 `/providers` -> provider[]
 ```

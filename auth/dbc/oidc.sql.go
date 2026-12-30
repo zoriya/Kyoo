@@ -141,17 +141,19 @@ const saveOidcLoginCode = `-- name: SaveOidcLoginCode :exec
 update
 	keibi.oidc_login
 set
-	code = $2
+	code = $2,
+	opaque = $3
 where
 	id = $1
 `
 
 type SaveOidcLoginCodeParams struct {
-	Id   uuid.UUID `json:"id"`
-	Code *string   `json:"code"`
+	Id     uuid.UUID `json:"id"`
+	Code   *string   `json:"code"`
+	Opaque string    `json:"opaque"`
 }
 
 func (q *Queries) SaveOidcLoginCode(ctx context.Context, arg SaveOidcLoginCodeParams) error {
-	_, err := q.db.Exec(ctx, saveOidcLoginCode, arg.Id, arg.Code)
+	_, err := q.db.Exec(ctx, saveOidcLoginCode, arg.Id, arg.Code, arg.Opaque)
 	return err
 }

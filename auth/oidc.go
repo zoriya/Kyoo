@@ -194,13 +194,22 @@ func (h *Handler) OidcLogged(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusGone, "Login state expired")
 	}
 
+	token := ""
 	providerErr := c.QueryParam("error")
 	if providerErr != "" {
 		h.db.DeleteOidcLoginById(ctx, login.Id)
 	} else {
+		id := make([]byte, 64)
+		_, err = rand.Read(id)
+		if err != nil {
+			return err
+		}
+		token = base64.RawURLEncoding.EncodeToString(id)
+
 		err = h.db.SaveOidcLoginCode(ctx, dbc.SaveOidcLoginCodeParams{
-			Id:   login.Id,
-			Code: new(c.QueryParam("code")),
+			Id:     login.Id,
+			Code:   new(c.QueryParam("code")),
+			Opaque: token,
 		})
 		if err != nil {
 			return err
@@ -213,7 +222,7 @@ func (h *Handler) OidcLogged(c *echo.Context) error {
 	}
 	params := ret.Query()
 	params.Set("provider", provider.Id)
-	params.Set("token", login.Opaque)
+	params.Set("token", token)
 	params.Set("error", providerErr)
 	ret.RawQuery = params.Encode()
 	return c.Redirect(http.StatusFound, ret.String())
