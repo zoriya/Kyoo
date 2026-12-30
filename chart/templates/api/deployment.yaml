@@ -64,6 +64,10 @@ spec:
               value: "http://{{ include "kyoo.transcoder.fullname" . }}:7666"
             - name: IMAGES_PATH
               value: "/images"
+            - name: WEBHOOK_SCANNER_URL
+              value: "http://{{ include "kyoo.scanner.fullname" . }}:4389/webhook"
+            - name: WEBHOOK_SCANNER_KINDS
+              value: "collection"
             - name: PGUSER
               {{- if .Values.global.postgres.shared.userOverride }}
               value: {{ .Values.global.postgres.shared.userOverride | quote }}

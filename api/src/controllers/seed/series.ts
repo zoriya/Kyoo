@@ -114,15 +114,10 @@ export const seedSerie = async (
 				language: serie.originalLanguage,
 			};
 
-	const col = await insertCollection(
-		collection,
-		{
-			kind: "serie",
-			nextRefresh,
-			...seed,
-		},
-		original,
-	);
+	const col = await insertCollection(collection, {
+		startAir: serie.startAir,
+		endAir: serie.endAir,
+	});
 
 	const show = await insertShow(
 		{

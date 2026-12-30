@@ -32,7 +32,7 @@ class ShowRefresh:
 			page = await self._client.get_shows_to_refresh(next_url)
 			requests = [
 				Request(
-					kind="movie" if show.kind == "movie" else "episode",
+					kind="episode" if show.kind == "serie" else show.kind,
 					title=show.name,
 					year=show.air_date.year
 					if show.air_date is not None
@@ -44,7 +44,6 @@ class ShowRefresh:
 					show_id=show.id,
 				)
 				for show in page.items
-				if show.kind != "collection"
 			]
 			if requests:
 				_ = await self._requests.enqueue(requests)

@@ -75,7 +75,7 @@ export class Video extends EntityMixin(typed<z.infer<typeof video>>(class {}), {
 
 const scanRequest = z.object({
 	id: z.string(),
-	kind: z.enum(["episode", "movie"]),
+	kind: z.enum(["episode", "movie", "collection"]),
 	title: z.string(),
 	year: z.int().nullable(),
 	status: z.enum(["pending", "running", "failed"]),

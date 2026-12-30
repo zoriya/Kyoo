@@ -10,7 +10,7 @@ from typing import Any, cast, override
 from aiohttp import ClientResponseError, ClientSession
 from langcodes import Language
 
-from ..models.collection import Collection, CollectionTranslation
+from ..models.collection import Collection, CollectionItem, CollectionTranslation
 from ..models.entry import Entry, EntryContent, EntryTranslation
 from ..models.genre import Genre
 from ..models.metadataid import EpisodeId, MetadataId, SeasonId
@@ -587,12 +587,19 @@ class TheMovieDatabase(Provider):
 			extra={},
 		)
 
+	@override
+	async def get_collection(self, external_id: dict[str, str]) -> Collection | None:
+		if self.name not in external_id:
+			return None
+		return await self._get_collection(external_id[self.name])
+
 	async def _get_collection(self, provider_id: str | int) -> Collection:
 		collection = await self._get(
 			f"collection/{provider_id}",
 			params={
 				"append_to_response": "images,translations",
 			},
+			not_found_fail=f"Could not find on themoviedb a collection with id {provider_id}",
 		)
 
 		return Collection(
@@ -635,6 +642,15 @@ class TheMovieDatabase(Provider):
 				)
 				for trans in collection["translations"]["translations"]
 			},
+			items=[
+				CollectionItem(
+					kind="movie",
+					title=x["title"],
+					year=int(x["release_date"][:4]) if x.get("release_date") else None,
+					external_id={self.name: str(x["id"])},
+				)
+				for x in collection["parts"]
+			],
 		)
 
 	def _sort_search(self, search: list[Any], name: str, year: int | None) -> Any:

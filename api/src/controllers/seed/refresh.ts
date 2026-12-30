@@ -1,26 +1,32 @@
+import type { SeedCollection } from "~/models/collections";
 import type { SeedMovie } from "~/models/movie";
 import type { SeedSerie } from "~/models/serie";
 
 export const guessNextRefresh = (
 	show:
 		| (Omit<SeedSerie, "slug"> & { kind: "serie" })
-		| (Omit<SeedMovie, "slug"> & { kind: "movie" }),
+		| (Omit<SeedMovie, "slug"> & { kind: "movie" })
+		| (Omit<SeedCollection, "slug"> & {
+				kind: "collection";
+				endAir: string | null;
+		  }),
 ) => {
 	if (show.nextRefresh) return show.nextRefresh;
 	if (show.kind === "movie") {
 		return fromAirDate(show.airDate ?? new Date());
 	}
+	if (show.kind === "collection") {
+		return fromAirDate(show.endAir ?? new Date());
+	}
 	const dates = show.entries
 		.filter((x) => x.airDate)
-		.map((x) => new Date(x.airDate!));
+		.map((x) => new Date(x.airDate!).getTime());
 	// series can be created before their entries are known
 	if (!dates.length) return fromAirDate(show.startAir ?? new Date());
-	const after = dates.filter((x) => x.getTime() > Date.now());
-	const lastAirDate =
-		after.length > 0
-			? after.reduce((min, cur) => (cur < min ? cur : min))
-			: dates.reduce((max, cur) => (cur > max ? cur : max));
-	return fromAirDate(lastAirDate);
+	const after = dates.filter((x) => x > Date.now());
+	return fromAirDate(
+		new Date(after.length > 0 ? Math.min(...after) : Math.max(...dates)),
+	);
 };
 
 // oh i hate js dates so much.

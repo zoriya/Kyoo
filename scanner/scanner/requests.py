@@ -7,6 +7,7 @@ from opentelemetry import trace
 from pydantic import TypeAdapter
 
 from .client import KyooClient
+from .models.metadataid import MetadataId
 from .models.request import Request, RequestRet
 from .models.videos import Resource
 from .providers.provider import Provider, ProviderError
@@ -191,7 +192,11 @@ class RequestProcessor:
 				""",
 				request.pk,
 			)
-			if finished and finished["videos"] != request.videos:
+			if (
+				request.kind != "collection"
+				and finished
+				and finished["videos"] != request.videos
+			):
 				videos = TypeAdapter(list[Request.Video]).validate_python(
 					finished["videos"]
 				)
@@ -232,6 +237,43 @@ class RequestProcessor:
 		return True
 
 	async def _run_request(self, request: Request) -> Resource:
+		if request.kind == "collection":
+			collection = await self._providers.get_collection(request.external_id)
+			if collection is None:
+				raise ProviderError(
+					f"Couldn't find a collection with ids {request.external_id}."
+				)
+			collection.id = request.show_id
+			ret = await self._client.upsert_collection(collection)
+			# only fetch what's missing, existing items are refreshed on their own schedule.
+			existing = {
+				x
+				for show in await self._client.get_collection_shows(ret.id)
+				for x in MetadataId.map_dict(show.external_id).items()
+			}
+			missing = [
+				x
+				for x in collection.items
+				if existing.isdisjoint(x.external_id.items())
+			]
+			if missing:
+				logger.info(
+					f"Queuing {len(missing)} missing items of collection {ret.slug}."
+				)
+				_ = await RequestCreator(self._pool).enqueue(
+					[
+						Request(
+							kind="movie" if x.kind == "movie" else "episode",
+							title=x.title,
+							year=x.year,
+							external_id=x.external_id,
+							videos=[],
+						)
+						for x in missing
+					]
+				)
+			return ret
+
 		if request.kind == "movie":
 			movie = await self._providers.find_movie(
 				request.title,

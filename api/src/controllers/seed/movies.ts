@@ -78,15 +78,10 @@ export const seedMovie = async (
 				language: movie.originalLanguage,
 			};
 
-	const col = await insertCollection(
-		collection,
-		{
-			kind: "movie",
-			nextRefresh,
-			...seed,
-		},
-		original,
-	);
+	const col = await insertCollection(collection, {
+		startAir: movie.airDate,
+		endAir: movie.airDate,
+	});
 
 	const show = await insertShow(
 		{

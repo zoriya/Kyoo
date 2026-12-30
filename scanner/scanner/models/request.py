@@ -10,7 +10,7 @@ from ..utils import Model
 
 class Request(Model, extra="allow"):
 	pk: int | None = Field(exclude=True, default=None)
-	kind: Literal["episode", "movie"]
+	kind: Literal["episode", "movie", "collection"]
 	title: str
 	year: int | None
 	external_id: dict[str, str]
@@ -33,7 +33,7 @@ class CreateRequest(Model):
 
 class RequestRet(Model):
 	id: str
-	kind: Literal["episode", "movie"]
+	kind: Literal["episode", "movie", "collection"]
 	title: str
 	year: int | None
 	status: Literal[

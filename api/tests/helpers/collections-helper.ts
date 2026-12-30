@@ -1,5 +1,6 @@
 import { buildUrl } from "tests/utils";
 import { handlers } from "~/base";
+import type { SeedCollection } from "~/models/collections";
 import { getJwtHeaders } from "./jwt";
 
 export const getCollection = async (
@@ -37,6 +38,24 @@ export const getCollections = async ({
 						...(await getJwtHeaders()),
 					}
 				: await getJwtHeaders(),
+		}),
+	);
+	const body = await resp.json();
+	return [resp, body] as const;
+};
+
+export const editCollection = async (
+	id: string,
+	collection: Omit<SeedCollection, "slug"> & { slug?: string },
+) => {
+	const resp = await handlers.handle(
+		new Request(buildUrl(`collections/${id}`), {
+			method: "PUT",
+			body: JSON.stringify(collection),
+			headers: {
+				"Content-Type": "application/json",
+				...(await getJwtHeaders()),
+			},
 		}),
 	);
 	const body = await resp.json();

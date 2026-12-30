@@ -330,6 +330,13 @@
 			"when": 1798463281879,
 			"tag": "0046_webhooks",
 			"breakpoints": true
+		},
+		{
+			"idx": 47,
+			"version": "7",
+			"when": 1798538400000,
+			"tag": "0047_collection-refresh",
+			"breakpoints": true
 		}
 	]
 }
