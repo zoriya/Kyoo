@@ -18,7 +18,8 @@ limit 1;
 update
 	keibi.oidc_login
 set
-	code = $2
+	code = $2,
+	opaque = $3
 where
 	id = $1;
 
