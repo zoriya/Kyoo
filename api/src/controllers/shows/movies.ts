@@ -1,8 +1,7 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { auth } from "~/auth";
 import { prefix } from "~/base";
-import { db } from "~/db";
 import { shows } from "~/db/schema";
 import { KError } from "~/models/error";
 import { bubble } from "~/models/examples";
@@ -103,17 +102,22 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 	)
 	.get(
 		"random",
-		async ({ status, redirect, query }) => {
-			const [movie] = await db
-				.select({ slug: shows.slug })
-				.from(shows)
-				.where(eq(shows.kind, "movie"))
-				.orderBy(sql`random()`)
-				.limit(1);
+		async ({ status, redirect, query: { filter, ...query }, jwt: { sub } }) => {
+			const [movie] = await getShows({
+				limit: 1,
+				sort: {
+					tablePk: shows.pk,
+					random: { seed: Math.floor(Math.random() * Number.MAX_SAFE_INTEGER) },
+					sort: [],
+				},
+				filter: and(eq(shows.kind, "movie"), filter),
+				languages: [],
+				userId: sub,
+			});
 			if (!movie)
 				return status(404, {
 					status: 404,
-					message: "No movies in the database.",
+					message: "No movie matches the given filter.",
 				});
 			return redirect(`${prefix}/movies/${movie.slug}${toQueryStr(query)}`);
 		},
@@ -123,6 +127,7 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 			},
 			query: t.Object(
 				{
+					filter: t.Optional(Filter({ def: showFilters })),
 					with: t.Array(
 						t.UnionEnum([
 							"translations",
@@ -146,7 +151,7 @@ export const movies = new Elysia({ prefix: "/movies", tags: ["movies"] })
 				}),
 				404: {
 					...KError,
-					description: "No movies in the database.",
+					description: "No movie matches the given filter.",
 				},
 			},
 		},

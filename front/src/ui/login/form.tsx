@@ -45,7 +45,7 @@ export const FormPage = ({
 			schema: Show,
 			path: ["api", "shows", "random"],
 			// a new random show each time the button is pressed
-			params: { seed },
+			params: { seed, filter: "isAvailable eq true" },
 			apiUrl,
 			enabled: Platform.OS === "web" || !!apiUrl,
 		},

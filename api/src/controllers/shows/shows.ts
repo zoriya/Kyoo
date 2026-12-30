@@ -1,9 +1,8 @@
-import { and, isNull, sql } from "drizzle-orm";
+import { and, isNull } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import type { NonEmptyArray } from "elysia/type-system/types";
 import { auth } from "~/auth";
 import { prefix } from "~/base";
-import { db } from "~/db";
 import { shows } from "~/db/schema";
 import { KError } from "~/models/error";
 import { Show } from "~/models/show";
@@ -33,18 +32,25 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 	.use(auth)
 	.get(
 		"random",
-		async ({ status, redirect, query }) => {
-			const [show] = await db
-				.select({ kind: shows.kind, slug: shows.slug })
-				.from(shows)
-				.orderBy(sql`random()`)
-				.limit(1);
+		async ({ status, redirect, query: { filter, ...query }, jwt: { sub } }) => {
+			const [show] = await getShows({
+				limit: 1,
+				sort: {
+					tablePk: shows.pk,
+					random: { seed: Math.floor(Math.random() * Number.MAX_SAFE_INTEGER) },
+					sort: [],
+				},
+				filter,
+				languages: [],
+				userId: sub,
+			});
 			if (!show)
 				return status(404, {
 					status: 404,
-					message: "No shows in the database.",
+					message: "No show matches the given filter.",
 				});
 
+			const kind: Show["kind"] = show.kind;
 			const availableRelations = {
 				serie: serieRelations,
 				movie: movieRelations,
@@ -52,9 +58,9 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 			};
 
 			return redirect(
-				`${prefix}/${show.kind}s/${show.slug}${toQueryStr({
+				`${prefix}/${kind}s/${show.slug}${toQueryStr({
 					...query,
-					with: query.with.filter((x) => x in availableRelations[show.kind]),
+					with: query.with.filter((x) => x in availableRelations[kind]),
 				})}`,
 			);
 		},
@@ -64,6 +70,7 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 			},
 			query: t.Object(
 				{
+					filter: t.Optional(Filter({ def: showFilters })),
 					with: t.Array(
 						t.UnionEnum(Object.keys(showRelations) as NonEmptyArray<string>),
 						{
@@ -80,7 +87,7 @@ export const showsH = new Elysia({ prefix: "/shows", tags: ["shows"] })
 				}),
 				404: {
 					...KError,
-					description: "No show in the database.",
+					description: "No show matches the given filter.",
 				},
 			},
 		},

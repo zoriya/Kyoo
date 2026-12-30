@@ -32,10 +32,12 @@ export const browseQuery = ({
 		sort: sortBy
 			? `${sortOrd === "desc" ? "-" : ""}${sortBy === "rating" ? "rating:themoviedatabase" : sortBy}`
 			: "name",
-		filter,
+		filter: filter
+			? `(${filter}) and isAvailable eq true`
+			: "isAvailable eq true",
 		query: search,
 		ignoreInCollection: !showCollectionItems,
-		// for the cards' play & request buttons (unavailable shows only appear when searching)
-		with: ["firstEntry", "nextEntry", ...(search ? ["request"] : [])],
+		// for the cards' play button
+		with: ["firstEntry", "nextEntry"],
 	},
 });
