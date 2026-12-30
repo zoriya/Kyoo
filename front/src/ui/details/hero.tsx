@@ -206,7 +206,8 @@ export const Hero = ({ data }: { data: Show }) => {
 									md: { bottom: 0, left: 0 },
 								})}
 								nameClassName="absolute inset-x-0 bottom-0 max-w-155 md:mr-44 xl:mr-0"
-								textClassName="text-[28px] leading-[1.1] max-md:text-center md:text-[32px] lg:text-[38px] xl:text-[46px] [text-shadow:0_2px_18px_rgba(0,0,0,.55)]"
+								// numberOfLines clips the shadow to the text's box
+								textClassName="text-[28px] leading-[1.1] max-md:text-center md:text-[32px] lg:text-[38px] xl:text-[46px] [text-shadow:0_1px_3px_rgba(0,0,0,.5)]"
 							/>
 						</View>
 						<RatingInfo data={data} />
