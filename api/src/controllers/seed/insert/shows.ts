@@ -330,6 +330,12 @@ export async function updateAvailableCount(
 					.where(
 						and(eq(entries.showPk, shows.pk), ne(entries.kind, "extra")),
 					)}`,
+				seasonsCount: sql`${db
+					.select({ count: count() })
+					.from(seasons)
+					.where(
+						and(eq(seasons.showPk, shows.pk), ne(seasons.seasonNumber, 0)),
+					)}`,
 			}),
 		})
 		.where(eq(shows.pk, sql`any(${showPkQ})`));

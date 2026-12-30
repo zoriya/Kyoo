@@ -22,12 +22,13 @@ describe("Get series", () => {
 			message: expect.any(String),
 		});
 	});
-	it("With a valid entryCount/availableCount", async () => {
+	it("With a valid entryCount/availableCount/seasonsCount", async () => {
 		const [resp, body] = await getSerie(madeInAbyss.slug, { langs: "en" });
 
 		expectStatus(resp, body).toBe(200);
 		expect(body.entriesCount).toBe(madeInAbyss.entries.length);
 		expect(body.availableCount).toBe(1);
+		expect(body.seasonsCount).toBe(2);
 	});
 	it("With firstEntry", async () => {
 		const [resp, body] = await getSerie(madeInAbyss.slug, {

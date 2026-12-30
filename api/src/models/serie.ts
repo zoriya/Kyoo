@@ -77,6 +77,9 @@ export const Serie = t.Composite([
 		availableCount: t.Integer({
 			description: "The number of episodes that can be played right away",
 		}),
+		seasonsCount: t.Integer({
+			description: "The number of seasons in this serie (excluding specials)",
+		}),
 		watchStatus: t.Nullable(SerieWatchStatus),
 		request: t.Optional(
 			t.Nullable({

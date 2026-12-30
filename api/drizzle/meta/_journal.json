@@ -337,6 +337,13 @@
 			"when": 1798538400000,
 			"tag": "0047_collection-refresh",
 			"breakpoints": true
+		},
+		{
+			"idx": 48,
+			"version": "7",
+			"when": 1798590322175,
+			"tag": "0048_seasons-count",
+			"breakpoints": true
 		}
 	]
 }
