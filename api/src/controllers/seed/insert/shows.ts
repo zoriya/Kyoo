@@ -305,10 +305,18 @@ export async function updateAvailableCount(
 	updateEntryCount = false,
 ) {
 	const showPkQ = Array.isArray(showPks) ? sqlarr(showPks) : showPks;
+	const items = alias(shows, "items");
+	// collections don't have entries, their available count is their number of available items
+	const availableItemsQ = sql`${db
+		.select({ count: count() })
+		.from(items)
+		.where(
+			and(eq(items.collectionPk, shows.pk), gt(items.availableCount, 0)),
+		)}`;
 	await tx
 		.update(shows)
 		.set({
-			availableCount: sql`${db
+			availableCount: sql`case when ${shows.kind} = 'collection' then ${availableItemsQ} else ${db
 				.select({ count: count() })
 				.from(entries)
 				.where(
@@ -322,7 +330,7 @@ export async function updateAvailableCount(
 								.where(eq(entryVideoJoin.entryPk, entries.pk)),
 						),
 					),
-				)}`,
+				)} end`,
 			...(updateEntryCount && {
 				entriesCount: sql`${db
 					.select({ count: count() })
@@ -330,9 +338,27 @@ export async function updateAvailableCount(
 					.where(
 						and(eq(entries.showPk, shows.pk), ne(entries.kind, "extra")),
 					)}`,
+				seasonsCount: sql`${db
+					.select({ count: count() })
+					.from(seasons)
+					.where(
+						and(eq(seasons.showPk, shows.pk), ne(seasons.seasonNumber, 0)),
+					)}`,
 			}),
 		})
 		.where(eq(shows.pk, sql`any(${showPkQ})`));
+	await tx
+		.update(shows)
+		.set({ availableCount: availableItemsQ })
+		.where(
+			inArray(
+				shows.pk,
+				db
+					.select({ pk: items.collectionPk })
+					.from(items)
+					.where(eq(items.pk, sql`any(${showPkQ})`)),
+			),
+		);
 
 	// movies & specials are only counted in season 0 (specials), not the season they're played in
 	const inSeason = or(

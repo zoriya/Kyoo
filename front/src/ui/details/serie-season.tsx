@@ -145,7 +145,8 @@ const SeasonRequest = ({
 		method,
 		path: ["api", "series", slug, "requests"],
 		body: method === "POST" ? { seasons: [season.seasonNumber] } : undefined,
-		invalidate: { path: ["api", "series", slug], nested: true },
+		params:
+			method === "DELETE" ? { seasons: [season.seasonNumber] } : undefined,
 	}));
 
 	if (

@@ -185,7 +185,7 @@ export const PickSeasons = ({
 	);
 
 	return (
-		<View className="gap-2 px-6 pb-6">
+		<View className="gap-2">
 			<SeasonsPicker
 				seasons={seasons}
 				poster={showImages(data, preferOriginal).poster}

@@ -193,6 +193,7 @@ Recommended.query = (): QueryIdentifier<Show> => ({
 	path: ["api", "shows"],
 	params: {
 		sort: "random",
+		filter: "isAvailable eq true",
 		limit: Platform.isTV ? 20 : 3,
 		ignoreInCollection: true,
 		with: ["firstEntry", "nextEntry"],

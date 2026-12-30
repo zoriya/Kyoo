@@ -125,6 +125,7 @@ export const seedSerie = async (
 			nextRefresh,
 			collectionPk: col?.pk,
 			entriesCount: entries.length,
+			seasonsCount: seasons.filter((x) => x.seasonNumber !== 0).length,
 			id,
 			...serie,
 		},

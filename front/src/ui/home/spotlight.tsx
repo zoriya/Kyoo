@@ -186,6 +186,7 @@ Spotlight.query = (): QueryIdentifier<Show> => ({
 	schema: Show,
 	path: ["api", "shows", "random"],
 	params: {
+		filter: "isAvailable eq true",
 		with: ["firstEntry", "nextEntry", "firstShow"],
 	},
 });

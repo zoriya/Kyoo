@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { auth } from "~/auth";
 import { prefix } from "~/base";
@@ -131,17 +131,22 @@ export const collections = new Elysia({
 	)
 	.get(
 		"random",
-		async ({ status, redirect, query }) => {
-			const [serie] = await db
-				.select({ slug: shows.slug })
-				.from(shows)
-				.where(eq(shows.kind, "collection"))
-				.orderBy(sql`random()`)
-				.limit(1);
+		async ({ status, redirect, query: { filter, ...query }, jwt: { sub } }) => {
+			const [serie] = await getShows({
+				limit: 1,
+				sort: {
+					tablePk: shows.pk,
+					random: { seed: Math.floor(Math.random() * Number.MAX_SAFE_INTEGER) },
+					sort: [],
+				},
+				filter: and(eq(shows.kind, "collection"), filter),
+				languages: [],
+				userId: sub,
+			});
 			if (!serie)
 				return status(404, {
 					status: 404,
-					message: "No collection in the database.",
+					message: "No collection matches the given filter.",
 				});
 			return redirect(
 				`${prefix}/collections/${serie.slug}${toQueryStr(query)}`,
@@ -153,6 +158,7 @@ export const collections = new Elysia({
 			},
 			query: t.Object(
 				{
+					filter: t.Optional(Filter({ def: showFilters })),
 					with: t.Array(t.UnionEnum(["translations", "firstShow"]), {
 						default: [],
 						description: "Include related resources in the response.",
@@ -167,7 +173,7 @@ export const collections = new Elysia({
 				}),
 				404: {
 					...KError,
-					description: "No collections in the database.",
+					description: "No collection matches the given filter.",
 				},
 			},
 		},
@@ -233,6 +239,10 @@ export const collections = new Elysia({
 				description: "Max page size.",
 			}),
 			after: t.Optional(t.String({ description: desc.after })),
+			with: t.Array(t.UnionEnum(["request"]), {
+				default: [],
+				description: "Include related resources in the response.",
+			}),
 		}),
 		headers: t.Object({
 			"accept-language": AcceptLanguage({ autoFallback: true }),
@@ -242,7 +252,7 @@ export const collections = new Elysia({
 		"/:id/movies",
 		async ({
 			params: { id },
-			query: { limit, after, query, sort, filter },
+			query: { limit, after, query, sort, filter, with: relations },
 			headers: { "accept-language": languages, ...headers },
 			jwt: { sub },
 			request: { url },
@@ -278,6 +288,7 @@ export const collections = new Elysia({
 					filter,
 				),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });
@@ -298,7 +309,7 @@ export const collections = new Elysia({
 		"/:id/series",
 		async ({
 			params: { id },
-			query: { limit, after, query, sort, filter },
+			query: { limit, after, query, sort, filter, with: relations },
 			headers: { "accept-language": languages, ...headers },
 			jwt: { sub },
 			request: { url },
@@ -334,6 +345,7 @@ export const collections = new Elysia({
 					filter,
 				),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });
@@ -354,7 +366,7 @@ export const collections = new Elysia({
 		"/:id/shows",
 		async ({
 			params: { id },
-			query: { limit, after, query, sort, filter },
+			query: { limit, after, query, sort, filter, with: relations },
 			headers: { "accept-language": languages, ...headers },
 			jwt: { sub },
 			request: { url },
@@ -386,6 +398,7 @@ export const collections = new Elysia({
 				sort,
 				filter: and(eq(shows.collectionPk, collection.pk), filter),
 				languages: langs,
+				relations,
 				userId: sub,
 			});
 			return createPage(items, { url, sort, limit, headers, query });

@@ -134,6 +134,7 @@ SearchPage.query = (search: string): QueryIdentifier<Show> => ({
 	params: {
 		query: search || undefined,
 		sort: !search ? "-createdAt" : undefined,
+		filter: "isAvailable eq true",
 	},
 	// abort the request of the previous query as you type
 	cancelPrevious: true,

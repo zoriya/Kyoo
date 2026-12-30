@@ -701,6 +701,7 @@
 		"titleShow": "Request {{name}}",
 		"importing": "Adding {{name}} to the library…",
 		"allSeasons": "All seasons",
+		"pickSeasons": "Choose seasons",
 		"seasonCount_one": "{{count}} season",
 		"seasonCount_other": "{{count}} seasons",
 		"search": "Search & request",

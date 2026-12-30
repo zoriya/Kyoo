@@ -132,7 +132,10 @@ const CollectionPosters = ({
 								src={showImages(x, preferOriginal).poster}
 								quality="low"
 								alt=""
-								className="w-full rounded-lg"
+								className={cn(
+									"w-full rounded-lg",
+									x.kind !== "collection" && !x.isAvailable && "grayscale",
+								)}
 							/>
 							{x.kind !== "collection" &&
 								x.watchStatus?.status === "completed" && (

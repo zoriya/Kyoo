@@ -1,8 +1,7 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { auth } from "~/auth";
 import { prefix } from "~/base";
-import { db } from "~/db";
 import { shows } from "~/db/schema";
 import { KError } from "~/models/error";
 import { madeInAbyss } from "~/models/examples";
@@ -104,17 +103,22 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 	)
 	.get(
 		"random",
-		async ({ status, redirect, query }) => {
-			const [serie] = await db
-				.select({ slug: shows.slug })
-				.from(shows)
-				.where(eq(shows.kind, "serie"))
-				.orderBy(sql`random()`)
-				.limit(1);
+		async ({ status, redirect, query: { filter, ...query }, jwt: { sub } }) => {
+			const [serie] = await getShows({
+				limit: 1,
+				sort: {
+					tablePk: shows.pk,
+					random: { seed: Math.floor(Math.random() * Number.MAX_SAFE_INTEGER) },
+					sort: [],
+				},
+				filter: and(eq(shows.kind, "serie"), filter),
+				languages: [],
+				userId: sub,
+			});
 			if (!serie)
 				return status(404, {
 					status: 404,
-					message: "No series in the database.",
+					message: "No serie matches the given filter.",
 				});
 			return redirect(`${prefix}/series/${serie.slug}${toQueryStr(query)}`);
 		},
@@ -124,6 +128,7 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 			},
 			query: t.Object(
 				{
+					filter: t.Optional(Filter({ def: showFilters })),
 					with: t.Array(
 						t.UnionEnum([
 							"translations",
@@ -148,7 +153,7 @@ export const series = new Elysia({ prefix: "/series", tags: ["series"] })
 				}),
 				404: {
 					...KError,
-					description: "No series in the database.",
+					description: "No serie matches the given filter.",
 				},
 			},
 		},

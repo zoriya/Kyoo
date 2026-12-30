@@ -150,6 +150,10 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 					description: "Max page size.",
 				}),
 				after: t.Optional(t.String({ description: desc.after })),
+				with: t.Array(t.UnionEnum(["request"]), {
+					default: [],
+					description: "Include related resources in the response.",
+				}),
 			}),
 		},
 		(app) =>
@@ -157,7 +161,7 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 				.get(
 					"/profiles/me/watchlist",
 					async ({
-						query: { limit, after, query, sort, filter },
+						query: { limit, after, query, sort, filter, with: relations },
 						headers: { "accept-language": languages, ...headers },
 						request: { url },
 						jwt: { sub },
@@ -170,7 +174,7 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 							sort,
 							filter: and(isNotNull(watchStatusQ.status), filter),
 							languages: langs,
-							relations: ["nextEntry"],
+							relations: ["nextEntry", ...relations],
 							userId: sub,
 						});
 						return createPage(items, { url, sort, limit, headers, query });
@@ -201,7 +205,7 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 					"/profiles/:id/watchlist",
 					async ({
 						params: { id },
-						query: { limit, after, query, sort, filter },
+						query: { limit, after, query, sort, filter, with: relations },
 						headers: {
 							"accept-language": languages,
 							authorization,
@@ -221,7 +225,7 @@ export const watchlistH = new Elysia({ tags: ["profiles"] })
 							sort,
 							filter: and(isNotNull(watchStatusQ.status), filter),
 							languages: langs,
-							relations: ["nextEntry"],
+							relations: ["nextEntry", ...relations],
 							userId: uInfo.id,
 						});
 						return createPage(items, { url, sort, limit, headers, query });

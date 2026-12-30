@@ -2,6 +2,7 @@ import PlayArrow from "@material-symbols/svg-400/rounded/play_arrow-fill.svg";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ShowContext } from "~/components/items/context-menus";
+import { RequestFab } from "~/components/items/item-grid";
 import { Rating } from "~/components/rating";
 import { InfiniteFetch, type QueryIdentifier, useDLE } from "~/data";
 import { type Collection, Show } from "~/models";
@@ -53,7 +54,10 @@ const CollectionItem = ({ item, upNext }: { item: Show; upNext: boolean }) => {
 							src={showImages(item, preferOriginal).poster}
 							quality="low"
 							alt=""
-							className="w-full rounded-lg ring-highlight md:rounded-[10px] group-highlighted:ring-3"
+							className={cn(
+								"w-full rounded-lg ring-highlight md:rounded-[10px] group-highlighted:ring-3",
+								!item.isAvailable && "grayscale",
+							)}
 						/>
 					</View>
 					<View
@@ -70,9 +74,11 @@ const CollectionItem = ({ item, upNext }: { item: Show; upNext: boolean }) => {
 							<P className="text-xs text-slate-500 md:text-[13px] dark:text-slate-400">
 								{[
 									getDisplayDate(item),
+									!item.isAvailable && t("show.notAvailable"),
 									item.kind === "movie"
 										? displayRuntime(item.runtime)
-										: t("show.episodeCount", { count: item.availableCount }),
+										: item.isAvailable &&
+											t("show.episodeCount", { count: item.availableCount }),
 								]
 									.filter((x) => x)
 									.join(" · ")}
@@ -106,20 +112,39 @@ const CollectionItem = ({ item, upNext }: { item: Show; upNext: boolean }) => {
 						>
 							{item.description ?? t("show.noOverview")}
 						</P>
-						<Button
-							as={Link}
-							href={item.playHref}
-							icon={PlayArrow}
-							text={
-								item.watchStatus?.status === "completed"
-									? t("show.rewatch")
-									: t("show.play")
-							}
-							variant={upNext ? "primary" : "outline"}
-							className="mt-2 self-start py-2 pr-4 pl-3 md:mt-1.5"
-							iconClassName="mr-1.5 h-4 w-4"
-							textClassName="text-[13px]"
-						/>
+						{item.playHref ? (
+							<Button
+								as={Link}
+								href={item.playHref}
+								icon={PlayArrow}
+								text={
+									item.watchStatus?.status === "completed"
+										? t("show.rewatch")
+										: t("show.play")
+								}
+								variant={upNext ? "primary" : "outline"}
+								className="mt-2 self-start py-2 pr-4 pl-3 md:mt-1.5"
+								iconClassName="mr-1.5 h-4 w-4"
+								textClassName="text-sm"
+							/>
+						) : (
+							!item.isAvailable &&
+							item.request !== undefined && (
+								<RequestFab
+									Trigger={Button}
+									kind={item.kind}
+									slug={item.slug}
+									seasonsCount={
+										item.kind === "serie" ? item.seasonsCount : null
+									}
+									request={item.request}
+									variant="outline"
+									className="mt-2 self-start py-2 pr-4 pl-3 md:mt-1.5"
+									iconClassName="mr-1.5 h-4 w-4"
+									textClassName="text-sm"
+								/>
+							)
+						)}
 					</View>
 				</View>
 			</View>
@@ -199,6 +224,7 @@ CollectionDetails.query = (slug: string): QueryIdentifier<Show> => ({
 	path: ["api", "collections", slug, "shows"],
 	params: {
 		sort: ["airDate"],
+		with: ["request"],
 	},
 	infinite: true,
 });

@@ -30,7 +30,8 @@ export const RequestModal = () => {
 					? t("requests.titleShow", { name: data.name })
 					: t("requests.request")
 			}
-			scroll={false}
+			// the search has its own scrolling list
+			scroll={!!serie}
 		>
 			{serie ? (
 				<PickSeasons

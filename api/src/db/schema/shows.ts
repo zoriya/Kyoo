@@ -79,6 +79,7 @@ export const shows = schema.table(
 		}),
 		entriesCount: integer().notNull(),
 		availableCount: integer().notNull().default(0),
+		seasonsCount: integer().notNull().default(0),
 
 		externalId: externalid(),
 

@@ -110,7 +110,7 @@ GenreGrid.query = (genre: Genre): QueryIdentifier<Show> => ({
 	infinite: true,
 	path: ["api", "shows"],
 	params: {
-		filter: `genres has ${genre}`,
+		filter: `genres has ${genre} and isAvailable eq true`,
 		sort: "random",
 		// Limit the initial numbers of items
 		limit: Platform.isTV ? 20 : 10,

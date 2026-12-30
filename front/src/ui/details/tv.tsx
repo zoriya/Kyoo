@@ -31,7 +31,7 @@ import {
 import { useSetting } from "~/ui/settings/base";
 import { fadeHeight, Leaving, TvHero, useSetHero } from "~/ui/tv-hero";
 import { cn, displayRuntime, getDisplayDate } from "~/utils";
-import { Header } from "./hero";
+import { Header, HeroRequest } from "./hero";
 
 const metaLine = (show: Show, t: TFunction) =>
 	[
@@ -267,6 +267,15 @@ const DetailsHeader = ({
 						href={playHref}
 						icon={PlayArrow}
 						text={playText}
+						hasTVPreferredFocus
+						onFocus={onFocus}
+					/>
+				)}
+				{show.kind !== "collection" && !show.isAvailable && (
+					<HeroRequest
+						show={show}
+						variant="overlay"
+						className="py-2 pr-5 pl-3"
 						hasTVPreferredFocus
 						onFocus={onFocus}
 					/>

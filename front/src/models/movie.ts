@@ -101,6 +101,7 @@ export class Movie extends EntityMixin(
 		return `/movies/${this.slug}`;
 	}
 	get playHref() {
+		if (!this.isAvailable) return null;
 		return `/watch/${this.videos?.[0]?.slug ?? this.slug}`;
 	}
 }
