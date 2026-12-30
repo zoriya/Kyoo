@@ -10,6 +10,7 @@ import { SeedSerie } from "~/models/serie";
 import { isUuid, Resource } from "~/models/utils";
 import { comment } from "~/utils";
 import { seedCollection } from "./collections";
+import { updateAvailableCount } from "./insert/shows";
 import { SeedMovieResponse, seedMovie } from "./movies";
 import { SeedSerieResponse, seedSerie } from "./series";
 
@@ -277,15 +278,21 @@ export const seed = new Elysia()
 						isUuid(id) ? eq(shows.id, id) : eq(shows.slug, id),
 					),
 				)
-				.returning({ id: shows.id, slug: shows.slug });
+				.returning({
+					id: shows.id,
+					slug: shows.slug,
+					collectionPk: shows.collectionPk,
+				});
 			if (!deleted) {
 				return status(404, {
 					status: 404,
 					message: "No movie found with the given id or slug.",
 				});
 			}
-			await broadcast(db, { action: "deleted", kind: "movie", ...deleted });
-			return deleted;
+			const { collectionPk, ...ret } = deleted;
+			if (collectionPk) await updateAvailableCount(db, [collectionPk]);
+			await broadcast(db, { action: "deleted", kind: "movie", ...ret });
+			return ret;
 		},
 		{
 			detail: {
@@ -317,15 +324,21 @@ export const seed = new Elysia()
 						isUuid(id) ? eq(shows.id, id) : eq(shows.slug, id),
 					),
 				)
-				.returning({ id: shows.id, slug: shows.slug });
+				.returning({
+					id: shows.id,
+					slug: shows.slug,
+					collectionPk: shows.collectionPk,
+				});
 			if (!deleted) {
 				return status(404, {
 					status: 404,
 					message: "No serie found with the given id or slug.",
 				});
 			}
-			await broadcast(db, { action: "deleted", kind: "serie", ...deleted });
-			return deleted;
+			const { collectionPk, ...ret } = deleted;
+			if (collectionPk) await updateAvailableCount(db, [collectionPk]);
+			await broadcast(db, { action: "deleted", kind: "serie", ...ret });
+			return ret;
 		},
 		{
 			detail: {

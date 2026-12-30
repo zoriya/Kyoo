@@ -344,6 +344,13 @@
 			"when": 1798590322175,
 			"tag": "0048_seasons-count",
 			"breakpoints": true
+		},
+		{
+			"idx": 49,
+			"version": "7",
+			"when": 1798590382175,
+			"tag": "0049_collection-available-count",
+			"breakpoints": true
 		}
 	]
 }
